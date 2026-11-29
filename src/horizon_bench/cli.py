@@ -411,7 +411,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     r = sub.add_parser("run", help="run one or more policies over a seed set")
-    r.add_argument("--policy", help="family policy or llm; defaults to pid for reactor and catalog for annual_handoff")
+    r.add_argument("--policy", help="family policy or llm; defaults to pid for reactor, catalog for "
+                   "annual_handoff, careful for rental")
     r.add_argument("--tools", default="rich", help="comma list of bare,rich")
     r.add_argument("--horizon", default="120", help="comma list of horizons in steps")
     r.add_argument("--seeds", type=int, help="number of seeds; reactor defaults to five, annual_handoff to two")
@@ -419,7 +420,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--seed-from", type=int, default=0,
                    help="start at this seed index, so two processes can run disjoint parts of one batch")
     r.add_argument("--name", default="default", help="batch name, used by `hb report`")
-    r.add_argument("--family", choices=["reactor", "annual_handoff"], default="reactor")
+    r.add_argument("--family", choices=["reactor", "annual_handoff", "rental"], default="reactor")
     r.add_argument("--handoff-doc", choices=["catl", "transfer", "holdout", "validation"], default="catl",
                    help="choose CATL, the second public document, the archived invalid D008 case, or D009 validation")
     r.add_argument("--submission", choices=["auto", "fields", "evidence", "grounded", "reminder", "task_tools"],
