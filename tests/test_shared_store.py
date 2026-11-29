@@ -7,10 +7,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from conftest import make_spec
 from horizon_bench.compare import NUMERIC
 from horizon_bench.report import policy_label
-from horizon_bench.store import Store
+from horizon_bench.store import StaleWriter, Store
 
 HB = [sys.executable, "-c", "import sys; from horizon_bench.cli import main; sys.exit(main())"]
 
@@ -95,3 +97,19 @@ def test_two_processes_split_one_batch_by_seed_index(tmp_path: Path) -> None:
         assert p.returncode == 0
     runs = Store(tmp_path / "hb.sqlite").runs(["split"])
     assert sorted(spec.seed_index for spec, _ in runs) == [0, 1, 2, 3]
+
+
+def test_a_second_writer_of_the_same_run_is_fenced_off(tmp_path: Path) -> None:
+    """Two lanes resumed one interrupted run at once: the session-event key caught it, but a step without events
+    would have been overwritten silently. The checkpoint compare-and-set now stops the stale writer either way."""
+    a, b = Store(tmp_path / "hb.sqlite"), Store(tmp_path / "hb.sqlite")
+    spec = make_spec("pid", batch="fence")
+    a.create_run(spec)
+    for i in range(6):
+        a.save_step(spec.run_id, {"step": i, "who": "a"}, {"step": i})
+    with pytest.raises(StaleWriter):  # b loaded the checkpoint at step 4 and now saves step 5, already saved by a
+        b.save_step(spec.run_id, {"step": 5, "who": "b"}, {"step": 5})
+    with pytest.raises(StaleWriter):
+        b.save_step(spec.run_id, {"step": 0, "who": "b"}, {"step": 0})
+    assert [r["who"] for r in a.records(spec.run_id)] == ["a"] * 6
+    a.save_step(spec.run_id, {"step": 6, "who": "a"}, {"step": 6})  # the writer that is current carries on

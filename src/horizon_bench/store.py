@@ -28,6 +28,10 @@ BEGIN SELECT RAISE(ABORT, 'session_events is append-only'); END;
 """
 
 
+class StaleWriter(RuntimeError):
+    """Another process advanced this run's checkpoint; this writer's step is not saved."""
+
+
 class Store:
     def __init__(self, path: str | Path) -> None:
         if str(path) != ":memory:":
@@ -52,14 +56,26 @@ class Store:
         """One transaction: the step record, the session events of that step and the checkpoint. A process killed
         anywhere leaves either all three or none, so a resumed run never re-logs or skips an event."""
         with self.db:
+            # Fence first, as the transaction's first write (it takes the write lock): the checkpoint must still be
+            # the step before this one. A second process running the same run (two lanes resuming one
+            # interrupted run) finds it moved on and stops here, before it can overwrite a step.
+            step = int(record["step"])
+            if step == 0:  # plain INSERT: a checkpoint already there means someone else has started this run
+                try:
+                    self.db.execute("INSERT INTO checkpoints VALUES (?, ?, ?)",
+                                    (run_id, step, json.dumps(checkpoint)))
+                except sqlite3.IntegrityError as e:
+                    raise StaleWriter(f"{run_id}: another process has already saved step 0") from e
+            elif self.db.execute("UPDATE checkpoints SET step = ?, state = ? WHERE run_id = ? AND step = ?",
+                                 (step, json.dumps(checkpoint), run_id, step - 1)).rowcount != 1:
+                raise StaleWriter(f"{run_id}: the checkpoint is no longer at step {step - 1}; another process is "
+                                  "running this run")
             self.db.execute("INSERT OR REPLACE INTO steps VALUES (?, ?, ?)",
                             (run_id, record["step"], json.dumps(record)))
             # plain INSERT: an event logged twice is a bug, and the primary key turns it into an error
             self.db.executemany("INSERT INTO session_events VALUES (?, ?, ?, ?)",
                                 [(run_id, record["step"], i, json.dumps(e, ensure_ascii=False))
                                  for i, e in enumerate(events or [])])
-            self.db.execute("INSERT OR REPLACE INTO checkpoints VALUES (?, ?, ?)",
-                            (run_id, record["step"], json.dumps(checkpoint)))
 
     def events(self, run_id: str, upto_step: int | None = None) -> list[tuple[int, dict[str, Any]]]:
         sql = "SELECT step, event FROM session_events WHERE run_id = ?"
