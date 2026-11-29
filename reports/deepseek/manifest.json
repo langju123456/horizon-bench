@@ -1,0 +1,32 @@
+{
+  "batches": [
+    "retest-base",
+    "qwen3-8b-nothink",
+    "ds-flash-h60",
+    "ds-flash-h120",
+    "ds-flash-think"
+  ],
+  "runs": 90,
+  "splits": [
+    "eval"
+  ],
+  "eval_salt_sha256": [
+    "bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e"
+  ],
+  "seeds_sha256": "0ca19f6fec9a225f972955e9ede61f878a9b8ef3015039cb171dc9c500e49e29",
+  "dev_seeds": [],
+  "eval_seed_count": 21,
+  "policies": [
+    "llm:deepseek-flash+think:disabled",
+    "llm:deepseek-flash+think:enabled",
+    "llm:hb-qwen3-8b"
+  ],
+  "horizons": [
+    60,
+    120
+  ],
+  "session_len": [
+    40
+  ],
+  "git_commit": "838e1191e5fdcbc1a26984361e4b7432edbae4fc"
+}
