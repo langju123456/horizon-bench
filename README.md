@@ -21,8 +21,9 @@ how the second family was added without touching them.
   tool result it had received. Of five published ways to help it remember, only a ledger kept by the harness moved
   correct reports (9/30 -> 24/30, p < 0.001); notes, history search, a decomposition check and step-number
   citations did not, and all four together cut submitted reports (26 -> 16/30). Asking the model to cite each
-  ledger entry by its alarm id reached 30/30, the first cell to meet the 28/30 bar; the completeness check behind it
-  never had to fire. See [Report memory](#report-memory-t17).
+  ledger entry by its alarm id reached 30/30 on those seeds; on 30 fresh seeds it held at 25/30 for Flash (10/30
+  without it, p < 0.001) and moved Pro from 4/30 to 19/30 (p = 0.001), under the 28/30 bar: the misses left are
+  runs that never submit, most of all for Pro. See [Report memory](#report-memory-t17).
 - **Harness vs model (T10):** with the same models, `tool_hint` + `deadline` moved kept control from 15/30 to
   26/30 (Flash) and from 0/10 to 6/10 (Pro); Flash with that harness beats Pro without it at under a third of the
   cost. Putting the PI loop in code holds the temperature on 29/30 seeds even with no model at all, so what the
@@ -777,6 +778,11 @@ eval seed indices 180-209, paired by seed, plans committed before any run
 | the four model-side ways | notes + search + check + cite | 8/30 | **16/30** (worse, p = 0.021) | 1/30 |
 | `mem_complete` | ledger; events cite `alarm_id`; uncited ledger alarms sent back | **30/30** (vs ledger p = 0.031) | 30/30 | 12/30 |
 | `mem_autofill` | ledger; uncovered entries added to the report by the harness | 26/30 (its 4 failures did not finish) | 26/30 | 14/30 |
+| **round three, fresh seeds 210-239** | | | | |
+| Flash base | | 10/30 | 27/30 | 2/30 |
+| Flash `mem_complete` | | **25/30** (p < 0.001) | 28/30 | **9/30** (p = 0.039) |
+| Pro base | | 4/30 | 11/30 | 0/30 |
+| Pro `mem_complete` | | **19/30** (p = 0.001) | 20/30 (p = 0.078) | 4/30 |
 
 - Notes were used (104 calls) and the point estimate rose, but n = 30 cannot call it, and control after a session
   reset got worse: each record takes a step. Search was rarely called. Citing a step number from memory made the
@@ -787,8 +793,13 @@ eval seed indices 180-209, paired by seed, plans committed before any run
   (findings cite stable ids from a manifest, a program can check them) and Anthropic's long-running harness
   (progress kept in structured files, not in the model).
 - Correction to PLAN-2's motivation: of the ledger arm's 12 missed events, 9 were in 3 runs that never submitted.
-- 30/30 bounds the failure rate below about 1 in 10 at 95 % (rule of three), not below the 28/30 bar; a fresh batch
-  of seeds and a second model are still to run. Full success is now limited by control and late alarms.
+- Round three ([plan](reports/t17-report-memory/PLAN-3.md), [Flash](reports/t17-report-memory/memory-3-flash.md),
+  [Pro](reports/t17-report-memory/memory-3-pro.md)): the 30/30 of round two did not hold on fresh seeds (25/30),
+  so the bar is not met. In submitted reports the arm missed 1 event for Flash and 1 for Pro; the rest of the gap is
+  runs that never submitted (2 for Flash, 10 for Pro) and two Flash reports with an invented event. The mechanism
+  carried over to a second model unchanged; what is left differs by model: Pro's problem is submitting at all,
+  which is a model-layer (profile) question, not a memory one. The check sent a report back once for Flash and
+  three times for Pro.
 - Files: [breakdown](reports/t17-report-memory/breakdown.md) (missed seen / never seen, mis-timed, invented),
   [round one tests](reports/t17-report-memory/memory.md), [vs ledger](reports/t17-report-memory/memory-2-vs-ledger.md),
   [vs base](reports/t17-report-memory/memory-2-vs-base.md); Chinese write-up with the published sources:
