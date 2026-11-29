@@ -227,6 +227,14 @@ def cmd_tune(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_cases(args: argparse.Namespace) -> int:
+    from horizon_bench.cases import extract
+
+    text = extract(_store(args), args.batch, Path(args.out), set(args.kind) or None, args.limit_per_kind)
+    print(text.split("\n\n| case |")[0])
+    return 0
+
+
 def cmd_regress(args: argparse.Namespace) -> int:
     from horizon_bench.regress import load_suite, run_suite
 
@@ -498,6 +506,13 @@ def build_parser() -> argparse.ArgumentParser:
     tu.add_argument("--proposer-base-url", default="https://api.deepseek.com")
     tu.add_argument("--api-key-file", default=None)
     tu.set_defaults(fn=cmd_tune)
+
+    cs = sub.add_parser("cases", help="failure candidates from finished runs, one markdown file each, to attribute")
+    cs.add_argument("--batch", action="append", required=True, help="repeatable")
+    cs.add_argument("--out", default="cases")
+    cs.add_argument("--kind", action="append", default=[], help="only these kinds (repeatable)")
+    cs.add_argument("--limit-per-kind", type=int, default=None, help="write at most this many files per kind")
+    cs.set_defaults(fn=cmd_cases)
 
     rg = sub.add_parser("regress", help="a suite of outcome checks against a stored baseline; exit 1 on regression")
     rg.add_argument("--suite", default="reports/regress/suite.toml")
