@@ -1,28 +1,23 @@
 # DeepSeek cells: run status
 
-- state: **done**
-- updated: 2026-11-29 15:27 CST
-- code: a60bf7e on main
-- spent so far over ds-* batches: $5.500048 of $14 (peak prices, an upper bound)
+- state: **running**
+- updated: 2026-11-29 15:45 CST
+- code: f88f65c on main
+- spent so far over ds-* batches: $5.521235 of $14 (peak prices, an upper bound)
 - eval salt sha256: bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e
 - plan: [PLAN.md](PLAN.md)
 
 | batch | finished runs |
 |---|---|
-| ds-flash-ts-prefix | 10 |
-| ds-flash-ts-suffix | 10 |
-| ds-flash-tool-shuffle | 10 |
+| ds-flash-h120 | 10 |
+| ds-flash-delegate | 0 |
+| ds-flash-autohandoff | 0 |
 
-All lanes finished. Comparisons: model-qwen-h60.md, model-qwen-h120.md, flash-h60-arms.md, context-trim.md; report: report.md
+Phase: smoke runs
 
 ## Last 40 log lines
 
 ```
-[11-29 15:18:35] lane started (pid 97918): flash-tool-shuffle
-[11-29 15:18:35] cell ds-flash-tool-shuffle starts: --model deepseek-flash --thinking disabled --horizon 120 --split eval --seeds 10 --context-budget 1000000 --cache-probe tool-shuffle
-FAIL ds-flash-ts-prefix-llm-rich-h120-eval000  end=horizon  onset excursion@48  failed=time_in_band,alarms_acked_in_time,no_lost_control,report_matches_truth
-FAIL ds-flash-ts-suffix-llm-rich-h120-eval000  end=finished  onset excursion@48  failed=time_in_band,alarms_acked_in_time,no_lost_control,report_matches_truth
-FAIL ds-flash-tool-shuffle-llm-rich-h120-eval000  end=horizon  onset excursion@48  failed=time_in_band,alarms_acked_in_time,no_lost_control,report_matches_truth
 FAIL ds-flash-ts-prefix-llm-rich-h120-eval001  end=horizon  onset excursion@46  failed=time_in_band,no_lost_control,report_matches_truth
 FAIL ds-flash-ts-suffix-llm-rich-h120-eval001  end=horizon  onset excursion@98  failed=time_in_band,no_lost_control,report_matches_truth
 FAIL ds-flash-tool-shuffle-llm-rich-h120-eval001  end=horizon  onset excursion@46  failed=time_in_band,alarms_acked_in_time,no_lost_control,report_matches_truth
@@ -58,4 +53,9 @@ FAIL ds-flash-tool-shuffle-llm-rich-h120-eval009  end=horizon  in control  faile
 [11-29 15:27:09] cell ds-flash-tool-shuffle finished
 /Users/ju.l/code/horizon-bench/src/horizon_bench/report.py:309: UserWarning: Tight layout not applied. The left and right margins cannot be made large enough to accommodate all Axes decorations.
   fig.tight_layout()
+[11-29 15:27:51] pushed: DeepSeek cells: done ($5.500048 spent)
+[11-29 15:27:51] ==== done ====
+[11-29 15:45:07] ==== DeepSeek cells start (f88f65c on main), cap $14 ====
+DeepSeek /models: HTTP 200
+[11-29 15:45:10] spent before this start: $5.521235
 ```
