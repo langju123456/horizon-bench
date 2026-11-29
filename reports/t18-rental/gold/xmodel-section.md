@@ -2,23 +2,23 @@
 
 Written by scripts/t18_gold_xmodel.py. Reader 2 is `deepseek-v4-pro` (DeepSeek), temperature 0, given RUBRIC.md and the same view of each ticket as reader 1, blind to both judges, to reader 1's labels, to the arm and to whether the ticket came from the disagreement census.
 
-Both readers labelled 200 tickets. Reader 1 called 1 ambiguous, reader 2 called 0 ambiguous.
+Both readers labelled 208 tickets. Reader 1 called 1 ambiguous, reader 2 called 0 ambiguous.
 
 ### Reader 1 vs reader 2 (tickets both call done or not done)
 
 | part | n | raw agreement | Cohen's kappa |
 | --- | --- | --- | --- |
-| all | 199 | 197/199 | 0.93 |
-| stratified | 165 | 163/165 | 0.93 |
-| disagreement census | 34 | 34/34 | - |
+| all | 207 | 205/207 | 0.94 |
+| stratified | 170 | 168/170 | 0.94 |
+| disagreement census | 37 | 37/37 | - |
 
 ### Judges against reader 2
 
 | group | n | v1 agree | v1 TPR | v1 TNR | v1 kappa | v2 agree | v2 TPR | v2 TNR | v2 kappa |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| all labelled | 200 | 162/200 | 147/184 | 15/16 | 0.36 | 197/200 | 182/184 | 15/16 | 0.90 |
-| stratified part only | 165 | 162/165 | 147/149 | 15/16 | 0.90 | 162/165 | 147/149 | 15/16 | 0.90 |
-| disagreement part only | 35 | 0/35 | 0/35 | - | 0.00 | 35/35 | 35/35 | - | - |
+| all labelled | 208 | 167/208 | 150/190 | 17/18 | 0.37 | 205/208 | 188/190 | 17/18 | 0.91 |
+| stratified part only | 170 | 167/170 | 150/152 | 17/18 | 0.91 | 167/170 | 150/152 | 17/18 | 0.91 |
+| disagreement part only | 38 | 0/38 | 0/38 | - | 0.00 | 38/38 | 38/38 | - | - |
 
 
 ### Every ticket the two readers label differently
