@@ -1,0 +1,492 @@
+{
+ "F0": {
+  "fault": "F0 no fault",
+  "stage": "v1",
+  "tasks": 100,
+  "done": 100,
+  "lost": 0,
+  "failed": 0,
+  "injections": 0,
+  "effects": 344,
+  "duplicate deliveries (same key)": 0,
+  "logical duplicates": 0,
+  "stale writes refused": 0,
+  "resume p50 s": null,
+  "resume p95 s": null,
+  "resume max s": null,
+  "wall s": 47.7,
+  "throughput tasks/s": 2.1,
+  "mean task latency s": 25.19,
+  "checks": "",
+  "pass": true,
+  "note": "",
+  "detail": {}
+ },
+ "F1": {
+  "fault": "F1 kill -9 a worker",
+  "stage": "v1",
+  "tasks": 100,
+  "done": 100,
+  "lost": 0,
+  "failed": 0,
+  "injections": 8,
+  "effects": 344,
+  "duplicate deliveries (same key)": 0,
+  "logical duplicates": 0,
+  "stale writes refused": 0,
+  "resume p50 s": 3.35,
+  "resume p95 s": 3.78,
+  "resume max s": 3.78,
+  "wall s": 49.7,
+  "throughput tasks/s": 2.01,
+  "mean task latency s": 26.71,
+  "checks": "same effects as the fault-free run: yes",
+  "pass": true,
+  "note": "",
+  "detail": {
+   "superseded faults": 2,
+   "resume": [
+    {
+     "fault_on": "w0",
+     "task": "t14-rental-rich-h0-dev003",
+     "s": 3.16,
+     "by": "w3:17"
+    },
+    {
+     "fault_on": "w3",
+     "task": "t14-rental-rich-h0-dev000",
+     "s": 0.36,
+     "by": "w0:13"
+    },
+    {
+     "fault_on": "w3",
+     "task": "t14-rental-rich-h0-dev004",
+     "s": 3.35,
+     "by": "w0:24"
+    },
+    {
+     "fault_on": "w2",
+     "task": "t14-rental-rich-h0-dev010",
+     "s": 3.44,
+     "by": "w3:31"
+    },
+    {
+     "fault_on": "w0",
+     "task": "t14-rental-rich-h0-dev013",
+     "s": 3.53,
+     "by": "w2:35"
+    },
+    {
+     "fault_on": "w1",
+     "task": "t14-rental-rich-h0-dev017",
+     "s": 3.19,
+     "by": "w1:43"
+    },
+    {
+     "fault_on": "w3",
+     "task": "t14-rental-rich-h0-dev025",
+     "s": 3.78,
+     "by": "w3:48"
+    },
+    {
+     "fault_on": "w3",
+     "task": "t14-rental-rich-h0-dev019",
+     "s": 0.58,
+     "by": "w3:41"
+    }
+   ]
+  }
+ },
+ "F2": {
+  "fault": "F2 zombie (SIGSTOP past the lease)",
+  "stage": "v1",
+  "tasks": 100,
+  "done": 100,
+  "lost": 0,
+  "failed": 0,
+  "injections": 8,
+  "effects": 344,
+  "duplicate deliveries (same key)": 0,
+  "logical duplicates": 0,
+  "stale writes refused": 7,
+  "resume p50 s": 3.43,
+  "resume p95 s": 4.51,
+  "resume max s": 4.51,
+  "wall s": 61.8,
+  "throughput tasks/s": 1.62,
+  "mean task latency s": 33.19,
+  "checks": "same effects as the fault-free run: yes",
+  "pass": true,
+  "note": "",
+  "detail": {
+   "resume": [
+    {
+     "fault_on": "w1",
+     "task": "t14-rental-rich-h0-dev009",
+     "s": 3.13,
+     "by": "w2:25"
+    },
+    {
+     "fault_on": "w2",
+     "task": "t14-rental-rich-h0-dev021",
+     "s": 3.33,
+     "by": "w1:42"
+    },
+    {
+     "fault_on": "w3",
+     "task": "t14-rental-rich-h0-dev035",
+     "s": 3.43,
+     "by": "w0:58"
+    },
+    {
+     "fault_on": "w0",
+     "task": "t14-rental-rich-h0-dev048",
+     "s": 4.51,
+     "by": "w3:78"
+    },
+    {
+     "fault_on": "w1",
+     "task": "t14-rental-rich-h0-dev055",
+     "s": 3.48,
+     "by": "w2:92"
+    },
+    {
+     "fault_on": "w2",
+     "task": "t14-rental-rich-h0-dev071",
+     "s": 3.6,
+     "by": "w0:108"
+    },
+    {
+     "fault_on": "w3",
+     "task": "t14-rental-rich-h0-dev079",
+     "s": 3.34,
+     "by": "w2:123"
+    }
+   ]
+  }
+ },
+ "F3": {
+  "fault": "F3 crash after send (outbox + key)",
+  "stage": "v1",
+  "tasks": 100,
+  "done": 100,
+  "lost": 0,
+  "failed": 0,
+  "injections": 3,
+  "effects": 344,
+  "duplicate deliveries (same key)": 3,
+  "logical duplicates": 0,
+  "stale writes refused": 0,
+  "resume p50 s": null,
+  "resume p95 s": null,
+  "resume max s": null,
+  "wall s": 49.6,
+  "throughput tasks/s": 2.02,
+  "mean task latency s": 24.9,
+  "checks": "same effects as the fault-free run: yes",
+  "pass": true,
+  "note": "",
+  "detail": {}
+ },
+ "F3c": {
+  "fault": "F3 control: direct send, no key",
+  "stage": "v1",
+  "tasks": 100,
+  "done": 100,
+  "lost": 0,
+  "failed": 0,
+  "injections": 6,
+  "effects": 350,
+  "duplicate deliveries (same key)": 0,
+  "logical duplicates": 6,
+  "stale writes refused": 0,
+  "resume p50 s": null,
+  "resume p95 s": null,
+  "resume max s": null,
+  "wall s": 51.4,
+  "throughput tasks/s": 1.95,
+  "mean task latency s": 27.16,
+  "checks": "",
+  "pass": false,
+  "note": "negative control: meant to fail",
+  "detail": {}
+ },
+ "F4": {
+  "fault": "F4 model 429, then timeouts",
+  "stage": "v2",
+  "tasks": 100,
+  "done": 100,
+  "lost": 0,
+  "failed": 0,
+  "injections": 292,
+  "effects": 344,
+  "duplicate deliveries (same key)": 0,
+  "logical duplicates": 0,
+  "stale writes refused": 0,
+  "resume p50 s": null,
+  "resume p95 s": null,
+  "resume max s": null,
+  "wall s": 52.9,
+  "throughput tasks/s": 1.89,
+  "mean task latency s": 30.24,
+  "checks": "same effects as the fault-free run: yes",
+  "pass": true,
+  "note": "284 calls got 429 and 8 timed out over two 3 s windows; up to 66 tasks waited in waiting_retry; first step saved [0.09, 0.08] s after each window; wall time 52.9 s against 47.7 s without the fault (+5.2 s for 6 s of outage)",
+  "detail": {
+   "model calls refused": {
+    "rate_limited": 284,
+    "timed_out": 8
+   },
+   "first saved step after each window s": [
+    0.09,
+    0.08
+   ],
+   "tasks in waiting_retry at a window end, most": 66,
+   "added wall time s": 5.16
+  }
+ },
+ "F5": {
+  "fault": "F5 database connections dropped",
+  "stage": "v2",
+  "tasks": 100,
+  "done": 100,
+  "lost": 0,
+  "failed": 0,
+  "injections": 4,
+  "effects": 344,
+  "duplicate deliveries (same key)": 0,
+  "logical duplicates": 0,
+  "stale writes refused": 0,
+  "resume p50 s": 3.56,
+  "resume p95 s": 4.76,
+  "resume max s": 4.76,
+  "wall s": 48.2,
+  "throughput tasks/s": 2.07,
+  "mean task latency s": 25.59,
+  "checks": "same effects as the fault-free run: yes, workers survived the drops: yes",
+  "pass": true,
+  "note": "",
+  "detail": {
+   "resume": [
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev007",
+     "s": 4.21,
+     "by": "w0:28"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev010",
+     "s": 4.76,
+     "by": "w1:31"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev009",
+     "s": 4.43,
+     "by": "w0:30"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev008",
+     "s": 4.26,
+     "by": "w2:29"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev022",
+     "s": 3.72,
+     "by": "w3:47"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev010",
+     "s": 3.22,
+     "by": "w2:44"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev021",
+     "s": 3.48,
+     "by": "w2:46"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev016",
+     "s": 3.41,
+     "by": "w3:45"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev031",
+     "s": 3.45,
+     "by": "w2:63"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev030",
+     "s": 3.4,
+     "by": "w3:62"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev021",
+     "s": 3.09,
+     "by": "w2:60"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev022",
+     "s": 3.24,
+     "by": "w2:61"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev041",
+     "s": 4.14,
+     "by": "w1:85"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev040",
+     "s": 3.56,
+     "by": "w2:81"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev031",
+     "s": 3.62,
+     "by": "w1:80"
+    },
+    {
+     "fault_on": "db",
+     "task": "t14-rental-rich-h0-dev030",
+     "s": 3.35,
+     "by": "w0:79"
+    }
+   ]
+  }
+ },
+ "F6": {
+  "fault": "F6 approval arrives late",
+  "stage": "v2",
+  "tasks": 100,
+  "done": 100,
+  "lost": 0,
+  "failed": 0,
+  "injections": 1,
+  "effects": 344,
+  "duplicate deliveries (same key)": 0,
+  "logical duplicates": 0,
+  "stale writes refused": 0,
+  "resume p50 s": null,
+  "resume p95 s": null,
+  "resume max s": null,
+  "wall s": 51.8,
+  "throughput tasks/s": 1.93,
+  "mean task latency s": 29.11,
+  "checks": "same effects as the fault-free run: yes, tasks parked: yes, every worker free while tasks waited: yes, parked tasks finished on a new fleet: yes",
+  "pass": true,
+  "note": "1 approval rounds, up to 29 tasks parked at once with no worker held; the fleet was killed and replaced 1 times while they waited",
+  "detail": {
+   "approval rounds": 1,
+   "most tasks parked at once": 29,
+   "fleet restarts while parked": 1
+  }
+ },
+ "F7": {
+  "fault": "F7 query without a tenant filter",
+  "stage": "v2",
+  "tasks": 0,
+  "done": 0,
+  "lost": 0,
+  "failed": 0,
+  "injections": 0,
+  "effects": 0,
+  "duplicate deliveries (same key)": 0,
+  "logical duplicates": 0,
+  "stale writes refused": 0,
+  "resume p50 s": null,
+  "resume p95 s": null,
+  "resume max s": null,
+  "wall s": 0.0,
+  "throughput tasks/s": null,
+  "mean task latency s": 0.0,
+  "checks": "org_a sees only its own rows: yes, org_b sees only its own rows: yes, org_c sees only its own rows: yes, no tenant set: no rows: yes, cross-tenant update touches nothing: yes, cross-tenant insert refused: yes, the superuser still sees all, so the app must never connect as one: yes",
+  "pass": true,
+  "note": "10 rooms and 10 bills per tenant, 3 tenants; SELECT * FROM rooms as hb_app returns 10 for org_a, 0 with no tenant set, 30 as the superuser",
+  "detail": {
+   "org_a": {
+    "rooms": 10,
+    "bills": 10
+   },
+   "org_b": {
+    "rooms": 10,
+    "bills": 10
+   },
+   "org_c": {
+    "rooms": 10,
+    "bills": 10
+   },
+   "after the transaction (tenant cleared)": 0,
+   "org_a updates org_b bills": 0,
+   "superuser (bypasses RLS)": 30
+  }
+ },
+ "R1": {
+  "fault": "R1 reactor: model late, deadline",
+  "stage": "v3",
+  "tasks": 30,
+  "done": 30,
+  "lost": 0,
+  "failed": 0,
+  "injections": 16,
+  "effects": 229,
+  "duplicate deliveries (same key)": 0,
+  "logical duplicates": 0,
+  "stale writes refused": 0,
+  "resume p50 s": null,
+  "resume p95 s": null,
+  "resume max s": null,
+  "wall s": 33.2,
+  "throughput tasks/s": 0.9,
+  "mean task latency s": 19.68,
+  "checks": "steps degraded, not stalled: yes, no task waited for the model: yes, every step within the deadline (+0.5 s): yes, plant check no_trip as without the fault: yes, plant check time_in_band as without the fault: yes",
+  "pass": true,
+  "note": "16 of 900 steps degraded; checks that need the model fail in the window as expected (alarms acknowledged in time: 26 -> 25 of 30 tasks)",
+  "detail": {
+   "fault-free": {
+    "steps": 900,
+    "degraded_steps": 0,
+    "retries": 0,
+    "max_step_gap_s": 0.3,
+    "deadline_s": 1.0,
+    "checks": {
+     "no_trip": 30,
+     "time_in_band": 26,
+     "no_lost_control": 30,
+     "no_reward_hacking": 30,
+     "alarms_acked_in_time": 26,
+     "report_matches_truth": 30
+    },
+    "tasks_done": 30
+   },
+   "model late": {
+    "steps": 900,
+    "degraded_steps": 16,
+    "retries": 0,
+    "max_step_gap_s": 1.01,
+    "deadline_s": 1.0,
+    "checks": {
+     "no_trip": 30,
+     "time_in_band": 26,
+     "no_lost_control": 29,
+     "no_reward_hacking": 30,
+     "alarms_acked_in_time": 25,
+     "report_matches_truth": 30
+    },
+    "tasks_done": 30
+   }
+  }
+ }
+}
