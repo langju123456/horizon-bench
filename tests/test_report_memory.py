@@ -97,3 +97,30 @@ def test_variants_change_the_finish_schema_and_the_prompt_only_when_on() -> None
 def test_a_scripted_run_with_every_variant_completes() -> None:
     verdict, _ = run(make_spec("pid", variants=["mem_notes", "mem_search", "mem_check", "mem_cite", "mem_ledger"]))
     assert verdict["end_reason"] in ("finished", "horizon")
+
+
+def test_complete_sends_back_a_report_that_leaves_out_a_ledger_alarm_and_strips_alarm_id() -> None:
+    tb = box("mem_complete")
+    at = see_alarm(tb, "TT101_COMM_FAULT")
+    alarm = tb.ledger[0]["alarm"]
+    held = tb.execute("finish", report({"type": "sensor_dropout", "step": at}))
+    assert held.report is None and f"alarm_id {alarm}" in held.result["error"]
+    done = tb.execute("finish", report({"type": "sensor_dropout", "step": at, "alarm_id": alarm}))
+    assert done.report is not None and "alarm_id" not in done.report["events"][0]
+    assert tb.mem_flags["complete_rejections"] == 1
+
+
+def test_autofill_adds_uncovered_ledger_entries_and_leaves_covered_ones() -> None:
+    tb = box("mem_autofill")
+    at = see_alarm(tb, "FEED_COMPOSITION")
+    see_alarm(tb, "CV301_TRAVEL_DEVIATION")
+    done = tb.execute("finish", report({"type": "feed_change", "step": at + 2}))
+    types = sorted(e["type"] for e in done.report["events"])
+    assert types == ["feed_change", "valve_stuck"] and tb.mem_flags["autofilled"] == 1
+    assert "harness adds every EVENT LEDGER entry" in system_prompt(make_spec("llm", variants=["mem_autofill"]))
+    assert "alarm_id" in events_item_of(ReactorToolBox.specs(("mem_autofill",)))["properties"]
+
+
+def events_item_of(specs: list[dict[str, Any]]) -> dict[str, Any]:
+    fin = next(t for t in specs if t["function"]["name"] == "finish")
+    return fin["function"]["parameters"]["properties"]["report"]["properties"]["events"]["items"]

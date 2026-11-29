@@ -25,7 +25,7 @@ from typing import Any
 from horizon_bench.env.reactor_memory import shows
 from horizon_bench.store import Store
 
-ARMS = ("base", "notes", "search", "check", "cite", "ledger", "all")
+ARMS = ("base", "notes", "search", "check", "cite", "ledger", "all", "complete", "autofill")
 BAR = 28
 MEMORY_TOOLS = ("record_event", "list_events", "search_history")
 ENV_TOOLS = ("read_sensor", "set_coolant", "set_feed", "get_alarms", "ack_alarm")
