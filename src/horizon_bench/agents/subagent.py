@@ -28,6 +28,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from horizon_bench.compaction import Seen, Since
 from horizon_bench.prefix_cache import reported_cached_tokens
+from horizon_bench.tools import _inline_schema
 
 READONLY_TOOLS = ("read_sensor", "get_alarms", "read_notes")
 MAX_ROUNDS = 6
@@ -69,7 +70,7 @@ HISTORY_SPEC = {"type": "function", "function": {
 
 
 def submit_spec(kind: str) -> dict[str, Any]:
-    schema = RESULT_MODELS[kind].model_json_schema()
+    schema = _inline_schema(RESULT_MODELS[kind].model_json_schema())  # no $ref: some providers reject them
     return {"type": "function", "function": {"name": "submit", "description": "Hand the result back. Ends the job.",
                                              "parameters": schema}}
 
