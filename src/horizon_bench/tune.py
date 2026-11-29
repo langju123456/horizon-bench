@@ -56,7 +56,7 @@ class TuneConfig:
     dev_seeds: int = 20
     verify_runs: int = 3
     max_iters: int = 4
-    budget_usd: float = 14.0  # the loop stops once everything under spend_prefix has cost this much
+    budget_usd: float = 25.0  # the loop stops once everything under spend_prefix has cost this much
     spend_prefix: str = "ds-"
     base_key: str | None = None
     base_dir: Path = Path("profiles")
