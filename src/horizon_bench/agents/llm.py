@@ -73,6 +73,8 @@ class LLMConfig:
     profile: dict[str, Any] | None = None  # T11: the resolved HarnessProfile (profiles/schema.py)
     profile_sha: str | None = None
     action_mode: Literal["json", "code"] = "json"  # code: the model writes Python programs (agents/codeact.py)
+    # code mode only: stop a running program when a harness notice or a new alarm arrives (T16 round two)
+    code_preempt: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         settings = asdict(self)
@@ -80,7 +82,7 @@ class LLMConfig:
         for key, default in (("tool_observation", "escaped"), ("submission", "auto"), ("thinking", "auto"),
                              ("reasoning_effort", None), ("compaction", "window"), ("micro_keep_tool_results", 8),
                              ("calls_per_reply", None), ("cache_probe", "none"), ("profile", None),
-                             ("profile_sha", None), ("action_mode", "json")):
+                             ("profile_sha", None), ("action_mode", "json"), ("code_preempt", False)):
             if settings[key] == default:
                 settings.pop(key)
         return settings
@@ -160,6 +162,8 @@ class LLMAgent(Policy):
             spec_tool, self.code_params = codeact.code_tool(self.tools)
             self.tools = [spec_tool]
             self.system += codeact.CODE_NOTE
+            if self.cfg.code_preempt:
+                self.system += codeact.PREEMPT_NOTE
 
     def _apply_profile(self, prof: HarnessProfile) -> None:
         """T11: everything a profile may change, applied once; with no profile none of this runs."""
@@ -377,15 +381,36 @@ class LLMAgent(Policy):
         prog["results"].append(obs.result)
         prog["steps"].append(obs.step - 1)
         prog["warnings"].extend(obs.warnings)
-        action = self._program_action({"llm_call": False})
+        out = codeact.run(prog["code"], self.code_params, prog["results"])
+        if self.cfg.code_preempt and out.tool is not None:
+            why = self._preempt(obs, out)
+            if why:  # stop here: the model decides with what just arrived; later calls do not run
+                prog["end"] = {"printed": out.printed, "error": None, "interrupted": why}
+                self.st["preempts"] = self.st.get("preempts", 0) + 1
+                self._finish_program()
+                return None
+        action = self._program_action({"llm_call": False}, out)
         if action is None:
             self._finish_program()
         return action
 
-    def _program_action(self, meta: dict[str, Any]) -> Action | None:
+    def _preempt(self, obs: Observation, nxt: codeact.Outcome) -> str | None:
+        """Why the running program should stop now, or None. Only what the model would also see in JSON mode at
+        this step counts: a harness notice in the observation, or an alarm id in the result it has not seen."""
+        seen = self.st.setdefault("alarms_seen", [])
+        new = [a for a in codeact.alarm_ids(obs.result) if a not in seen]
+        seen.extend(new)
+        if obs.warnings:
+            return "a harness notice arrived (below)"
+        if new and not (nxt.tool == "ack_alarm" and str(nxt.args.get("id")) in new):
+            return f"new alarm {', '.join(new)} in the last result"
+        return None
+
+    def _program_action(self, meta: dict[str, Any], out: codeact.Outcome | None = None) -> Action | None:
         """The program's next call as this step's action, or None when the program has ended."""
         prog = self.st["program"]
-        out = codeact.run(prog["code"], self.code_params, prog["results"])
+        if out is None:
+            out = codeact.run(prog["code"], self.code_params, prog["results"])
         if out.tool is None:
             prog["end"] = {"printed": out.printed, "error": out.error}
             return None
@@ -399,6 +424,8 @@ class LLMAgent(Policy):
         made = [{"step": step, "result": r} for step, r in zip(prog["steps"], prog["results"], strict=True)]
         end = prog.get("end") or {}
         body = {"calls": made, "printed": end.get("printed", "")[-2000:], "error": end.get("error")}
+        if end.get("interrupted"):  # only with code_preempt, so other runs keep their message bytes
+            body["interrupted"] = f"stopped after call {len(made)}: {end['interrupted']}; the rest did not run"
         warn = "\n".join(prog["warnings"])
         content = json.dumps({"program_result": body}, ensure_ascii=True) + (f"\n{warn}" if warn else "")
         self._append({"role": "tool", "tool_call_id": prog["id"], "name": codeact.CODE_TOOL, "content": content})

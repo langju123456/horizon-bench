@@ -61,6 +61,18 @@ CODE_NOTE = ("\nYou act by writing Python: call the python tool with a program. 
              "write the next program.")
 
 
+PREEMPT_NOTE = ("\nIf a harness notice or a new alarm arrives while your program runs, the harness stops the "
+                "program after that call (unless its next call acknowledges that alarm) and shows you the results "
+                "so far with \"interrupted\"; the calls after it did not run. Then write the next program.")
+
+
+def alarm_ids(result: Any) -> list[str]:
+    """Alarm ids in a tool result: entries with an id and a code, bare or inside the rich {"value": ...} envelope."""
+    value = result.get("value") if isinstance(result, dict) and "value" in result else result
+    items = value if isinstance(value, list) else []
+    return [str(a["id"]) for a in items if isinstance(a, dict) and "id" in a and "code" in a]
+
+
 def check(code: str) -> str | None:
     """Reject what the sandbox does not allow, before anything runs."""
     try:
