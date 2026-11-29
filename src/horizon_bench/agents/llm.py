@@ -22,6 +22,14 @@ import httpx
 from horizon_bench import otel
 from horizon_bench.agents.base import AUTO_SUMMARY_NOTE, Action, Observation, Policy
 from horizon_bench.agents.citation_support import bind_support
+from horizon_bench.compaction import (
+    PLACEHOLDER,
+    PLACEHOLDER_MARK,
+    SUMMARY_MAX_TOKENS,
+    parse_summary,
+    summary_payload,
+    tool_step,
+)
 from horizon_bench.events import payload_sha256
 from horizon_bench.family import Family
 from horizon_bench.prefix_cache import classify, fingerprint, reported_cached_tokens, shared_prefix
@@ -51,12 +59,14 @@ class LLMConfig:
     # which for DeepSeek's current models is thinking ON, billed as such).
     thinking: Literal["auto", "enabled", "disabled"] = "auto"
     reasoning_effort: str | None = None  # sent as-is when set (DeepSeek: low / high / max)
+    compaction: Literal["window", "micro", "summary"] = "window"  # see horizon_bench.compaction
+    micro_keep_tool_results: int = 8  # micro: the newest K tool results keep their text
 
     def to_dict(self) -> dict[str, Any]:
         settings = asdict(self)
         # Options left at their defaults are not stored, so existing saved runs keep an identical spec.
         for key, default in (("tool_observation", "escaped"), ("submission", "auto"), ("thinking", "auto"),
-                             ("reasoning_effort", None)):
+                             ("reasoning_effort", None), ("compaction", "window"), ("micro_keep_tool_results", 8)):
             if settings[key] == default:
                 settings.pop(key)
         return settings
@@ -159,10 +169,12 @@ class LLMAgent(Policy):
         reason = self._budget_exhausted()
         if reason:
             return Action(None, abort=reason)
+        if self._context_tokens() > self.cfg.context_budget_tokens and self.cfg.compaction == "micro":
+            self._micro_compact()  # no step; if still over budget, fall through to the window
         if self._context_tokens() > self.cfg.context_budget_tokens:
-            summary = self._trim(obs.step)
-            if summary is not None:
-                return summary
+            compacted = self._summary_compact(obs.step) if self.cfg.compaction == "summary" else self._trim(obs.step)
+            if compacted is not None:
+                return compacted
         return self._call_model()
 
     def _absorb(self, obs: Observation) -> None:
@@ -220,15 +232,22 @@ class LLMAgent(Policy):
     def _context_tokens(self) -> int:
         return (len(json.dumps(self.st["messages"])) + len(json.dumps(self.tools))) // 4
 
-    def _trim(self, step: int) -> Action | None:
-        """Rolling window: keep the system prompt and the last N messages (never starting on an
-        orphaned tool result), and save a summary of the dropped part to notes as a real step."""
+    def _cut(self) -> int | None:
+        """Where the window starts: the last N messages, never starting on an orphaned tool result."""
         msgs, keep = self.st["messages"], self.cfg.keep_last_messages
         if len(msgs) <= keep + 2:
             return None
         cut = len(msgs) - keep
         while cut < len(msgs) and msgs[cut]["role"] == "tool":
             cut += 1
+        return cut
+
+    def _trim(self, step: int, meta: dict[str, Any] | None = None) -> Action | None:
+        """Rolling window: keep the system prompt and the last N messages (never starting on an
+        orphaned tool result), and save a summary of the dropped part to notes as a real step."""
+        msgs, cut = self.st["messages"], self._cut()
+        if cut is None:
+            return None
         dropped = msgs[1:cut]
         self.st["summaries"] += 1
         note = (f"[step {step}] Older messages were removed to fit the context budget; a summary of them "
@@ -242,7 +261,73 @@ class LLMAgent(Policy):
         self.st["actions"] += 1
         self.st["pending"] = {"id": None, "name": "write_note"}  # synthetic: no tool message follows
         return Action("write_note", {"key": SUMMARY_KEY, "text": summarize(dropped)},
-                      meta={"note": AUTO_SUMMARY_NOTE})
+                      meta={"note": AUTO_SUMMARY_NOTE, **(meta or {})})
+
+    def _micro_compact(self) -> None:
+        """Replace older tool results by a placeholder in place; the newest K keep their text. Nothing is
+        removed, so every tool message still follows the assistant message that called it."""
+        msgs, k = self.st["messages"], self.cfg.micro_keep_tool_results
+        tools = [i for i, m in enumerate(msgs) if m["role"] == "tool"]
+        changes = []
+        for i in tools[:-k] if k > 0 else tools:
+            if PLACEHOLDER_MARK in msgs[i]["content"]:
+                continue
+            text = PLACEHOLDER.format(step=tool_step(msgs[i]["content"]), tool=msgs[i].get("name", "tool"))
+            msgs[i] = {**msgs[i], "content": text}
+            changes.append([i, text])
+        if changes:
+            self._log("replace", at=changes)
+            self.st["trimmed"] = True  # the cached prefix ends at the first replaced message
+            self.st["compacted"] = "micro"
+
+    def _summary_compact(self, step: int) -> Action | None:
+        """One model call summarizes what the window would drop; the summary replaces it and is saved to the
+        note as a real step. A failed or invalid summary falls back to the window, and the record says why."""
+        st, c, cut = self.st, self.cfg, self._cut()
+        if cut is None:
+            return None
+        msgs = st["messages"]
+        params: dict[str, Any] = {"model": c.model, "max_tokens": SUMMARY_MAX_TOKENS, "temperature": c.temperature}
+        if c.thinking != "auto":
+            params["thinking"] = {"type": c.thinking}
+        payload = summary_payload(msgs, cut, params)
+        request_sha = payload_sha256(payload)
+        self._log("summary_request", cut=cut, sha256=request_sha, params=params)
+        meta: dict[str, Any] = {"compaction": "summary", "request_sha256": request_sha}
+        t0 = time.perf_counter()
+        try:
+            resp = self.client.post("/chat/completions", json=payload)
+            resp.raise_for_status()
+            data = resp.json()
+            text = data["choices"][0]["message"].get("content") or ""
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as e:
+            st["wall_s"] += time.perf_counter() - t0
+            return self._trim(step, {**meta, "compaction_error": f"{type(e).__name__}: {str(e)[:160]}"})
+        latency = (time.perf_counter() - t0) * 1000
+        usage = data.get("usage") or {}
+        pt, ct = int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)
+        meta.update(llm_call=True, prompt_tokens=pt, completion_tokens=ct, latency_ms=latency,
+                    cached_tokens=reported_cached_tokens(usage))
+        st["tokens"] += pt + ct
+        st["wall_s"] += latency / 1000
+        try:
+            summary = parse_summary(text)
+        except ValueError as e:  # pydantic's ValidationError is a ValueError
+            return self._trim(step, {**meta, "compaction_error": f"invalid summary: {str(e)[:160]}"})
+        body = summary.model_dump_json()
+        note = (f"[step {step}] Older messages were replaced by this summary (also saved to note "
+                f"'{SUMMARY_KEY}'):\n{body}")
+        if self.todo_on and self.harness.get("todo"):
+            note += "\nYour task list, kept by the harness:\n" + todo_text(self.harness["todo"])
+        note_msg = {"role": "user", "content": note}
+        st["messages"] = [msgs[0], note_msg, *msgs[cut:]]
+        self._log("trim", keep_from=cut, note=note_msg)
+        st["summaries"] += 1
+        st["trimmed"] = True
+        st["actions"] += 1
+        st["pending"] = {"id": None, "name": "write_note"}
+        return Action("write_note", {"key": SUMMARY_KEY, "text": body[:2000]},
+                      meta={"note": AUTO_SUMMARY_NOTE, **meta})
 
     def _call_model(self) -> Action:
         st, c = self.st, self.cfg
@@ -267,6 +352,8 @@ class LLMAgent(Policy):
         prefix_break = classify(st.get("prefix"), current, trimmed=bool(st.get("trimmed")),
                                 reset=bool(st.get("reset")))
         cache: dict[str, Any] = {"prefix_reuse_tokens": shared_chars // 4, "prefix_break": prefix_break}
+        if st.pop("compacted", None):
+            cache["compaction"] = "micro"  # this call followed a micro compaction (which itself took no step)
         with otel.chat_span(c.model, c.base_url, payload, context, cache) as span:
             t0 = time.perf_counter()
             try:

@@ -14,6 +14,9 @@ Event kinds, in order within a run:
 ``trim``    ``{"keep_from": i, "note": {...}}``      the rolling window: ``[messages[0], note, *messages[i:]]``
 ``request`` ``{"sha256": h, "params": {...}}``       a request was sent; ``params`` is the payload without
                                                       ``messages`` and ``tools``; ``h`` hashes the whole payload
+``replace`` ``{"at": [[i, content], ...]}``          micro-compaction: message i's content replaced in place
+``summary_request`` ``{"cut": i, "sha256": h, "params": {...}}``  a summary of ``messages[1:i]`` was asked for;
+                                                      the payload is ``compaction.summary_payload``
 
 ``rebuild`` replays the events and, at each request, reassembles the payload and hashes it again. A match proves
 the log is complete: the reassembled request is byte-for-byte (in canonical JSON) the one that was sent.
@@ -25,6 +28,8 @@ import hashlib
 import json
 from dataclasses import dataclass
 from typing import Any
+
+from horizon_bench.compaction import summary_payload
 
 
 def canonical(obj: Any) -> str:
@@ -41,6 +46,7 @@ class Rebuilt:
     payload: dict[str, Any]
     recorded_sha256: str
     rebuilt_sha256: str
+    kind: str = "conversation"  # or "summary": the extra call of summary compaction
 
     @property
     def ok(self) -> bool:
@@ -62,9 +68,16 @@ def rebuild(events: list[tuple[int, dict[str, Any]]]) -> list[Rebuilt]:
             messages.append(e["message"])
         elif kind == "trim":
             messages = [messages[0], e["note"], *messages[e["keep_from"]:]]
+        elif kind == "replace":
+            for i, content in e["at"]:
+                messages[i] = {**messages[i], "content": content}
         elif kind == "request":
             payload = {**e["params"], "messages": messages, "tools": tools}
             out.append(Rebuilt(step, json.loads(canonical(payload)), e["sha256"], payload_sha256(payload)))
+        elif kind == "summary_request":
+            payload = summary_payload(messages, e["cut"], e["params"])
+            out.append(Rebuilt(step, json.loads(canonical(payload)), e["sha256"], payload_sha256(payload),
+                               "summary"))
         else:
             raise ValueError(f"unknown event kind {kind!r}")
     return out
