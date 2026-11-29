@@ -106,13 +106,14 @@ def branch_run(store: Store, run_id: str, at: int, policy: str, extra_steps: int
     """`branch`, plus the step records of the branched shift.
 
     `judge_v2` (rental runs made before `rental_v2`): judge the branch with the fixed measurement of T18 PLAN-3. In
-    arms without code checks or approvals the tool box also logs amount violations by rule v2, which changes no tool
-    result there; arms with them keep rule v1 in the tool box, since a rule-v1 refusal is part of what happened.
-    Callers that need exactness compare the branch's prefix results with the stored ones (`prefix_matches`)."""
+    arms without code checks the tool box also logs amount violations by rule v2; there the rule refuses nothing, so
+    no tool result changes (the approver sees only high-risk actions). Arms with code checks keep rule v1 in the tool
+    box, since a rule-v1 refusal is part of what happened. Callers that need exactness compare the branch's prefix
+    results with the stored ones (`prefix_matches`)."""
     spec = store.spec(run_id)
     tool_variants = list(spec.variants)
     if judge_v2 and spec.family == "rental" and "rental_v2" not in spec.variants:
-        if not {"rules_code", "rules_approval"} & set(spec.variants):
+        if "rules_code" not in spec.variants:
             tool_variants.append("rental_v2")
         spec = spec.model_copy(update={"variants": [*spec.variants, "rental_v2"]})
     family = get_family(spec.family)

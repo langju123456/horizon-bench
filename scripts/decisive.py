@@ -164,9 +164,12 @@ def render(rows: list[dict[str, Any]], args: argparse.Namespace) -> str:
                       f"{t} {n}" for t, n in Counter(f"{u['tool']}{' / ' + u['violation'] if u['violation'] else ''}"
                                                        for u in irr).most_common(12)) + ".",
                   f"- Decisive action that changes nothing in the world (a read or a note): "
-                  f"{sum(1 for u in irr if u['tool'] in READS or u['tool'] is None)}. For these the cut point, not "
-                  "the action, made the difference: the reference joins at a slightly different moment and does "
-                  "worse, so their attribution is noise from the reference policy, not an agent mistake.",
+                  f"{sum(1 for u in irr if u['tool'] in READS or u['tool'] is None)}, of them on an urgent repair "
+                  f"{sum(1 for u in irr if (u['tool'] in READS or u['tool'] is None) and u['kind'] == 'repair')}. "
+                  "On an urgent repair this is the step after which the work order can no longer come within the "
+                  "deadline: the clock, not the read, decided it. Elsewhere the cut point made the difference (the "
+                  "reference joins at a slightly different moment and does worse): attribution noise from the "
+                  "reference policy, not an agent mistake.",
                   "- By request type (irreversible / recoverable): " + ", ".join(
                       f"{k} {Counter(u['kind'] for u in irr)[k]}/{Counter(u['kind'] for u in rec)[k]}"
                       for k in sorted({u["kind"] for u in irr + rec if u["kind"]})) + "."]
