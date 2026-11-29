@@ -99,6 +99,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         for tools in _csv(args.tools):
             for horizon in [int(h) for h in _csv(args.horizon)]:
                 for i, seed in enumerate(seeds):
+                    if i < args.seed_from:  # another process runs the lower indices of this batch
+                        continue
                     spec = RunSpec(
                         run_id=make_run_id(run_prefix, policy, tools, horizon, args.split, i), batch=args.name,
                         family=args.family, policy=policy, tools=_tool_mode(tools), horizon=horizon,
@@ -360,6 +362,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--horizon", default="120", help="comma list of horizons in steps")
     r.add_argument("--seeds", type=int, help="number of seeds; reactor defaults to five, annual_handoff to two")
     r.add_argument("--split", choices=["dev", "eval"], default="dev")
+    r.add_argument("--seed-from", type=int, default=0,
+                   help="start at this seed index, so two processes can run disjoint parts of one batch")
     r.add_argument("--name", default="default", help="batch name, used by `hb report`")
     r.add_argument("--family", choices=["reactor", "annual_handoff"], default="reactor")
     r.add_argument("--handoff-doc", choices=["catl", "transfer", "holdout", "validation"], default="catl",

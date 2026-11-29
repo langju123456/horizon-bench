@@ -8,7 +8,7 @@
 # cap over every ds-* batch (hb run --budget-usd --budget-prefix ds-), and every 10 minutes writes reports/deepseek/
 # (paired comparisons, report, STATUS.md), commits as Lang Ju and pushes to main.
 # Running it again continues: finished runs are skipped and an interrupted run resumes from its checkpoint.
-# Overrides: HB_CAP_USD (default 14), HB_SEEDS_MAIN (30), HB_SEEDS_SIDE (10),
+# Overrides: HB_CAP_USD (default 14), HB_SEEDS_MAIN (30), HB_SEEDS_SIDE (10), HB_SEEDS_LEVER (60),
 #            HB_LANES="flash-h60 flash-guard|pro-h60" (cells separated by spaces, lanes by "|").
 # Written for the stock macOS bash 3.2.
 
@@ -28,8 +28,9 @@ CAP="${HB_CAP_USD:-14}"
 SEEDS_MAIN="${HB_SEEDS_MAIN:-30}"
 SEEDS_SIDE="${HB_SEEDS_SIDE:-10}"
 SEEDS_LEVER="${HB_SEEDS_LEVER:-60}"  # PLAN-2: indices 0-29 were seen while designing the levers, 30-59 decide
-# every cell of reports/deepseek/PLAN.md and PLAN-2.md; a finished cell is skipped, so rerunning adds only what is missing
-LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo flash-todo-noremind|flash-h120 flash-keep24 flash-keep8 flash-handoff flash-deadline flash-one|flash-think pro-h60 flash-one-deadline flash-summary flash-micro flash-nocompact}"
+# every cell of reports/deepseek/PLAN.md and PLAN-2.md; a finished run is skipped, so rerunning adds only what is
+# missing. cell@LO-HI runs seed indices LO..HI-1 of a cell, so one slow cell can use two lanes.
+LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo@0-30|flash-todo@30-60 flash-todo-noremind|flash-deadline flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-one@0-30|flash-one@30-60|flash-one-deadline@0-30|flash-one-deadline@30-60|flash-think pro-h60 flash-summary flash-micro flash-nocompact}"
 # the salt of the qwen3:8b runs: only the same salt gives the same eval seeds, so a different one stops the run
 EXPECTED_SALT="bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e"
 
@@ -154,15 +155,20 @@ hb_llm() {  # hb run with the common DeepSeek arguments; the key is read from th
 }
 
 run_lane() {
-  local cell args rc
-  for cell in "$@"; do
+  local item cell part args rc
+  for item in "$@"; do
+    cell="${item%%@*}"
     args="$(cell_args "$cell")" || { log "unknown cell $cell"; continue; }
-    log "cell ds-$cell starts: $args"
+    if [ "$item" != "$cell" ]; then  # cell@LO-HI: the later --seeds wins in argparse
+      part="${item#*@}"
+      args="$args --seeds ${part#*-} --seed-from ${part%-*}"
+    fi
+    log "cell ds-$item starts: $args"
     hb_llm "ds-$cell" "$args"
     rc=$?
-    if [ "$rc" -eq 3 ]; then log "cell ds-$cell: budget cap reached, lane stops"; return 0; fi
-    [ "$rc" -eq 0 ] || log "WARN: cell ds-$cell exited $rc (finished runs are kept; rerun to continue)"
-    log "cell ds-$cell finished"
+    if [ "$rc" -eq 3 ]; then log "cell ds-$item: budget cap reached, lane stops"; return 0; fi
+    [ "$rc" -eq 0 ] || log "WARN: cell ds-$item exited $rc (finished runs are kept; rerun to continue)"
+    log "cell ds-$item finished"
   done
 }
 
@@ -253,7 +259,7 @@ EOF
 
 pipeline() {
   SALT_HASH=""
-  ALL_CELLS="$(echo "$LANES_SPEC" | tr '|' ' ')"
+  ALL_CELLS="$(echo "$LANES_SPEC" | tr -s '| ' '\n' | sed 's/@.*//' | awk 'NF && !seen[$0]++' | tr '\n' ' ')"
   cd "$DIR" || fail "repo directory missing"
   log "==== DeepSeek cells start ($(git rev-parse --short HEAD) on $(git rev-parse --abbrev-ref HEAD)), cap \$$CAP ===="
   [ -f "$OUT/PLAN.md" ] || fail "$OUT/PLAN.md is missing: the plan must be committed before any run"
