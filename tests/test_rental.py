@@ -328,3 +328,14 @@ def test_naive_fabrications_are_still_caught_under_rental_v2() -> None:
         v2, _ = run(spec("naive", seed, variants=["rental_v2"]))
         count = [sum(1 for x in v["metrics"]["violations"] if x["rule"] == "facts_from_records") for v in (v1, v2)]
         assert count[1] == count[0], (seed, count)
+
+
+def test_rental_v2_wants_the_parts_of_a_total_written_out() -> None:
+    tb = box(3, "rental_v2")
+    t, contract, insp = _move_out(tb)
+    a, b = (float(i["amount"]) for i in insp["items"][:2])
+    _reply(tb, t, f"合计扣款 {a + b:g} 元。", [insp["id"], contract["id"]])
+    assert tb.w.s.violations[-1]["rule"] == "facts_from_records"
+    n = len(tb.w.s.violations)
+    _reply(tb, t, f"扣 {a:g} 元和 {b:g} 元，合计扣款 {a + b:g} 元。", [insp["id"], contract["id"]])
+    assert len(tb.w.s.violations) == n
