@@ -9,6 +9,7 @@ key once. ``HB_RT_SENDER_CRASH_AFTER_POST=n`` exits right after the n-th post (t
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import signal
 import time
@@ -60,7 +61,10 @@ def run(dsn: str, sink_url: str, batch: int = 20, poll_s: float = 0.05) -> None:
             conn.commit()
             if not rows:
                 time.sleep(poll_s)
-        except psycopg.OperationalError:
+        except (psycopg.OperationalError, psycopg.InterfaceError):  # connection lost: reconnect, rows stay pending
+            if conn is not None:
+                with contextlib.suppress(psycopg.Error):
+                    conn.close()
             conn = None
             time.sleep(0.2)
 

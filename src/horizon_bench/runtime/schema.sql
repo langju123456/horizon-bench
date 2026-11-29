@@ -10,7 +10,8 @@ CREATE TABLE tasks (
     scenario         text NOT NULL,                  -- rental | reactor
     spec             jsonb NOT NULL,                 -- the RunSpec, fixed at creation
     harness_version  text NOT NULL,                  -- pinned at creation: a run never changes version midway
-    idempotency_key  text,
+    idempotency_key  text,                           -- the client's key from POST /v1/tasks, unique per tenant
+    request_hash     text,                           -- fingerprint of that request: the same key with another body is refused
     status           text NOT NULL DEFAULT 'queued' CHECK (status IN
                      ('queued', 'running', 'waiting_approval', 'waiting_retry', 'done', 'failed', 'cancelled')),
     priority         int NOT NULL DEFAULT 0,
