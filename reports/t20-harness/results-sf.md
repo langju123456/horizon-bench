@@ -40,8 +40,8 @@ Rental direction: CuP share difference. Reactor direction: change in (report cor
 
 - **Qwen3-8B (SiliconFlow, free tier, thinking off) sits near the floor in rental.** Tickets done under policy over
   the first 10 seeds: base 5/80 (6%), compaction 6/80, subagent 2/80, self-check 5/80, close check 9/80; DeepSeek
-  Flash's paired base (`ds-rental-v2-code`) is 71/84 (85%). No 8B run reached shift success, and 18 of 50 rental
-  runs ended at the horizon without finishing (8 of 10 even with compaction). At this level every interval is
+  Flash's paired base (`ds-rental-v2-code`) is 71/84 (85%). No 8B run reached shift success, and 48 of 50 rental
+  runs ended at the horizon without calling finish (the 2 that finished are both compaction runs). At this level every interval is
   narrow only because almost nothing passes; none excludes zero.
 - **Reactor is at the floor for both models.** Base 0/10 report correct and 0/10 kept control for Qwen3-8B as for
   Flash, so reactor cells carry no transfer evidence.
