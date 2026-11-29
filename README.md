@@ -731,6 +731,16 @@ Plans: [round 1](reports/t11-profiles/PLAN.md), [round 2](reports/t11-profiles/P
   middleware, is the one to keep. ([vs none](reports/t11-profiles/ablation-vs-none.md),
   [vs the whole profile](reports/t11-profiles/ablation-vs-whole.md),
   [review on top](reports/t11-profiles/review-on-top-of-budget.md))
+- **Automatic tuning (`hb tune`, rounds 4-5).** A second model reads the failed dev runs (raw calls and results,
+  never eval runs) and proposes one profile change; the loop runs it on 20 dev seeds and keeps it or rolls it back.
+  Round 4's rule kept a change only if the targeted check passed in every repeat on a targeted seed; it rolled back
+  everything, including `step_budget_notice`, because Flash varies run to run even at temperature 0
+  ([PLAN-4](reports/t11-profiles/PLAN-4.md)). Round 5's rule (`dev`, now the default): kept if one outcome is
+  significantly better on the dev seeds and none worse ([PLAN-5](reports/t11-profiles/PLAN-5.md)). It found
+  `step_budget_notice` on its own and twice rolled back `pre_finish_check` (the change that broke round 1). On eval
+  seeds 120-149 the tuned profile raised called finish from 16/30 to 26/30 (p = 0.006); correct reports 5 -> 6/30,
+  cost flat ([eval](reports/t11-profiles/tuned-vs-none-eval.md), logs under
+  [tune/](reports/t11-profiles/tune)). Correct reports were fixed later by T17.
 - Not done yet: Pro profiles; the qwen3:8b side of the 2 x 2 swap is queued on the local Mac.
 
 ## Regression suite (T6)
