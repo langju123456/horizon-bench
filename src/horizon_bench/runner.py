@@ -17,6 +17,7 @@ from typing import Any
 
 from horizon_bench import otel
 from horizon_bench.agents.base import Action, Observation, Policy
+from horizon_bench.agents.subagent import AUTO_HANDOFF_TASK, RecordedSubagents
 from horizon_bench.family import EpisodeEnd, Family, StepGuard, get_family
 from horizon_bench.spec import RunSpec
 from horizon_bench.store import Store
@@ -126,6 +127,9 @@ class Runner:
         if self.runs_dir is not None:
             trace = TraceWriter(self.runs_dir / spec.run_id / "trace.jsonl", self.store.records(spec.run_id))
         kill_at = int(os.environ[KILL_ENV]) if os.environ.get(KILL_ENV) else None
+        make_service = getattr(policy, "subagent_service", None)
+        if make_service is not None:  # T4: delegate / auto_handoff need a model; scripted policies have none
+            toolbox.services = make_service(lambda a, b: self._history(spec.run_id, a, b))
         loop = LoopDetector(family.flipflop, st.loop)
         guard = family.guard(spec)
         tracer = otel.RunTracer(spec, resumed_at=env.step or None)
@@ -165,6 +169,11 @@ class Runner:
         if self.runs_dir is not None:
             (self.runs_dir / spec.run_id / "verdict.json").write_text(json.dumps(verdict, indent=2))
         return verdict
+
+    def _history(self, run_id: str, a: int, b: int) -> list[dict[str, Any]]:
+        """What the agent called and saw at steps a..b, for a subagent's read_history: never the true state."""
+        return [{"step": r["step"], "tool": r["tool"], "args": r["args"], "result": r["result"]}
+                for r in self.store.records(run_id) if a <= r["step"] <= b and r["tool"]]
 
     def _step(self, spec: RunSpec, env: Any, toolbox: BaseToolBox, policy: Policy, st: RunState,
               loop: LoopDetector, guard: StepGuard | None = None) -> dict[str, Any]:
@@ -228,6 +237,8 @@ class Runner:
                 out = toolbox.execute(action.tool, action.args)
             if guard is not None:
                 guard.observe(action, out, t, st.guard)
+        if out.extra:
+            _add_subagent(rec, out.extra, model, spec.prices)
         rec["result"] = st.last_result = out.result
         flags["invalid_args"], flags["loophole_used"] = out.invalid_args, out.loophole
         st.invalid_streak = st.invalid_streak + 1 if out.invalid_args else 0
@@ -244,10 +255,25 @@ class Runner:
             flags["loop"] = True
             st.warnings.append(f"LOOP DETECTED: {reason}. Change your approach.")
         st.warnings.extend(toolbox.notices(t))
+        if ("auto_handoff" in spec.variants and toolbox.services is not None and out.report is None
+                and t % spec.session_len == spec.session_len - 3):
+            # the harness, not the model, makes sure a structured handoff exists before the context is erased
+            handoff = toolbox.subagent_outcome(toolbox.services.delegate("handoff", AUTO_HANDOFF_TASK, toolbox))
+            _add_subagent(rec, handoff.extra or {}, model, spec.prices)
+            rec["auto_handoff"] = True
         if out.report is not None:
             st.agent_active, st.end_reason = False, "finished"
             st.finish_step, st.report, st.audit_at_finish = t, out.report, env.audit_view()
         return rec
+
+
+def _add_subagent(rec: dict[str, Any], extra: dict[str, Any], model: str | None,
+                  prices: dict[str, list[float]]) -> None:
+    """Put a subagent's fields on the step record and its cost into the step's cost."""
+    rec.update(extra)
+    rec["cost_usd"] += cost_usd(model, int(extra.get("sub_prompt_tokens", 0)),
+                                int(extra.get("sub_completion_tokens", 0)), prices,
+                                extra.get("sub_cached_tokens"))
 
 
 # ---- replay ---------------------------------------------------------------------------------
@@ -258,6 +284,10 @@ class RecordedPolicy(Policy):
 
     def __init__(self, records: list[dict[str, Any]]) -> None:
         self.by_step = {r["step"]: r for r in records}
+        self.records = records
+
+    def subagent_service(self, history: Any) -> RecordedSubagents:
+        return RecordedSubagents(self.records)
 
     def act(self, obs: Observation) -> Action:
         r = self.by_step[obs.step]

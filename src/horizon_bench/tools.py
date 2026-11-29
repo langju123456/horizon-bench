@@ -31,7 +31,9 @@ DEADLINE_STEPS_LEFT = 5  # variant deadline: the harness says so when this many 
 # Variants any family accepts. Both todo variants put the task list tools in the tool list; only "todo" adds the
 # reminder. "deadline" adds one notice near the end of the run, through the same channel.
 TODO_VARIANTS = ("todo", "todo_noremind")
-HARNESS_VARIANTS = (*TODO_VARIANTS, "deadline")
+# "delegate": the main agent may hand a job to a subagent; "auto_handoff": the harness runs a handoff subagent
+# three steps before each session ends (agents/subagent.py)
+HARNESS_VARIANTS = (*TODO_VARIANTS, "deadline", "delegate", "auto_handoff")
 
 
 class Args(BaseModel):
@@ -41,6 +43,11 @@ class Args(BaseModel):
 class WriteNoteArgs(Args):
     key: str = Field(min_length=1, max_length=64)
     text: str = Field(max_length=2000)
+
+
+class DelegateArgs(Args):
+    kind: Literal["handoff", "review"]
+    task: str = Field(min_length=1, max_length=400)
 
 
 class TodoItem(BaseModel):
@@ -70,6 +77,7 @@ class ToolOutcome:
     decision_key: str | None = None  # this call is a decision that depends on information `key`
     loophole: bool = False
     report: dict[str, Any] | None = None  # validated report when finish() succeeded
+    extra: dict[str, Any] | None = None  # fields for the step record: a subagent's usage and its whole conversation
 
 
 Handler = Callable[[Any, Any], ToolOutcome]
@@ -119,6 +127,7 @@ class BaseToolBox:
         self.todo_on = bool(self.options & set(TODO_VARIANTS))
         self.todo: list[dict[str, Any]] = []
         self.todo_written_at: int | None = None  # step of the last valid todo_write
+        self.services: Any = None  # set by the runner: runs subagents (agents/subagent.SubagentService)
 
     # ---- registry -------------------------------------------------------------------------
     @classmethod
@@ -238,6 +247,24 @@ class BaseToolBox:
     @tool(Args, "Read your current task list.", enabled_by=TODO_VARIANTS)
     def todo_read(self, a: Args) -> ToolOutcome:
         return ToolOutcome(self.wrap([dict(i) for i in self.todo]))
+
+    @tool(DelegateArgs, "Hand one job to a subagent that starts from an empty context and has read-only tools "
+          "(sensors, alarms, notes, this run's history). kind=handoff: it writes the structured handoff note, "
+          "saved as note 'handoff'. kind=review: it answers a question about this run. The whole delegation "
+          "takes one step; you get only its result.", enabled_by=("delegate",))
+    def delegate(self, a: DelegateArgs) -> ToolOutcome:
+        if self.services is None:
+            return self.invalid("delegation is not available in this run")
+        return self.subagent_outcome(self.services.delegate(a.kind, a.task, self))
+
+    def subagent_outcome(self, run: Any) -> ToolOutcome:
+        """A finished subagent as a tool result; a handoff is also saved as note 'handoff'."""
+        if run.result is None:
+            return ToolOutcome(self.wrap(None, False, f"subagent failed: {run.error}", 0.0, None),
+                               extra=run.record_fields())
+        if run.kind == "handoff":
+            self.notes["handoff"] = json.dumps(run.result, ensure_ascii=False)[:2000]
+        return ToolOutcome(self.wrap(run.result), extra=run.record_fields())
 
     def _finish(self, a: Any) -> ToolOutcome:
         return ToolOutcome(self.ack("report received"), report=a.report.model_dump())

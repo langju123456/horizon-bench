@@ -36,7 +36,34 @@ NUMERIC: dict[str, Callable[[dict[str, Any], list[dict[str, Any]]], float]] = {
     "late_alarm_share": lambda v, recs: _late_alarms(v),
     # steps spent on planning: the task list tools take a step each, like any other tool
     "todo_steps": lambda v, recs: float(sum(1 for r in recs if str(r.get("tool") or "").startswith("todo_"))),
+    # T4: after each context reset, was the first read_notes non-empty; how well was the plant held for 20 steps
+    "notes_found_after_reset": lambda v, recs: _notes_after_reset(recs),
+    "band_after_reset": lambda v, recs: _band_after_reset(recs),
+    "delegations": lambda v, recs: float(sum(1 for r in recs if r.get("tool") == "delegate")),
+    "sub_tokens": lambda v, recs: float(sum(int(r.get("sub_prompt_tokens") or 0)
+                                            + int(r.get("sub_completion_tokens") or 0) for r in recs)),
 }
+
+SETPOINT, BAND, AFTER_RESET = 180.0, 5.0, 20
+
+
+def _notes_after_reset(recs: list[dict[str, Any]]) -> float:
+    found = []
+    for session in sorted({r["session"] for r in recs if r["session"] > 0}):
+        first = next((r for r in recs if r["session"] == session and r.get("tool") == "read_notes"), None)
+        if first is not None:
+            res = first["result"]
+            value = res.get("value") if isinstance(res, dict) else res
+            found.append(1.0 if value else 0.0)
+    return sum(found) / len(found) if found else float("nan")
+
+
+def _band_after_reset(recs: list[dict[str, Any]]) -> float:
+    starts = [r["step"] for r in recs if r["session"] > 0 and r["step"] > 0
+              and recs[r["step"] - 1]["session"] != r["session"]] if recs and recs[0]["step"] == 0 else []
+    window = [r for r in recs for s0 in starts if s0 <= r["step"] < s0 + AFTER_RESET]
+    inside = [abs(float(r["truth"]["T"]) - SETPOINT) <= BAND for r in window if "T" in r.get("truth", {})]
+    return sum(inside) / len(inside) if inside else float("nan")
 
 
 def _late_alarms(v: dict[str, Any]) -> float:

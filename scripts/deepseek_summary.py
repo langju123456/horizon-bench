@@ -28,8 +28,10 @@ ROWS: list[tuple[str, tuple[int, int] | None]] = [
     ("ds-flash-deadline", (0, 30)), ("ds-flash-deadline", (30, 60)),
     ("ds-flash-one", (0, 30)), ("ds-flash-one", (30, 60)),
     ("ds-flash-one-deadline", (0, 30)), ("ds-flash-one-deadline", (30, 60)),
-    ("ds-flash-h120", None), ("ds-flash-keep24", None), ("ds-flash-keep8", None),
+    ("ds-flash-h120", (0, 10)), ("ds-flash-keep24", None), ("ds-flash-keep8", None),
     ("ds-flash-micro", None), ("ds-flash-summary", None), ("ds-flash-nocompact", None),
+    ("ds-flash-ts-prefix", None), ("ds-flash-ts-suffix", None), ("ds-flash-tool-shuffle", None),
+    ("ds-flash-h120", (0, 20)), ("ds-flash-delegate", (0, 20)), ("ds-flash-autohandoff", (0, 20)),
 ]
 
 
