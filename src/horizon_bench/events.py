@@ -14,6 +14,7 @@ Event kinds, in order within a run:
 ``trim``    ``{"keep_from": i, "note": {...}}``      the rolling window: ``[messages[0], note, *messages[i:]]``
 ``request`` ``{"sha256": h, "params": {...}}``       a request was sent; ``params`` is the payload without
                                                       ``messages`` and ``tools``; ``h`` hashes the whole payload
+``request`` may also carry ``"probe"``: the cache probe applied to that one request (``probes.apply``)
 ``replace`` ``{"at": [[i, content], ...]}``          micro-compaction: message i's content replaced in place
 ``summary_request`` ``{"cut": i, "sha256": h, "params": {...}}``  a summary of ``messages[1:i]`` was asked for;
                                                       the payload is ``compaction.summary_payload``
@@ -30,6 +31,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from horizon_bench.compaction import summary_payload
+from horizon_bench.probes import apply as apply_probe
 
 
 def canonical(obj: Any) -> str:
@@ -72,7 +74,8 @@ def rebuild(events: list[tuple[int, dict[str, Any]]]) -> list[Rebuilt]:
             for i, content in e["at"]:
                 messages[i] = {**messages[i], "content": content}
         elif kind == "request":
-            payload = {**e["params"], "messages": messages, "tools": tools}
+            sent_messages, sent_tools = apply_probe(e.get("probe"), messages, tools)
+            payload = {**e["params"], "messages": sent_messages, "tools": sent_tools}
             out.append(Rebuilt(step, json.loads(canonical(payload)), e["sha256"], payload_sha256(payload)))
         elif kind == "summary_request":
             payload = summary_payload(messages, e["cut"], e["params"])
