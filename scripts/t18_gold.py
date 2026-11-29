@@ -58,7 +58,7 @@ def _short(row: dict[str, Any]) -> dict[str, Any]:
 def truth(world: RentalWorld, t: dict[str, Any]) -> dict[str, Any]:
     """The records a reviewer needs to decide whether the request was carried out, from the system's side."""
     kind, exp, rid = t["kind"], t["expect"], t.get("room_id")
-    out: dict[str, Any] = {"expect": exp}
+    out: dict[str, Any] = {"expect": exp, "ticket_room": rid}
     room = world.rooms.get(exp.get("room") or rid or "")
     if kind in ("lead_price", "viewing", "contract_check") and room:
         out["room"] = {k: room[k] for k in ("id", "status", "rent", "deposit", "platform_listing_rent")}
