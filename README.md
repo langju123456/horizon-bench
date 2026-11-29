@@ -1,33 +1,48 @@
 # horizon-bench
 
-## 当前年报可靠性验证（2026-11-24）
+A deterministic test bench for **long-horizon LLM agents**. Each run gives an agent a long task through tool
+calls, injects the same surprises for every policy, and judges the outcome only from hidden true state or an
+independent record, so an agent cannot talk its way to a pass. Every step is committed to SQLite in one
+transaction, so a killed run resumes and replays byte for byte.
 
-D007在两份开发文档的四题上，严格引用通过由1/4到4/4；D009在核对原始PDF页图后的海螺水泥两题上由0/2到2/2，四条真实模型轨迹均可离线重放。D008因页码金标错误作废，记录仍保留。D009是确认性复验，不能称盲留出或通用PDF解析。
+## Two task families
 
-[三项目分工与架构](docs/portfolio-contract.zh.md) · [D007结果](docs/experiments/007-cell-bound-citations-results.md) · [D009协议与结果](docs/experiments/009-source-page-validated-citations-results.md) · [D008作废原因](docs/experiments/008-invalidated-source-page.md)
+| Family | What the agent does | What decides a pass |
+|---|---|---|
+| `reactor` | Operates a simulated heated reactor for a whole shift: setpoints, coolant, alarms, sensor dropouts, a stuck valve, feed-composition changes, context resets every 40 steps. | Hidden true temperature and the true event log: time in band, no lost control, alarms acknowledged in time, a shift report that matches what happened. |
+| `annual_handoff` | Takes over an annual-report draft at a shift change after the reviewer changed the scope (full year to Q4, or back), re-reads the handoff record and the source tables through tools, and submits period, amount, unit, source pages and the sentences the reviewer asked to keep. | The submitted report checked field by field against the source pages, plus what the recipient's inbox actually received. |
 
-下方保留早期年报交接与工业反应器实验，样本和分母各自独立。
+The runner, store, replay, telemetry and report talk only to a generic `Family` interface (`family.py`), which is
+how the second family was added without touching them.
 
+## Latest results
 
-[三个项目做什么、怎样验收和接着做](docs/portfolio-contract.zh.md)
+- **Reactor, qwen3:8b on a MacBook (Ollama, thinking off):** 0/40 successes at horizons 60 and 120; 30 runs lost
+  control, every time while a feed-composition change was active. A pre-registered retest of three harness levers
+  on 10 eval seeds at horizon 60 kept success at 0/10 in every cell (no run acknowledged its alarms in time), but
+  control was kept in 7/10 runs with richer temperature readings and 7/10 with a code-side guard, against 4/10
+  without a lever and 1/10 with a control procedure added to the prompt; at n = 10 the pre-registered rule calls
+  none of these differences. See
+  [LLM results](#llm-results-qwen38b-on-a-mac) and [Lever retest](#lever-retest-context-tool-feedback-control-constraint).
+- **Prompt-cache cost of trimming on Ollama:** a context trim rebuilds the KV prefix; measured p50 13.2 s for the
+  call after a trim against 2.7 s for a call that extends the previous prompt; keeping 8 messages instead of 24 cut
+  that call to 5.6 s and made trims rarer. See [Tracing and prompt-cache measurement](#tracing-and-prompt-cache-measurement).
+- **Annual-report handoff:** with Chinese tool output passed through unescaped, local Qwen3-8B completed the
+  full-year-to-Q4 task in four tool calls; the reverse task ran out of steps. Binding citations to the cells the
+  agent actually read raised strict citation passes from 1/4 to 4/4 on two development documents (D007), and from
+  0/2 to 2/2 on a second issuer after the gold pages were checked against the PDF page images (D009, a
+  confirmatory retest, not a blind holdout). D008 was voided because its page gold label was wrong; the record is
+  kept.
+- **Delivery receipts after a timeout (D001):** four ways to handle "submit timed out" under three faults, with the
+  client's intent store and the recipient's inbox in separate SQLite files and a real `SIGKILL` after the inbox
+  commit. Assuming success and resubmitting under a new id each pass 2/3 (one misses a delivery, the other
+  delivers twice); keeping the original id, asking the inbox first and resubmitting under the same id passes all
+  three.
 
-## 年报交接任务
+Chinese originals of the annual-report sections: [docs/annual-report.zh.md](docs/annual-report.zh.md). How this
+repo divides work with ForgeFlow and EvidenceLoop: [docs/portfolio-contract.zh.md](docs/portfolio-contract.zh.md).
 
-下一班接手一份已经改过口径的宁德时代年报稿，通过工具读取交接记录和原表摘录，提交最终期间、金额、单位、来源页与审阅人要求保留的原话。前一班的记录为预置模拟输入。这里有两个公开开发任务，分别从全年改到第四季度、从第四季度改回全年。
-
-本机 Qwen3‑8B 在直接传中文后，用四次工具调用完成了第四季度任务；反向改回全年的任务用完步数。打开复盘页可同时看到正确稿和失败轨迹。[三种做法的结果](docs/decisions/003-tool-observations.md) · [复盘页](reports/tool-observations/review.html)
-
-```bash
-hb run --family annual_handoff --policy catalog --name annual-demo --variant handoff_full --horizon 12
-hb report --name annual-demo
-```
-
-用 `--policy llm --model qwen3:8b --base-url http://127.0.0.1:11434/v1 --no-think` 可改用本地模型。
-每条运行均可用 `hb replay <run_id>` 重放记录的动作。来源核对要求季度引用覆盖印刷页 11 的表头与页 12 的数据。[交接方式与验收](docs/decisions/002-handoff-memory.md)
-
-## 年报提交回执实验（D001）
-
-`hb receipt-experiment --output runs/my-first-receipt-study` 以同一份公开 CATL FY2025 经营现金流工作稿比较四种超时后的处理策略与三种故障。客户端意图 SQLite 和独立收件箱 SQLite 分开保存；验收只信收件内容、版本、摘要、唯一性和客户端完成状态。`receipt_lost_crash` 在收件箱提交后用子进程 `SIGKILL`，再启动新进程恢复；其余超时是显式模拟，不能混为真实进程故障。D001 固定输入、判据和复跑入口见 [决策记录](docs/decisions/001-report-receipt.md)。
+## The reactor family in detail
 
 A small, deterministic test bench for **long-horizon LLM agents** on an industrial process task: operating a
 simulated heated reactor for a whole shift through tool calls. It records, for every run, **at which step and why
@@ -364,8 +379,24 @@ python scripts/retest_summary.py     # paired comparison against retest-base
 ```
 
 The plan, the decision rule and the dev-seed checks were committed before any model run:
-[`reports/retest/PLAN.md`](reports/retest/PLAN.md). Results appear in `reports/retest/` when
-`scripts/mac_retest.sh` has run. A run without `--variant` is unchanged.
+[`reports/retest/PLAN.md`](reports/retest/PLAN.md). A run without `--variant` is unchanged.
+
+Results (qwen3:8b, rich tools, horizon 60, the same 10 eval seeds in every cell; full table in
+[`reports/retest/summary.md`](reports/retest/summary.md)):
+
+| cell | control kept | success | time in band | control actions / run |
+|---|---|---|---|---|
+| no lever | 4/10 | 0/10 | 0.798 | 3.4 |
+| `ctx_rule` (procedure in the prompt) | 1/10 | 0/10 | 0.750 | 12.8 |
+| `tool_hint` (deviation, trend, hint in readings) | 7/10 | 0/10 | 0.892 | 8.1 |
+| `guard` (harness refuses out-of-order actions) | 7/10 | 0/10 | 0.860 | 7.5 |
+| all three (descriptive only) | 4/10 | 0/10 | 0.840 | 16.1 |
+
+Paired by seed against no lever, `tool_hint` moved 4 seeds from lost to kept and 1 the other way, `guard` 3 and 0,
+`ctx_rule` 0 and 3. The pre-registered rule needs a net of 5 seeds out of 10 to call a lever better or worse, so
+all three read *cannot tell at this n*. The direction is the useful part: the levers that act through the tools
+and the harness moved more seeds toward kept control than the one that only adds instructions to the prompt.
+No cell acknowledged alarms in time, which is why success stays at 0/10.
 
 ## Relation to EvidenceLoop
 
@@ -396,9 +427,14 @@ src/horizon_bench/
   agents/scripted.py, agents/llm.py    pid / naive / lazy / random; OpenAI-compatible LLM agent (httpx)
   runner.py, store.py                  step loop, sessions, loop + stale detection, SQLite checkpoints, replay
   env/reactor_guard.py                 the three opt-in levers: prompt procedure, reading fields, harness guard
+  env/annual_handoff.py                the annual-report handoff family: draft, handoff record, source tables, judge
+  agents/citation_support.py           binds a report's cited pages to the table cells the agent actually read
+  receipt.py, forgeflow_delivery.py    D001 receipt/recovery matrix; approved-version delivery check
+  otel.py, prefix_cache.py             OpenTelemetry spans per run/step/tool; prefix-cache hit measurement
   verifier.py, telemetry.py            verdicts and failure onset; JSONL traces, cost, usage
   report.py, cli.py                    hb report; the hb command
-tests/                                 52 pytest tests
+tests/                                 117 pytest tests
+docs/decisions/, docs/experiments/     decision records and pre-registered experiment protocols
 reports/baseline/                      committed baseline report, charts and manifest
 ```
 
