@@ -19,6 +19,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5", "mypy>=1.10"]
 # OpenTelemetry traces of runs (hb run --otel); horizon_bench.otel is a no-op without it.
+# T14 backend C, the LangGraph spike (horizon_bench.runtime_langgraph); needs a Postgres in HB_PG_DSN to run.
+langgraph = ["langgraph>=1.0", "langgraph-checkpoint-postgres>=3.0", "psycopg[binary]>=3.2"]
 otel = ["opentelemetry-api>=1.25", "opentelemetry-sdk>=1.25", "opentelemetry-exporter-otlp-proto-http>=1.25"]
 
 [project.scripts]
