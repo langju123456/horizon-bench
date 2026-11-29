@@ -37,6 +37,13 @@ how the other three families were added without touching them.
   code checks take critical violations from 20 to 0. The code arms are under-estimated, because their rule v1
   refusals cannot be undone after the fact, so they need new runs on `rental_v2`. See
   [Rental SaaS scenario](#rental-saas-scenario-t18) and [PLAN-3](reports/t18-rental/PLAN-3.md).
+- **Durable runtime (T14), three backends on one fault suite:** our own Postgres runtime, Temporal and LangGraph
+  all lost no task and applied no effect twice under `kill -9`, zombie workers, crashes after a send, 429 storms,
+  store outages and late approvals. Without an idempotency key all three applied effects twice (6, 30 and 31), so
+  exactly-once comes from the receiver's key, not from the runtime. Only our own runtime has tenant isolation (RLS)
+  and a step deadline; it is also the most code (618 runtime lines against 183 and 348). Draft decision: our own
+  runtime for rental v1, Temporal when long waits across deploys or scale are measured. See
+  [the comparison](reports/t14-runtime/compare.md).
 - **Code actions (T16):** Flash writing a Python program per turn instead of one JSON call stopped submitting its
   report (10/30 -> 0/30, p = 0.002) and acknowledged alarms later: a program runs open loop. Stopping the program
   when a notice or a new alarm arrives halved late alarms (0.48 -> 0.24) but finishing stayed at 0/30, because every
