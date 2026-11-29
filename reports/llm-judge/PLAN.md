@@ -62,3 +62,12 @@ the agent received, and the status at the end. It never sees the hidden state or
 
 **Budget.** At most $3 of DeepSeek for this study, and the ds- total stays under the $35 experiment cap. The run
 script stops at either limit and keeps what it cached. SiliconFlow calls use free models only.
+
+## Amendment 1 (23:15, after the first 4 minutes of calls, before any result was read)
+
+- **Change:** the cascade is DeepSeek Flash → DeepSeek Pro, two stages. Qwen2.5-7B stays in the jury.
+- **Reason:** on SiliconFlow's free tier, the Qwen judge ran at about 26 simulated-annotator calls a minute with
+  rate-limit errors, while sharing the model's limit with its own jury calls. The 1821 calls of the Qwen stage
+  would have taken about an hour and a half.
+- **Cost:** Flash becomes the cheap first stage, as GPT-3.5 was in the paper's cascade. The paper's three-stage
+  shape, with a free open model first, is not tested here.
