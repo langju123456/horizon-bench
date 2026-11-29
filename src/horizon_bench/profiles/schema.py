@@ -26,6 +26,18 @@ from pydantic import BaseModel, ConfigDict, Field
 PROFILE_DIR = Path("profiles")
 MIDDLEWARE = ("loop_detection", "pre_finish_check", "pre_finish_review", "schema_error_feedback",
               "step_budget_notice", "tool_result_reflection")
+MIDDLEWARE_DOC = {  # what each one does, for people and for the hb tune proposer
+    "loop_detection": "after a tool result: if the same call was made three times in the last six, a note asks the "
+                      "model to decide from what it has or do something else",
+    "pre_finish_check": "holds the first finish back (one step) and asks for fresh sensor and alarm readings and "
+                        "evidence-only events before finishing again",
+    "pre_finish_review": "holds the first finish back only if a second one still fits before the end; asks to check "
+                         "each reported event against results already seen, no new readings, and says steps left",
+    "schema_error_feedback": "after an argument error, sends the tool's JSON schema back so the model can resend "
+                             "(tool_call.retry_on_schema_error times per tool)",
+    "step_budget_notice": "one note when 20 % and one when 10 % of the steps are left, asking to fit the report in",
+    "tool_result_reflection": "a system-prompt line: before each call, state what the last result shows",
+}
 PHASES = ("session_start", "normal", "handoff", "final_report")
 
 

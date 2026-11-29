@@ -2,6 +2,7 @@
 
 from horizon_bench.profiles.schema import (
     MIDDLEWARE,
+    MIDDLEWARE_DOC,
     HarnessProfile,
     classify_changes,
     lint,
@@ -11,5 +12,5 @@ from horizon_bench.profiles.schema import (
     resolve,
 )
 
-__all__ = ["MIDDLEWARE", "HarnessProfile", "classify_changes", "lint", "load_profile", "merge", "profile_sha",
-           "resolve"]
+__all__ = ["MIDDLEWARE", "MIDDLEWARE_DOC", "HarnessProfile", "classify_changes", "lint", "load_profile", "merge",
+           "profile_sha", "resolve"]
