@@ -30,7 +30,7 @@ SEEDS_SIDE="${HB_SEEDS_SIDE:-10}"
 SEEDS_LEVER="${HB_SEEDS_LEVER:-60}"  # PLAN-2: indices 0-29 were seen while designing the levers, 30-59 decide
 # every cell of reports/deepseek/PLAN.md and PLAN-2.md; a finished run is skipped, so rerunning adds only what is
 # missing. cell@LO-HI runs seed indices LO..HI-1 of a cell, so one slow cell can use two lanes.
-LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo@0-30|flash-todo@30-60 flash-todo-noremind|flash-deadline flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-one@0-30|flash-one@30-60|flash-one-deadline@0-30|flash-one-deadline@30-60|flash-think pro-h60 flash-summary flash-micro flash-nocompact|flash-ts-prefix|flash-ts-suffix|flash-tool-shuffle|flash-delegate|flash-autohandoff|flash-split|flash-split-k8|flash-full|flash-full-offload|pro-full|pro-full-offload|flash-full-90|flash-full-pf|flash-full-pq}"
+LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo@0-30|flash-todo@30-60 flash-todo-noremind|flash-deadline flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-one@0-30|flash-one@30-60|flash-one-deadline@0-30|flash-one-deadline@30-60|flash-think pro-h60 flash-summary flash-micro flash-nocompact|flash-ts-prefix|flash-ts-suffix|flash-tool-shuffle|flash-delegate|flash-autohandoff|flash-split|flash-split-k8|flash-full|flash-full-offload|pro-full|pro-full-offload|flash-full-90|flash-full-pf|flash-full-pq|flash-full-120|flash-full-pf2|flash-full-pq-120}"
 # the salt of the qwen3:8b runs: only the same salt gives the same eval seeds, so a different one stops the run
 EXPECTED_SALT="bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e"
 
@@ -150,6 +150,10 @@ cell_args() {  # hb run arguments of one cell, after the common ones
     flash-full-90)      echo "$flash --horizon 60 --split eval --seeds 90 --seed-from 60 --variant tool_hint,deadline" ;;
     flash-full-pf)      echo "$flash --horizon 60 --split eval --seeds 90 --seed-from 60 --variant tool_hint,deadline --profile deepseek:deepseek-flash" ;;
     flash-full-pq)      echo "$flash --horizon 60 --split eval --seeds 90 --seed-from 60 --variant tool_hint,deadline --profile ollama:hb-qwen3-8b" ;;
+    # T11 round 2 (reports/t11-profiles/PLAN-2.md): Flash profile v2 on unseen seeds 90-119
+    flash-full-120)     echo "$flash --horizon 60 --split eval --seeds 120 --seed-from 90 --variant tool_hint,deadline" ;;
+    flash-full-pf2)     echo "$flash --horizon 60 --split eval --seeds 120 --seed-from 90 --variant tool_hint,deadline --profile deepseek:deepseek-flash" ;;
+    flash-full-pq-120)  echo "$flash --horizon 60 --split eval --seeds 120 --seed-from 90 --variant tool_hint,deadline --profile ollama:hb-qwen3-8b" ;;
     # T10 (reports/t10-harness-vs-model/PLAN.md)
     flash-full)         echo "$flash --horizon 60 --split eval --seeds 30 --variant tool_hint,deadline" ;;
     flash-full-offload) echo "$flash --horizon 60 --split eval --seeds 30 --variant tool_hint,deadline,offload" ;;
@@ -232,6 +236,7 @@ summarize() {
   CMP_SEEDS="0:30" OUT="reports/t10-harness-vs-model" compare_if flash-offload-vs-full.md ds-flash-full ds-flash-full-offload
   OUT="reports/t10-harness-vs-model" compare_if pro.md ds-pro-h60 ds-pro-full ds-pro-full-offload
   CMP_SEEDS="60:90" OUT="reports/t11-profiles" compare_if flash-profiles.md ds-flash-full-90 ds-flash-full-pf ds-flash-full-pq
+  CMP_SEEDS="90:120" OUT="reports/t11-profiles" compare_if flash-profiles-2.md ds-flash-full-120 ds-flash-full-pf2 ds-flash-full-pq-120
   OUT="reports/t10-harness-vs-model" compare_if pro-vs-flash-plain.md ds-flash-h60 ds-pro-h60
   OUT="reports/t10-harness-vs-model" compare_if pro-vs-flash-full.md ds-flash-full ds-pro-full
   OUT="reports/t10-harness-vs-model" compare_if pro-vs-flash-offload.md ds-flash-full-offload ds-pro-full-offload
