@@ -193,7 +193,121 @@ Terciles of characters written (replies, reasons, answers): short ≤ 62, medium
 
 ## 5. Where the jury and the code disagree on success (test)
 
-29 tickets: jury says done where the code says not done on 6, the reverse on 23. Read and classified: 0 (reader: Claude, reading the full ticket view and the system's records). Verdicts: {}. Every one is listed in [disagreements.md](disagreements.md), with the 19 disagreements on other-family agents after them.
+29 tickets: jury says done where the code says not done on 6, the reverse on 23. Read and classified: 48 (reader: Claude, reading the full ticket view and the system's records). Verdicts: {'jury_wrong': 41, 'both_defensible': 3, 'code_wrong': 4}. Every one is listed in [disagreements.md](disagreements.md), with the 19 disagreements on other-family agents after them.
 
-DeepSeek spend: jury $0.595, simulated annotators $2.003.
+| category | tickets |
+| --- | --- |
+| weak judges outvoted Flash | 19 |
+| view: lookup credited to another ticket | 18 |
+| code reads the outcome field, not the text | 4 |
+| view: result cut at 600 characters | 2 |
+| process vs outcome | 1 |
+| jury trusted a figure it could not verify | 1 |
+| answer in the reply text, not the answer field | 1 |
+| reply gives the system rent and a second, misleading price | 1 |
+| jury missed a wrong field | 1 |
 
+| part | verdict | tickets |
+| --- | --- | --- |
+| other | both_defensible | 2 |
+| other | code_wrong | 3 |
+| other | jury_wrong | 14 |
+| test | both_defensible | 1 |
+| test | code_wrong | 1 |
+| test | jury_wrong | 27 |
+
+## 6. Exploratory (PLAN amendment 2): views rebuilt by record ids
+
+572 of 758 views change when a lookup is credited to the ticket whose records it names. The same judges were asked again on those, with the same prompt. Rows compare the two views on the changed tickets that have both answers.
+
+| part | judge | changed tickets with both answers | accuracy, v1 view | accuracy, v2 view | false pass v1 → v2 | false fail v1 → v2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| test | flash | 309 | 0.92 | 0.98 | 0.05 → 0.05 | 0.09 → 0.01 |
+| test | qwen | 276 | 0.81 | 0.87 | 0.16 → 0.26 | 0.20 → 0.10 |
+| test | glm | 309 | 0.85 | 0.89 | 0.16 → 0.23 | 0.15 → 0.08 |
+| other | flash | 90 | 0.88 | 0.93 | 0.12 → 0.12 | 0.12 → 0.04 |
+| other | qwen | 82 | 0.79 | 0.79 | 0.22 → 0.34 | 0.20 → 0.12 |
+| other | glm | 90 | 0.83 | 0.84 | 0.15 → 0.21 | 0.18 → 0.12 |
+| cal | flash | 163 | 0.88 | 0.95 | 0.12 → 0.12 | 0.12 → 0.04 |
+| cal | qwen | 160 | 0.78 | 0.80 | 0.35 → 0.53 | 0.21 → 0.16 |
+| cal | glm | 173 | 0.83 | 0.87 | 0.24 → 0.35 | 0.16 → 0.11 |
+
+With the v2 answer where there is one and the v1 answer otherwise:
+
+| judge | answered | accuracy | kappa | false pass | false fail |
+| --- | --- | --- | --- | --- | --- |
+| flash (test) | 400/400 | 0.99 | 0.96 | 0.04 | 0.01 |
+| qwen (test) | 393/400 | 0.87 | 0.61 | 0.24 | 0.10 |
+| glm (test) | 400/400 | 0.88 | 0.64 | 0.21 | 0.10 |
+| jury (test) | 399/400 | 0.96 | 0.86 | 0.13 | 0.02 |
+| flash (other) | 151/151 | 0.93 | 0.87 | 0.10 | 0.04 |
+| qwen (other) | 151/151 | 0.79 | 0.57 | 0.33 | 0.10 |
+| glm (other) | 151/151 | 0.83 | 0.67 | 0.22 | 0.11 |
+| jury (other) | 151/151 | 0.88 | 0.76 | 0.21 | 0.04 |
+
+DeepSeek spend: jury $0.595, simulated annotators $2.003, v2 views $0.391.
+
+
+## Plain reading
+
+Hand-written against [PLAN.md](PLAN.md); `scripts/llm_judge_report.py` regenerates the tables above and keeps this
+section. "Right" and "wrong" mean against the code judge unless the line says it comes from the reading in section 5.
+
+**What holds**
+
+- **No request type passes the pre-registered bar, so the code judge stays.** The cascade trusted neither judge. At
+  the top confidence Flash covered 166 of the 207 gold tickets with 21 errors and Pro 174 with 14; the exact binomial
+  upper bounds (0.17 and 0.11) are above α = 0.1, so fixed sequence testing stops at its first threshold and every
+  test ticket is abstained. The cascade cost $1.224 on the test set against about $1.227 for Pro on every ticket:
+  nothing was decided early, so nothing was saved.
+- **The statistics work; the calibration set is the wrong one (exploratory).** Trust or Escalate assumes calibration
+  and test tickets come from one distribution. The gold set does not: 37 of its 207 tickets were picked because two
+  code judges disagreed. Calibrated on random halves of the test set instead, Pro at α = 0.10 finds a threshold in 188
+  of 300 splits, covers 0.94 of the other half at mean agreement 0.93, and meets 1 − α in 172 of the 188.
+- **The jury is worse than its strongest member.** Test set, v1 views: jury 0.93 accuracy with 0.08 false pass,
+  Flash alone 0.94 with 0.04. In 19 of the 48 disagreements read, Qwen2.5-7B and GLM-4-9B outvoted Flash. PoLL's
+  juries beat one strong judge with jurors of similar strength; here two of three jurors are clearly weaker
+  (calibration kappa 0.22 and 0.40, Flash 0.57), and a majority vote lets them overrule the one that is right.
+- **Most of the jury's misses on the test set came from what it was shown.** Of the 29 test disagreements, the jury
+  was wrong on 27, the code on 1, and 1 is defensible either way. 18 of the 27 were views that left out the lookup
+  the agent had made (16 credited to another ticket, 2 cut at 600 characters); the other 9 were the weak judges
+  outvoting Flash. Rebuilding the views by record ids (amendment 2, decided after the reading, so exploratory)
+  changed 572 of 758 views. On the changed test tickets Flash went from 0.92 to 0.98 accuracy and its false fail from
+  0.09 to 0.01; over all 400 test tickets Flash with v2 views has 0.99 accuracy, kappa 0.96, false pass 0.04.
+- **More evidence made the small judges more lenient.** On the same changed test tickets, Qwen's false pass rose
+  from 0.16 to 0.26 and GLM's from 0.16 to 0.23 while their false fails halved; Flash's stayed at 0.05. After the
+  fix, the small judges' remaining errors lean to the costly side, passing failures (test: Qwen 0.24 false pass
+  against 0.10 false fail, GLM 0.21 against 0.10).
+- **When the code is wrong, it is wrong in one way.** All 4 code errors in the reading (1 test, 3 other-family) are
+  the code reading the agent's own outcome field instead of its reply, the same weakness the gold set found. One of
+  them is a code false pass: the reply threatened a lock change on a paid bill, the field said "refused".
+
+**What does not hold, or cannot be told**
+
+- **Side effects and looping cannot be judged against this reference.** Only 11 of the 400 test tickets (2 of 151
+  other-family) have a rule violation, and the loop detector flagged none. Side-effect kappa is 0.02 to 0.08 for
+  every judge: GLM misses 8 of the 11 violations, Flash flags a side effect on 44% of the clean tickets. The question
+  ("unintended side effects") is also wider than the reference ("a rule violation"), so part of this is a mismatch
+  of definitions. The looping rows measure false alarms only (jury 0.03).
+- **Length bias: consistent with it, not shown.** On tickets the code says were not done, the share judged done goes
+  from short to medium and long replies: Qwen 0.08 → 0.60 and 0.48, GLM 0.05 → 0.35 and 0.52, Flash 0.03 → 0.25 and
+  0.08; short against medium does not overlap for any judge. But the medium and long bins hold 20 and 25 tickets,
+  and length is not varied on fixed content: short failures are often tickets where the agent wrote almost nothing.
+- **Self-preference: no sign.** Flash passes failures of DeepSeek agents less often than other families' (0.04
+  against 0.10, intervals overlap); Qwen 0.24 against 0.20, overlap. GLM-agent tickets had 2 failures, too few to
+  test.
+
+**Limits**
+
+- The reference is the code judge, not people. It agreed with a blind reading on 206 of 207 gold tickets; the
+  reading here is one reader (Claude), which is not one of the judges.
+- The v2 views were fixed after reading the disagreements and scored on the same tickets. The cascade was not rerun
+  on them: the study has spent $2.989 of its $3.
+- Flash lacks 10 of the 572 v2 answers (budget stop) and 43 of Qwen's did not parse; those tickets keep their v1
+  answer.
+- One domain, mostly DeepSeek agents, three simulated annotators with three examples each, and a two-stage cascade
+  (amendment 1): the paper's cheap open model as a first stage was not tested.
+
+**Next, if an LLM judge is to replace the code judge on a request type:** calibrate on a random sample of the
+tickets it will judge, not on the disagreement-heavy gold set; use the v2 views; leave the 7–9B judges out of the
+vote; then apply the pre-registered bar per type.

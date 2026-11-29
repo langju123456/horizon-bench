@@ -1037,6 +1037,9 @@ cluster bootstrap 95% interval.
 - **The judge against careful reading.** A blind gold set of 207 scored tickets
   ([report](../reports/t18-rental/gold/report.md)). Judge v2 agrees on 206 (kappa 0.97), judge v1 on 169 (kappa 0.41).
   Labels are one reviewer's reading by a stronger model, not a human; a human pass on a subsample is next.
+- **LLM judges against the code judge.** No request type passes the pre-registered bar yet; the misses come
+  mostly from the trajectory view and from weak jurors outvoting Flash ([results](../reports/llm-judge/results.md),
+  Chinese notes [docs/zh/llm-judge.md](../docs/zh/llm-judge.md)).
 - **Re-scoring is exact.** Judge v1 reproduced all 2458 stored grades before judge v2 was applied
   ([rescore.md](../reports/t18-rental/rescore.md)).
 - **Error bars.** Errors are clustered on the seed ([reanalysis](../reports/eval-stats/reanalysis.md)). ICC is about
