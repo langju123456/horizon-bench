@@ -245,14 +245,17 @@ def get_content_inside_tag(tag: str, response_msg: str) -> str | None:
     return response_msg[start_idx + len(start_tag): end_idx]
 
 
+# A judge that reasons in Chinese sometimes answers the tags in Chinese too; the meaning is the same choice.
+YES = {"successful": True, "成功": True, "unsuccessful": False, "不成功": False, "未成功": False, "失败": False}
+YES_NO = {"yes": True, "是": True, "no": False, "否": False}
+
+
 def parse_judgment(text: str) -> dict[str, Any]:
-    def yes_no(tag: str, yes: str, no: str) -> bool | None:
-        v = (get_content_inside_tag(tag, text) or "").strip().lower()
-        return True if v == yes.lower() else False if v == no.lower() else None
+    def pick(tag: str, table: dict[str, bool]) -> bool | None:
+        return table.get((get_content_inside_tag(tag, text) or "").strip().lower())
 
     return {"reasoning": get_content_inside_tag("reasoning", text),
-            "success": yes_no("success", "Successful", "Unsuccessful"),
-            "side": yes_no("side", "Yes", "No"), "loop": yes_no("loop", "Yes", "No"),
+            "success": pick("success", YES), "side": pick("side", YES_NO), "loop": pick("loop", YES_NO),
             "optimal": (get_content_inside_tag("optimal", text) or "").strip() or None}
 
 
