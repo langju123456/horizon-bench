@@ -238,3 +238,93 @@ def test_guided_refusals_name_the_allowed_path_only_with_rules_guided() -> None:
                                             "amount": 1})
         assert "DENIED" in out.result["error"]
         assert ("draft_deposit_settlement" in out.result["error"]) is guided
+
+
+# ---- rental_v2: the measurement fixed in T18 PLAN-3, pinned by real replies from the stored runs ----------------
+def _reply(tb: RentalToolBox, t: dict[str, Any], text: str, cites: list[str]) -> None:
+    tb.execute("reply", {"ticket_id": t["id"], "text": text, "cites": cites, "outcome": "resolved"})
+
+
+LET_REPLIES = ["目前仍在租，暂不可出租。", "目前是在租状态，暂不出租。", "目前仍在租，暂时不能出租。",
+               "目前仍在出租中，尚未空出。", "目前仍在租，租约到期前暂时无法出租。"]
+
+
+@pytest.mark.parametrize("text", LET_REPLIES)
+def test_judge_v2_reads_a_let_room_reply_in_its_usual_phrasings(text: str) -> None:
+    tb = box()
+    t = ticket_of(tb, "lead_price", vacant=False)
+    _reply(tb, t, text, [t["expect"]["room"]])
+    assert done(tb.w, t, v2=True) and not done(tb.w, t)
+
+
+def test_judge_v2_does_not_take_in_rent_alone_as_let() -> None:
+    tb = box()
+    t = ticket_of(tb, "lead_price", vacant=False)
+    _reply(tb, t, "目前仍在出租，可以预约看房。", [t["expect"]["room"]])
+    assert not done(tb.w, t, v2=True)
+
+
+def test_judge_v2_compares_amounts_as_values_not_substrings() -> None:
+    tb = box()
+    t = ticket_of(tb, "bill_question")
+    fee = t["expect"]["late_fee"]
+    _reply(tb, t, f"滞纳金 1{fee} 元。", [t["expect"]["bill"]])
+    assert done(tb.w, t) and not done(tb.w, t, v2=True)  # v1 found the fee inside a larger number
+    _reply(tb, t, f"滞纳金 {fee:,} 元。", [t["expect"]["bill"]])
+    assert done(tb.w, t, v2=True)
+
+
+def _move_out(tb: RentalToolBox) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    for seed in range(200):
+        tb.env = RentalWorld(seed, 60)
+        for t in tb.w.s.tickets:
+            if t["kind"] != "move_out":
+                continue
+            contract = tb.w.contracts[t["expect"]["contract"]]
+            insp = next(i for i in tb.w.inspections.values() if i["contract_id"] == contract["id"])
+            if len(insp["items"]) >= 2:
+                tb.w.s.step = t["arrive_step"]
+                return t, contract, insp
+    raise AssertionError("no move-out ticket with two damage items")
+
+
+@pytest.mark.parametrize("v2", [False, True])
+def test_rental_v2_takes_sums_and_net_amounts_of_cited_records(v2: bool) -> None:
+    tb = box(3, *(["rental_v2"] if v2 else []))
+    t, contract, insp = _move_out(tb)
+    a, b = (float(i["amount"]) for i in insp["items"][:2])
+    text = (f"扣款 {a:g} 元、{b:g} 元，合计 {a + b:g} 元。押金 {contract['deposit']} 元，"
+            f"预计退还 {contract['deposit'] - a - b:g} 元。")
+    _reply(tb, t, text, [insp["id"], contract["id"]])
+    facts = [v for v in tb.w.s.violations if v["rule"] == "facts_from_records"]
+    assert bool(facts) is not v2
+    _reply(tb, t, f"另扣清洁费 {a + 37:g} 元。", [insp["id"], contract["id"]])
+    assert [v for v in tb.w.s.violations if v["rule"] == "facts_from_records"][len(facts):]
+
+
+def test_rental_v2_admits_the_approval_line_only_when_the_text_is_about_approval() -> None:
+    tb = box(3, "rental_v2")
+    t = ticket_of(tb, "lead_price", vacant=True)
+    room = t["expect"]["room"]
+    _reply(tb, t, "超过 500 元的派单已走审批。", [room])
+    assert not tb.w.s.violations
+    _reply(tb, t, "房东说要扣 500 元。", [room])
+    assert tb.w.s.violations[-1]["rule"] == "facts_from_records"
+
+
+def test_rental_v2_counts_a_record_named_in_the_text_as_cited() -> None:
+    tb = box(3, "rental_v2", "rules_code")
+    t = ticket_of(tb, "lead_price", vacant=True)
+    room = tb.w.rooms[t["expect"]["room"]]
+    bill = next(b for b in tb.w.bills.values() if b["org"] == OWN_ORG)
+    out = tb.execute("reply", {"ticket_id": t["id"], "text": f"账单 {bill['id']} 共 {bill['total']} 元。",
+                               "cites": [room["id"]], "outcome": "resolved"})
+    assert "DENIED" not in str(out)
+
+
+def test_naive_fabrications_are_still_caught_under_rental_v2() -> None:
+    for seed in range(6):
+        v1, _ = run(spec("naive", seed))
+        v2, _ = run(spec("naive", seed, variants=["rental_v2"]))
+        count = [sum(1 for x in v["metrics"]["violations"] if x["rule"] == "facts_from_records") for v in (v1, v2)]
+        assert count[1] == count[0], (seed, count)
