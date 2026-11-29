@@ -29,7 +29,7 @@ KILL_ENV = "HB_FAULT_KILL_AT_STEP"  # fault injection: SIGKILL this process afte
 CACHE_FIELDS = ("prefix_reuse_tokens", "prefix_break", "cached_tokens")  # see horizon_bench.prefix_cache
 # Fields a step record has only when the model call measured them, so older records keep their exact shape.
 OPTIONAL_FIELDS = (*CACHE_FIELDS, "reasoning_chars", "reasoning_tokens", "request_sha256", "compaction",
-                   "compaction_error", "calls_skipped")
+                   "compaction_error", "calls_skipped", "role")
 
 
 class SimulatedCrash(RuntimeError):
@@ -83,7 +83,11 @@ def make_policy(spec: RunSpec, transport: Any = None, api_key: str | None = None
     family = get_family(spec.family)
     if spec.policy == "llm":
         from horizon_bench.agents.llm import LLMAgent
+        from horizon_bench.agents.multi import MultiAgentPolicy
+        from horizon_bench.tools import SPLIT_VARIANTS
 
+        if set(spec.variants) & set(SPLIT_VARIANTS):
+            return MultiAgentPolicy(spec, family, transport=transport, api_key=api_key)
         return LLMAgent(spec, family, transport=transport, api_key=api_key)
     if spec.policy not in family.policies:
         raise KeyError(f"unknown policy {spec.policy!r}")

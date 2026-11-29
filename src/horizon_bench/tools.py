@@ -33,7 +33,9 @@ DEADLINE_STEPS_LEFT = 5  # variant deadline: the harness says so when this many 
 TODO_VARIANTS = ("todo", "todo_noremind")
 # "delegate": the main agent may hand a job to a subagent; "auto_handoff": the harness runs a handoff subagent
 # three steps before each session ends (agents/subagent.py)
-HARNESS_VARIANTS = (*TODO_VARIANTS, "deadline", "delegate", "auto_handoff")
+# "split" / "split_k8": two agents, a controller and a supervisor that acts every 4 (8) steps (agents/multi.py)
+SPLIT_VARIANTS = ("split", "split_k8")
+HARNESS_VARIANTS = (*TODO_VARIANTS, "deadline", "delegate", "auto_handoff", *SPLIT_VARIANTS)
 
 
 class Args(BaseModel):
@@ -43,6 +45,11 @@ class Args(BaseModel):
 class WriteNoteArgs(Args):
     key: str = Field(min_length=1, max_length=64)
     text: str = Field(max_length=2000)
+
+
+class SendMessageArgs(Args):
+    to: Literal["controller", "supervisor"]
+    text: str = Field(min_length=1, max_length=500)
 
 
 class DelegateArgs(Args):
@@ -128,6 +135,8 @@ class BaseToolBox:
         self.todo: list[dict[str, Any]] = []
         self.todo_written_at: int | None = None  # step of the last valid todo_write
         self.services: Any = None  # set by the runner: runs subagents (agents/subagent.SubagentService)
+        self.split_on = bool(self.options & set(SPLIT_VARIANTS))
+        self.inbox: list[dict[str, Any]] = []  # messages between the two agents: append-only, ids increase by 1
 
     # ---- registry -------------------------------------------------------------------------
     @classmethod
@@ -155,17 +164,23 @@ class BaseToolBox:
         out: dict[str, Any] = {"notes": dict(self.notes)}
         if self.todo_on:  # runs without the task list keep their checkpoint shape
             out["todo"] = {"items": [dict(i) for i in self.todo], "written_at": self.todo_written_at}
+        if self.split_on:
+            out["inbox"] = [dict(m) for m in self.inbox]
         return out
 
     def load(self, data: dict[str, Any]) -> None:
         self.notes = dict(data["notes"])
         todo = data.get("todo") or {"items": [], "written_at": None}
         self.todo, self.todo_written_at = [dict(i) for i in todo["items"]], todo["written_at"]
+        self.inbox = [dict(m) for m in data.get("inbox", [])]
 
     # ---- harness state shown to the policy ------------------------------------------------------
     def harness_view(self) -> dict[str, Any]:
         """What the harness holds outside the model's conversation and may put back into it (empty when off)."""
-        return {"todo": [dict(i) for i in self.todo]} if self.todo_on else {}
+        view: dict[str, Any] = {"todo": [dict(i) for i in self.todo]} if self.todo_on else {}
+        if self.split_on:
+            view["inbox"] = [dict(m) for m in self.inbox]
+        return view
 
     def notices(self, step: int) -> list[str]:
         """Harness messages for the next observation, sent through the same channel as loop warnings."""
@@ -247,6 +262,13 @@ class BaseToolBox:
     @tool(Args, "Read your current task list.", enabled_by=TODO_VARIANTS)
     def todo_read(self, a: Args) -> ToolOutcome:
         return ToolOutcome(self.wrap([dict(i) for i in self.todo]))
+
+    @tool(SendMessageArgs, "Send a short message to the other agent (controller or supervisor). It reaches them "
+          "the next time they act. Takes one step.", enabled_by=SPLIT_VARIANTS)
+    def send_message(self, a: SendMessageArgs) -> ToolOutcome:
+        msg = {"id": len(self.inbox) + 1, "to": a.to, "text": a.text, "step": int(getattr(self.env, "step", 0))}
+        self.inbox.append(msg)
+        return ToolOutcome(self.ack(f"message {msg['id']} queued for the {a.to}"))
 
     @tool(DelegateArgs, "Hand one job to a subagent that starts from an empty context and has read-only tools "
           "(sensors, alarms, notes, this run's history). kind=handoff: it writes the structured handoff note, "

@@ -56,7 +56,17 @@ class Rebuilt:
 
 
 def rebuild(events: list[tuple[int, dict[str, Any]]]) -> list[Rebuilt]:
-    """Every request in ``events`` (as returned by ``Store.events``), reassembled from the events before it."""
+    """Every request in ``events`` (as returned by ``Store.events``), reassembled from the events before it.
+    Events tagged with a ``role`` (two agents in one run, agents/multi.py) are separate conversations: each role's
+    events are replayed on their own and the requests merged in step order."""
+    roles = list(dict.fromkeys(e.get("role") for _, e in events))
+    if roles != [None]:
+        merged = [r for role in roles for r in _rebuild_one([(s, e) for s, e in events if e.get("role") == role])]
+        return sorted(merged, key=lambda r: r.step)
+    return _rebuild_one(events)
+
+
+def _rebuild_one(events: list[tuple[int, dict[str, Any]]]) -> list[Rebuilt]:
     messages: list[dict[str, Any]] = []
     tools: list[dict[str, Any]] = []
     out: list[Rebuilt] = []
