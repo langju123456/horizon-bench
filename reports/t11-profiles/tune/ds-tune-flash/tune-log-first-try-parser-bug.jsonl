@@ -1,0 +1,2 @@
+{"iter": 1, "spent_usd_before": 9.3113, "base_batch": "ds-tune-flash-it0", "rationale": "the proposer did not return JSON", "target_check": null, "outcome": "rejected", "reason": "not a valid profile: 1 validation error for HarnessProfile", "spent_usd_after": 9.3113}
+{"iter": 2, "spent_usd_before": 9.3113, "base_batch": "ds-tune-flash-it0", "rationale": "the proposer did not return JSON", "target_check": null, "outcome": "rejected", "reason": "not a valid profile: 1 validation error for HarnessProfile", "spent_usd_after": 9.3113}

@@ -1,0 +1,5 @@
+{
+  "extra_middleware": [
+    "pre_finish_review"
+  ]
+}

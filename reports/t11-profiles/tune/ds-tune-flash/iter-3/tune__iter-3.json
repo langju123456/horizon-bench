@@ -1,0 +1,7 @@
+{
+  "tool_call": {
+    "parallel": true,
+    "max_tools_per_step": 3,
+    "retry_on_schema_error": 1
+  }
+}

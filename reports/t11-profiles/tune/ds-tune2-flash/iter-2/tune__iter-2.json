@@ -1,0 +1,6 @@
+{
+  "extra_middleware": [
+    "step_budget_notice",
+    "tool_result_reflection"
+  ]
+}
