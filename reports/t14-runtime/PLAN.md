@@ -47,3 +47,13 @@ timers) and what it costs (determinism rules, extra service). Pass for both: zer
 fault; resume under 60 s with a 30 s lease.
 
 No model API spend: everything runs against the fake model step.
+
+## Amendment before any fault run (2026-11-29): a third backend, and stages
+
+- **C, LangGraph spike** (branch `t14-langgraph`): the same rental loop as a LangGraph graph with the Postgres
+  checkpointer and `interrupt` for approvals. LangGraph persists graph state but does not schedule work across
+  workers, so claiming and leases come from A's `tasks` table; the comparison shows what the checkpointer gives and
+  what it leaves to us. Same faults where they apply (F1, F3, F4, F6), same metrics.
+- **Stages** (Gall's law, Lang Ju): A is built and tested in stages: v1 = schema, claim with SKIP LOCKED, lease +
+  fencing, one transaction per step with outbox, sender with idempotency keys, F1-F3; v2 = approvals parking (F6),
+  429 backoff (F4), DB drop (F5), RLS (F7); v3 = API and the reactor deadline adapter. Results are labelled by stage.
