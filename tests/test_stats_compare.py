@@ -101,3 +101,12 @@ def test_defaults_keep_the_stored_spec_unchanged() -> None:
     for key in ("thinking", "reasoning_effort", "tool_observation", "submission"):
         assert key not in stored
     assert json.loads(json.dumps(stored)) == stored
+
+
+def test_compare_can_keep_a_range_of_seed_indices() -> None:
+    store = Store(":memory:")
+    for seed in range(4):
+        run(make_spec("pid", horizon=30, seed=seed, batch="base"), store=store)
+        run(make_spec("pid", horizon=30, seed=seed, batch="arm"), store=store)
+    text = compare(store, "base", ["arm"], resamples=200, seeds=(2, 4))
+    assert "## arm (2 paired runs)" in text and "seed indices 2-3" in text
