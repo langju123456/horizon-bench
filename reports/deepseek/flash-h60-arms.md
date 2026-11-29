@@ -17,20 +17,20 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | cache_hit_share | 0.9124 | 0.9101 | -0.002337 [-0.005673, +0.0008871] |
 | steps_per_call | 3.044 | 2.852 | -0.1923 [-0.3418, -0.04414] |
 
-## ds-flash-tool (6 paired runs)
+## ds-flash-tool (30 paired runs)
 
 | outcome | base | arm | fixed (base fail, arm pass) | broken (base pass, arm fail) | McNemar p | verdict |
 |---|---|---|---|---|---|---|
-| success | 0/6 [0.00, 0.39] | 0/6 [0.00, 0.39] | 0 | 0 | 1.000 | cannot tell at this n |
-| control_kept | 3/6 [0.19, 0.81] | 5/6 [0.44, 0.97] | 2 | 0 | 0.500 | cannot tell at this n |
+| success | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
+| control_kept | 15/30 [0.33, 0.67] | 25/30 [0.66, 0.93] | 11 | 1 | 0.006 | arm better |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
-| time_in_band | 0.8583 | 0.9583 | +0.1 [+0.03333, +0.1667] |
-| cost_usd | 0.005399 | 0.005691 | +0.0002917 [+8.433e-05, +0.0004765] |
-| tokens | 6.028e+04 | 6.748e+04 | +7201 [+822.6, +1.367e+04] |
-| cache_hit_share | 0.9045 | 0.9077 | +0.003214 [-0.005327, +0.0159] |
-| steps_per_call | 3.166 | 3.068 | -0.09809 [-0.3871, +0.1956] |
+| time_in_band | 0.8228 | 0.9422 | +0.1194 [+0.06779, +0.1717] |
+| cost_usd | 0.005476 | 0.00578 | +0.0003044 [+0.0001569, +0.0004489] |
+| tokens | 6.421e+04 | 6.936e+04 | +5149 [+2755, +7563] |
+| cache_hit_share | 0.9124 | 0.907 | -0.005418 [-0.008719, -0.001606] |
+| steps_per_call | 3.044 | 3.025 | -0.01902 [-0.119, +0.0793] |
 
 ## ds-flash-think (10 paired runs)
 
