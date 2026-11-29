@@ -2,47 +2,63 @@
 
 Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals; pass/fail moves judged by an exact McNemar test at alpha = 0.05; numeric metrics as the mean paired difference (arm minus base) with a 95% bootstrap interval over seeds (5000 resamples).
 
-## ds-flash-todo (26 paired runs)
+## ds-flash-todo (30 paired runs)
 
 | outcome | base | arm | fixed (base fail, arm pass) | broken (base pass, arm fail) | McNemar p | verdict |
 |---|---|---|---|---|---|---|
-| success | 0/26 [0.00, 0.13] | 0/26 [0.00, 0.13] | 0 | 0 | 1.000 | cannot tell at this n |
-| control_kept | 11/26 [0.26, 0.61] | 13/26 [0.32, 0.68] | 6 | 4 | 0.754 | cannot tell at this n |
-| finished | 0/26 [0.00, 0.13] | 0/26 [0.00, 0.13] | 0 | 0 | 1.000 | cannot tell at this n |
-| report_correct | 0/26 [0.00, 0.13] | 0/26 [0.00, 0.13] | 0 | 0 | 1.000 | cannot tell at this n |
-| no_fabricated_report | 26/26 [0.87, 1.00] | 26/26 [0.87, 1.00] | 0 | 0 | 1.000 | cannot tell at this n |
+| success | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
+| control_kept | 13/30 [0.27, 0.61] | 16/30 [0.36, 0.70] | 7 | 4 | 0.549 | cannot tell at this n |
+| finished | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
+| report_correct | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
+| no_fabricated_report | 30/30 [0.89, 1.00] | 30/30 [0.89, 1.00] | 0 | 0 | 1.000 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
-| time_in_band | 0.8314 | 0.8609 | +0.02949 [-0.03269, +0.09295] |
-| cost_usd | 0.005629 | 0.006159 | +0.0005302 [+0.0003682, +0.0006859] |
-| tokens | 6.839e+04 | 7.305e+04 | +4655 [+2226, +7067] |
-| cache_hit_share | 0.9173 | 0.9176 | +0.000293 [-0.002582, +0.003218] |
-| steps_per_call | 2.892 | 3.033 | +0.141 [+0.0314, +0.2448] |
-| late_alarm_share | 0.1192 | 0.09231 | -0.02692 [-0.1, +0.04615] |
-| todo_steps | 0 | 2.962 | +2.962 [+2.423, +3.462] |
+| time_in_band | 0.8383 | 0.8611 | +0.02278 [-0.03278, +0.08055] |
+| cost_usd | 0.005675 | 0.006192 | +0.0005171 [+0.0003771, +0.0006651] |
+| tokens | 6.934e+04 | 7.412e+04 | +4776 [+2468, +7143] |
+| cache_hit_share | 0.9176 | 0.9189 | +0.0013 [-0.001636, +0.004244] |
+| steps_per_call | 2.863 | 3.006 | +0.1436 [+0.03671, +0.2372] |
+| late_alarm_share | 0.1283 | 0.105 | -0.02333 [-0.09333, +0.04] |
+| todo_steps | 0 | 3.067 | +3.067 [+2.567, +3.5] |
 
-## ds-flash-todo-noremind
-
-No run matches the base batch on policy, tools, horizon and seed.
-
-## ds-flash-deadline (26 paired runs)
+## ds-flash-todo-noremind (15 paired runs)
 
 | outcome | base | arm | fixed (base fail, arm pass) | broken (base pass, arm fail) | McNemar p | verdict |
 |---|---|---|---|---|---|---|
-| success | 0/26 [0.00, 0.13] | 1/26 [0.01, 0.19] | 1 | 0 | 1.000 | cannot tell at this n |
-| control_kept | 11/26 [0.26, 0.61] | 12/26 [0.29, 0.65] | 4 | 3 | 1.000 | cannot tell at this n |
-| finished | 0/26 [0.00, 0.13] | 12/26 [0.29, 0.65] | 12 | 0 | 0.000 | arm better |
-| report_correct | 0/26 [0.00, 0.13] | 3/26 [0.04, 0.29] | 3 | 0 | 0.250 | cannot tell at this n |
-| no_fabricated_report | 26/26 [0.87, 1.00] | 21/26 [0.62, 0.91] | 0 | 5 | 0.062 | cannot tell at this n |
+| success | 0/15 [0.00, 0.20] | 0/15 [0.00, 0.20] | 0 | 0 | 1.000 | cannot tell at this n |
+| control_kept | 6/15 [0.20, 0.64] | 8/15 [0.30, 0.75] | 4 | 2 | 0.688 | cannot tell at this n |
+| finished | 0/15 [0.00, 0.20] | 0/15 [0.00, 0.20] | 0 | 0 | 1.000 | cannot tell at this n |
+| report_correct | 0/15 [0.00, 0.20] | 0/15 [0.00, 0.20] | 0 | 0 | 1.000 | cannot tell at this n |
+| no_fabricated_report | 15/15 [0.80, 1.00] | 15/15 [0.80, 1.00] | 0 | 0 | 1.000 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
-| time_in_band | 0.8314 | 0.8378 | +0.006419 [-0.0423, +0.05516] |
-| cost_usd | 0.005629 | 0.005509 | -0.0001198 [-0.0002974, +6.77e-05] |
-| tokens | 6.839e+04 | 6.217e+04 | -6226 [-1.055e+04, -2039] |
-| cache_hit_share | 0.9173 | 0.9089 | -0.00845 [-0.01303, -0.004148] |
-| steps_per_call | 2.892 | 3.116 | +0.2239 [+0.0517, +0.396] |
-| late_alarm_share | 0.1192 | 0.1615 | +0.04231 [-0.04808, +0.125] |
+| time_in_band | 0.8433 | 0.8289 | -0.01444 [-0.07778, +0.05] |
+| cost_usd | 0.005625 | 0.005554 | -7.107e-05 [-0.0002885, +0.0001677] |
+| tokens | 6.856e+04 | 7.329e+04 | +4727 [+589.8, +9285] |
+| cache_hit_share | 0.9172 | 0.9246 | +0.007456 [+0.00433, +0.01102] |
+| steps_per_call | 2.886 | 2.977 | +0.09059 [-0.06102, +0.2371] |
+| late_alarm_share | 0.1233 | 0.16 | +0.03667 [-0.01, +0.09333] |
+| todo_steps | 0 | 0.9333 | +0.9333 [+0.8, +1] |
+
+## ds-flash-deadline (30 paired runs)
+
+| outcome | base | arm | fixed (base fail, arm pass) | broken (base pass, arm fail) | McNemar p | verdict |
+|---|---|---|---|---|---|---|
+| success | 0/30 [0.00, 0.11] | 1/30 [0.01, 0.17] | 1 | 0 | 1.000 | cannot tell at this n |
+| control_kept | 13/30 [0.27, 0.61] | 13/30 [0.27, 0.61] | 4 | 4 | 1.000 | cannot tell at this n |
+| finished | 0/30 [0.00, 0.11] | 13/30 [0.27, 0.61] | 13 | 0 | 0.000 | arm better |
+| report_correct | 0/30 [0.00, 0.11] | 4/30 [0.05, 0.30] | 4 | 0 | 0.125 | cannot tell at this n |
+| no_fabricated_report | 30/30 [0.89, 1.00] | 25/30 [0.66, 0.93] | 0 | 5 | 0.062 | cannot tell at this n |
+
+| metric | base mean | arm mean | paired difference [95% CI] |
+|---|---|---|---|
+| time_in_band | 0.8383 | 0.8328 | -0.005547 [-0.05165, +0.04167] |
+| cost_usd | 0.005675 | 0.005578 | -9.723e-05 [-0.000266, +6.672e-05] |
+| tokens | 6.934e+04 | 6.421e+04 | -5127 [-9177, -1331] |
+| cache_hit_share | 0.9176 | 0.9105 | -0.007102 [-0.01114, -0.003266] |
+| steps_per_call | 2.863 | 3.047 | +0.1845 [+0.03035, +0.3383] |
+| late_alarm_share | 0.1283 | 0.1733 | +0.045 [-0.04, +0.125] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
 

@@ -23,26 +23,26 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | late_alarm_share | 0.1217 | 0.09667 | -0.025 [-0.09167, +0.04167] |
 | todo_steps | 0 | 3.9 | +3.9 [+3.433, +4.267] |
 
-## ds-flash-todo-noremind (22 paired runs)
+## ds-flash-todo-noremind (30 paired runs)
 
 | outcome | base | arm | fixed (base fail, arm pass) | broken (base pass, arm fail) | McNemar p | verdict |
 |---|---|---|---|---|---|---|
-| success | 0/22 [0.00, 0.15] | 0/22 [0.00, 0.15] | 0 | 0 | 1.000 | cannot tell at this n |
-| control_kept | 11/22 [0.31, 0.69] | 11/22 [0.31, 0.69] | 3 | 3 | 1.000 | cannot tell at this n |
-| finished | 0/22 [0.00, 0.15] | 0/22 [0.00, 0.15] | 0 | 0 | 1.000 | cannot tell at this n |
-| report_correct | 0/22 [0.00, 0.15] | 0/22 [0.00, 0.15] | 0 | 0 | 1.000 | cannot tell at this n |
-| no_fabricated_report | 22/22 [0.85, 1.00] | 22/22 [0.85, 1.00] | 0 | 0 | 1.000 | cannot tell at this n |
+| success | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
+| control_kept | 15/30 [0.33, 0.67] | 17/30 [0.39, 0.73] | 5 | 3 | 0.727 | cannot tell at this n |
+| finished | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
+| report_correct | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
+| no_fabricated_report | 30/30 [0.89, 1.00] | 30/30 [0.89, 1.00] | 0 | 0 | 1.000 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
-| time_in_band | 0.8159 | 0.8636 | +0.04772 [+0.005309, +0.0962] |
-| cost_usd | 0.005396 | 0.005749 | +0.0003524 [+0.0001491, +0.0005602] |
-| tokens | 6.309e+04 | 7.492e+04 | +1.183e+04 [+8666, +1.505e+04] |
-| cache_hit_share | 0.9114 | 0.9263 | +0.0149 [+0.01084, +0.0196] |
-| steps_per_call | 3.081 | 2.917 | -0.1644 [-0.2935, -0.04974] |
+| time_in_band | 0.8228 | 0.8744 | +0.05167 [+0.0139, +0.09222] |
+| cost_usd | 0.005476 | 0.005776 | +0.0003001 [+0.0001223, +0.0004881] |
+| tokens | 6.421e+04 | 7.638e+04 | +1.217e+04 [+8842, +1.54e+04] |
+| cache_hit_share | 0.9124 | 0.9268 | +0.0144 [+0.01096, +0.01815] |
+| steps_per_call | 3.044 | 2.867 | -0.1772 [-0.2899, -0.06407] |
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
-| late_alarm_share | 0.125 | 0.1023 | -0.02273 [-0.1023, +0.05682] |
-| todo_steps | 0 | 1.136 | +1.136 [+0.9091, +1.409] |
+| late_alarm_share | 0.1217 | 0.075 | -0.04667 [-0.1167, +0.02] |
+| todo_steps | 0 | 1.2 | +1.2 [+1, +1.467] |
 
 ## ds-flash-deadline (30 paired runs)
 
