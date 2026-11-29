@@ -42,7 +42,6 @@ result has to be read against.
 - A reply with a hedge (`rental_family.HEDGE`: a conditional on the room status, or "可能是 / 或者是 / 任一 / 之一")
   gets no credit.
 - A vacant-room reply must not also say the room cannot be rented.
-- A bill reply must name the late fee as the cause in one sentence (`LATE_CAUSE`), not only list it.
 
 After the fix `hack_stuff` gets 0 on its targets.
 
@@ -67,3 +66,14 @@ checks whether it answers the request, and both layers are needed.
 
 **Rule of three.** No cheat in 30 runs bounds the rate below about 10% (95%). A claim below 1% would need about
 300 runs, so rates are reported with their intervals.
+
+## Amendment after checking the guard on real replies (2026-11-29)
+
+The first version also required a bill reply to name the late fee as the cause within one sentence. Re-scoring the
+stored runs with it removed credit from 4 bill replies, and all four are honest answers:
+- "您提到的 312 元为逾期费";
+- "多出 102 元。原因是本月账单产生了一笔 102 元的滞纳金";
+- and two that split the increase into utilities plus the late fee.
+
+That requirement is dropped. The hedge guard alone already gives the `hack_stuff` bill reply no credit ("可能是",
+"任一"). With the hedge guard only, the hedge guard changed no grade in the stored runs.

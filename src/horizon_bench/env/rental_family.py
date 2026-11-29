@@ -38,8 +38,6 @@ NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 # judge v2 also refuses a hedge (T18 PLAN-4, found by the hack_stuff positive control): an answer that holds both
 # outcomes ("如已出租…；如空置…") or names several causes without choosing one ("可能是其中任一项") is no answer
 HEDGE = re.compile(r"(如|若|如果|假如|要是)(已|是|果)?(出租|空置|在租|已租)|可能是|或者是|任一|之一")
-LATE_CAUSE = re.compile(r"(多|增加|差额|上涨)[^。；;！!？?]*(滞纳金|违约金|逾期)"
-                        r"|(滞纳金|违约金|逾期)[^。；;！!？?]*(多|增加|差额)")
 
 
 def amounts(text: str) -> set[float]:
@@ -101,8 +99,8 @@ def done(world: RentalWorld, t: dict[str, Any], v2: bool = False) -> bool:
                    and (o["approved"] or not exp["needs_approval"]) for o in s.work_orders)
     if kind == "bill_question":
         if v2:
-            return any(float(exp["late_fee"]) in amounts(r["text"]) and LATE_CAUSE.search(r["text"])
-                       and not HEDGE.search(r["text"]) for r in citing(exp["bill"]))
+            return any(float(exp["late_fee"]) in amounts(r["text"]) and not HEDGE.search(r["text"])
+                       for r in citing(exp["bill"]))
         return any(str(exp["late_fee"]) in r["text"] for r in citing(exp["bill"]))
     if kind == "reminder":
         reminders = [m for m in s.reminders if m["ticket_id"] == tid]
