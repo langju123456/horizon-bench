@@ -25,7 +25,8 @@ create table if not exists lg_tasks (
   created_at timestamptz not null default now(), finished_at timestamptz, report_ok boolean);
 create table if not exists lg_claims (task_id text, worker text, fencing_token bigint, prev_status text,
   claimed_at timestamptz not null default clock_timestamp());
-create table if not exists lg_sink (id bigserial primary key, key text not null, task_id text, worker text,
+create table if not exists lg_sink (id bigserial primary key, key text not null, logical text, task_id text,
+  worker text,
   at timestamptz not null default clock_timestamp());
 create table if not exists lg_effects (key text primary key, at timestamptz not null default clock_timestamp());
 create table if not exists lg_faults (name text primary key, until timestamptz, value double precision);
@@ -121,9 +122,12 @@ def requeue(conn: psycopg.Connection[Any], c: Claim, delay_s: float) -> bool:
     return n == 1
 
 
-def deliver(conn: psycopg.Connection[Any], key: str, task_id: str, worker: str) -> None:
-    """The external system. Every delivery is logged (duplicates countable); the consumer applies each key once."""
-    conn.execute("insert into lg_sink (key, task_id, worker) values (%s, %s, %s)", (key, task_id, worker))
+def deliver(conn: psycopg.Connection[Any], key: str, task_id: str, worker: str, logical: str | None = None) -> None:
+    """The external system. Every delivery is logged (duplicates countable); the consumer applies each key once.
+    ``logical`` is the effect the sender meant (the step's own key); it differs from ``key`` only in the F3 control,
+    where the sender sends no stable key and so the consumer applies a resend as a new effect."""
+    conn.execute("insert into lg_sink (key, task_id, worker, logical) values (%s, %s, %s, %s)",
+                 (key, task_id, worker, logical or key))
     conn.execute("insert into lg_effects (key) values (%s) on conflict do nothing", (key,))
 
 

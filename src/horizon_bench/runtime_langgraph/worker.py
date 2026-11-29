@@ -72,24 +72,33 @@ def run_one(app: Any, rt: Runtime, c: queue.Claim, *, approval_wait_s: float, du
         inp = Command(resume=c.decision or "approve")
     elif not snap.values:
         inp = initial_state(c.task_id, c.seed)
-    elif not snap.next:  # the last checkpoint is final: we crashed between it and finish()
-        queue.finish(rt.conn, c, snap.values.get("report") is not None)
+    elif not snap.next and snap.values.get("done"):  # the last checkpoint is final: a crash before finish()
+        _fenced(rt, c, queue.finish(rt.conn, c, snap.values.get("report") is not None), "finish-late")
         return "finished-late"
     else:
+        if not snap.next:
+            # Not final, yet ``next`` is empty: the node finished and its writes were saved, but we died before the
+            # step's checkpoint. invoke(None) applies those writes and goes on. (Treating this as "finished" lost
+            # a task in an early F6 run.)
+            queue.event(rt.conn, "resume-from-pending-writes", c.task_id, rt.worker)
         inp = None
     try:
         out = app.invoke(inp, config, durability=durability)
     except LeaseLost:
+        queue.event(rt.conn, "lease-lost", c.task_id, rt.worker)
         return "lease-lost"
     except (RateLimited, ModelTimeout):
-        queue.requeue(rt.conn, c, requeue_s)
+        _fenced(rt, c, queue.requeue(rt.conn, c, requeue_s), "requeue")
         return "requeued"
     if "__interrupt__" in out:
-        queue.park(rt.conn, c, approval_wait_s)
-        queue.event(rt.conn, "park", c.task_id, rt.worker)
+        _fenced(rt, c, queue.park(rt.conn, c, approval_wait_s), "park")
         return "parked"
-    queue.finish(rt.conn, c, out.get("report") is not None)
+    _fenced(rt, c, queue.finish(rt.conn, c, out.get("report") is not None), "finish")
     return "done"
+
+
+def _fenced(rt: Runtime, c: queue.Claim, accepted: bool, what: str) -> None:
+    queue.event(rt.conn, what if accepted else f"stale-{what}-rejected", c.task_id, rt.worker)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -101,12 +110,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--crash-prob", type=float, default=0.0)
     ap.add_argument("--durability", default="sync", choices=("sync", "async", "exit"))
     ap.add_argument("--no-fence-check", action="store_true")
+    ap.add_argument("--no-idem-key", action="store_true", help="F3 control: a fresh key on every delivery")
     ap.add_argument("--exit-when-idle", action="store_true")
     a = ap.parse_args(argv)
     dsn = os.environ["HB_PG_DSN"]
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     app = build().compile(checkpointer=PostgresSaver(saver_conn(dsn)))
-    rt = Runtime(dsn, a.name, a.crash_prob, fence_check=not a.no_fence_check)
+    rt = Runtime(dsn, a.name, a.crash_prob, fence_check=not a.no_fence_check, idem_key=not a.no_idem_key)
     qconn = queue.connect(dsn)
     while True:
         c = queue.claim(qconn, a.name, a.lease)
