@@ -1,0 +1,31 @@
+{
+  "backend": "temporal",
+  "scenario": "F3",
+  "description": "crash a worker right after a side effect is sent, before Temporal records the completion",
+  "tasks": 300,
+  "tasks_completed": 300,
+  "tasks_lost": 0,
+  "tasks_failed": 0,
+  "failures": {},
+  "duplicate_side_effects": 0,
+  "extra_deliveries": 0,
+  "applied_twice": 0,
+  "delivery_attempts": 306,
+  "missing_effects": 0,
+  "unexpected_effects": 0,
+  "expected_effects": 306,
+  "throughput_tasks_per_s": 7.049,
+  "latency_p50_s": 10.761,
+  "latency_p95_s": 23.87,
+  "activity_retries": 180,
+  "duration_s": 42.6,
+  "fault": {
+    "scenario": "F3",
+    "description": "crash a worker right after a side effect is sent, before Temporal records the completion"
+  },
+  "workdir": "/var/folders/3l/zjx6gqt12nsgcyvystl2nv3w0000gn/T/t14-F3-sy5qf9my",
+  "worker_crashes": 26,
+  "steps_resumed": 60,
+  "resume_p50_s": 0.06,
+  "resume_p95_s": 3.09
+}
