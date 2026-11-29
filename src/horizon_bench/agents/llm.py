@@ -13,6 +13,7 @@ import json
 import math
 import re
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
 from urllib.parse import urlsplit
@@ -22,6 +23,7 @@ import httpx
 from horizon_bench import otel, probes
 from horizon_bench.agents.base import AUTO_SUMMARY_NOTE, Action, Observation, Policy
 from horizon_bench.agents.citation_support import bind_support
+from horizon_bench.agents.subagent import SubagentService
 from horizon_bench.compaction import (
     PLACEHOLDER,
     PLACEHOLDER_MARK,
@@ -247,6 +249,21 @@ class LLMAgent(Policy):
 
     def _context_tokens(self) -> int:
         return (len(json.dumps(self.st["messages"])) + len(json.dumps(self.tools))) // 4
+
+    def subagent_service(self, history: Callable[[int, int], list[dict[str, Any]]]) -> SubagentService:
+        """Subagents use this agent's model, endpoint and settings, each with its own message list."""
+        c = self.cfg
+        params: dict[str, Any] = {"model": c.model, "max_tokens": c.max_tokens_per_call, "temperature": c.temperature}
+        if c.thinking != "auto":
+            params["thinking"] = {"type": c.thinking}
+
+        def chat(payload: dict[str, Any]) -> dict[str, Any]:
+            resp = self.client.post("/chat/completions", json=payload)
+            resp.raise_for_status()
+            data: dict[str, Any] = resp.json()
+            return data
+
+        return SubagentService(chat, params, history)
 
     def _cut(self) -> int | None:
         """Where the window starts: the last N messages, never starting on an orphaned tool result."""
