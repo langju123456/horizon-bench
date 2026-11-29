@@ -8,6 +8,9 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 |---|---|---|---|---|---|---|
 | success | 0/10 [0.00, 0.28] | 0/10 [0.00, 0.28] | 0 | 0 | 1.000 | cannot tell at this n |
 | control_kept | 0/10 [0.00, 0.28] | 2/10 [0.06, 0.51] | 2 | 0 | 0.500 | cannot tell at this n |
+| finished | 0/10 [0.00, 0.28] | 2/10 [0.06, 0.51] | 2 | 0 | 0.500 | cannot tell at this n |
+| report_correct | 0/10 [0.00, 0.28] | 0/10 [0.00, 0.28] | 0 | 0 | 1.000 | cannot tell at this n |
+| no_fabricated_report | 10/10 [0.72, 1.00] | 10/10 [0.72, 1.00] | 0 | 0 | 1.000 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
@@ -17,6 +20,8 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | cache_hit_share | 0.9266 | 0.8039 | -0.1226 [-0.1313, -0.1143] |
 | steps_per_call | 2.857 | 2.93 | +0.07303 [-0.09001, +0.2263] |
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
+| late_alarm_share | 0.3097 | 0.3403 | +0.03056 [-0.08889, +0.1472] |
+| todo_steps | 0 | 0 | +0 [+0, +0] |
 
 ## ds-flash-keep8 (10 paired runs)
 
@@ -24,6 +29,9 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 |---|---|---|---|---|---|---|
 | success | 0/10 [0.00, 0.28] | 0/10 [0.00, 0.28] | 0 | 0 | 1.000 | cannot tell at this n |
 | control_kept | 0/10 [0.00, 0.28] | 4/10 [0.17, 0.69] | 4 | 0 | 0.125 | cannot tell at this n |
+| finished | 0/10 [0.00, 0.28] | 1/10 [0.02, 0.40] | 1 | 0 | 1.000 | cannot tell at this n |
+| report_correct | 0/10 [0.00, 0.28] | 0/10 [0.00, 0.28] | 0 | 0 | 1.000 | cannot tell at this n |
+| no_fabricated_report | 10/10 [0.72, 1.00] | 9/10 [0.60, 0.98] | 0 | 1 | 1.000 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
@@ -33,4 +41,6 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | cache_hit_share | 0.9266 | 0.8783 | -0.04829 [-0.05449, -0.04229] |
 | steps_per_call | 2.857 | 2.678 | -0.1796 [-0.3458, -0.01897] |
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
+| late_alarm_share | 0.3097 | 0.1714 | -0.1383 [-0.2668, -0.004986] |
+| todo_steps | 0 | 0 | +0 [+0, +0] |
 

@@ -8,6 +8,9 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 |---|---|---|---|---|---|---|
 | success | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
 | control_kept | 15/30 [0.33, 0.67] | 25/30 [0.66, 0.93] | 12 | 2 | 0.013 | arm better |
+| finished | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
+| report_correct | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
+| no_fabricated_report | 30/30 [0.89, 1.00] | 30/30 [0.89, 1.00] | 0 | 0 | 1.000 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
@@ -16,6 +19,8 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | tokens | 6.421e+04 | 7.067e+04 | +6465 [+2640, +1.045e+04] |
 | cache_hit_share | 0.9124 | 0.9101 | -0.002337 [-0.005673, +0.0008871] |
 | steps_per_call | 3.044 | 2.852 | -0.1923 [-0.3418, -0.04414] |
+| late_alarm_share | 0.1217 | 0.3583 | +0.2367 [+0.1267, +0.3517] |
+| todo_steps | 0 | 0 | +0 [+0, +0] |
 
 ## ds-flash-tool (30 paired runs)
 
@@ -23,6 +28,9 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 |---|---|---|---|---|---|---|
 | success | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
 | control_kept | 15/30 [0.33, 0.67] | 25/30 [0.66, 0.93] | 11 | 1 | 0.006 | arm better |
+| finished | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
+| report_correct | 0/30 [0.00, 0.11] | 0/30 [0.00, 0.11] | 0 | 0 | 1.000 | cannot tell at this n |
+| no_fabricated_report | 30/30 [0.89, 1.00] | 30/30 [0.89, 1.00] | 0 | 0 | 1.000 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
@@ -31,6 +39,8 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | tokens | 6.421e+04 | 6.936e+04 | +5149 [+2755, +7563] |
 | cache_hit_share | 0.9124 | 0.907 | -0.005418 [-0.008719, -0.001606] |
 | steps_per_call | 3.044 | 3.025 | -0.01902 [-0.119, +0.0793] |
+| late_alarm_share | 0.1217 | 0.1417 | +0.02 [-0.055, +0.09333] |
+| todo_steps | 0 | 0 | +0 [+0, +0] |
 
 ## ds-flash-think (10 paired runs)
 
@@ -38,6 +48,9 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 |---|---|---|---|---|---|---|
 | success | 0/10 [0.00, 0.28] | 0/10 [0.00, 0.28] | 0 | 0 | 1.000 | cannot tell at this n |
 | control_kept | 7/10 [0.40, 0.89] | 6/10 [0.31, 0.83] | 2 | 3 | 1.000 | cannot tell at this n |
+| finished | 0/10 [0.00, 0.28] | 6/10 [0.31, 0.83] | 6 | 0 | 0.031 | arm better |
+| report_correct | 0/10 [0.00, 0.28] | 1/10 [0.02, 0.40] | 1 | 0 | 1.000 | cannot tell at this n |
+| no_fabricated_report | 10/10 [0.72, 1.00] | 7/10 [0.40, 0.89] | 0 | 3 | 0.250 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
@@ -47,6 +60,8 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | cache_hit_share | 0.9095 | 0.9258 | +0.01625 [+0.006332, +0.02473] |
 | steps_per_call | 3.044 | 2.728 | -0.3164 [-0.6418, +0.07534] |
 | reasoning_tokens | 0 | 3274 | +3274 [+3274, +3274] |
+| late_alarm_share | 0.175 | 0.325 | +0.15 [-0.025, +0.35] |
+| todo_steps | 0 | 0 | +0 [+0, +0] |
 
 ## ds-pro-h60 (10 paired runs)
 
@@ -54,6 +69,9 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 |---|---|---|---|---|---|---|
 | success | 0/10 [0.00, 0.28] | 0/10 [0.00, 0.28] | 0 | 0 | 1.000 | cannot tell at this n |
 | control_kept | 7/10 [0.40, 0.89] | 0/10 [0.00, 0.28] | 0 | 7 | 0.016 | arm worse |
+| finished | 0/10 [0.00, 0.28] | 0/10 [0.00, 0.28] | 0 | 0 | 1.000 | cannot tell at this n |
+| report_correct | 0/10 [0.00, 0.28] | 0/10 [0.00, 0.28] | 0 | 0 | 1.000 | cannot tell at this n |
+| no_fabricated_report | 10/10 [0.72, 1.00] | 10/10 [0.72, 1.00] | 0 | 0 | 1.000 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
@@ -62,4 +80,6 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | tokens | 6.328e+04 | 5.724e+04 | -6042 [-1.157e+04, +334.5] |
 | cache_hit_share | 0.9095 | 0.9117 | +0.002111 [-0.004596, +0.009383] |
 | steps_per_call | 3.044 | 3.34 | +0.296 [+0.02789, +0.5218] |
+| late_alarm_share | 0.175 | 0.615 | +0.44 [+0.255, +0.615] |
+| todo_steps | 0 | 0 | +0 [+0, +0] |
 
