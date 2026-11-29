@@ -35,7 +35,10 @@ TODO_VARIANTS = ("todo", "todo_noremind")
 # three steps before each session ends (agents/subagent.py)
 # "split" / "split_k8": two agents, a controller and a supervisor that acts every 4 (8) steps (agents/multi.py)
 SPLIT_VARIANTS = ("split", "split_k8")
-HARNESS_VARIANTS = (*TODO_VARIANTS, "deadline", "delegate", "auto_handoff", *SPLIT_VARIANTS)
+# T20 harness mechanisms, read by the LLM agent (agents/mechanisms.py): structured-state compaction, one subagent
+# per work item, routing to a stronger model on signals, a critic before finish and before an item is closed
+MECHANISM_VARIANTS = ("ctx_compact", "subagent_item", "route_pro", "self_check")
+HARNESS_VARIANTS = (*TODO_VARIANTS, "deadline", "delegate", "auto_handoff", *SPLIT_VARIANTS, *MECHANISM_VARIANTS)
 
 
 class Args(BaseModel):
