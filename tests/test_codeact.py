@@ -191,3 +191,16 @@ def test_a_run_killed_inside_a_preempted_program_resumes_identically() -> None:
 
         assert key(crashed) == key(whole)
     assert "code_preempt" not in LLMConfig(model="fake", action_mode="code").to_dict()
+
+
+def test_code_schema_shows_nested_types_and_names_only_without_it() -> None:
+    from horizon_bench.env.reactor_tools import ReactorToolBox
+
+    tools = ReactorToolBox.specs(())
+    plain, _ = codeact.code_tool(tools)
+    typed, params = codeact.code_tool(tools, schema=True)
+    fin = "finish(report: {events: [{type: feed_change|sensor_drift|sensor_dropout|valve_stuck, step: int}]"
+    assert fin in typed["function"]["description"]
+    assert "status: normal|abnormal" in typed["function"]["description"]
+    assert fin not in plain["function"]["description"] and "- finish(report):" in plain["function"]["description"]
+    assert params == codeact.code_tool(tools)[1]

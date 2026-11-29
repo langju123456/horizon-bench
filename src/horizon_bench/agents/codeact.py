@@ -35,15 +35,58 @@ SAFE_BUILTINS = {name: __builtins__[name] if isinstance(__builtins__, dict) else
 CODE_TOOL = "python"
 
 
-def code_tool(tools: list[dict[str, Any]], max_calls: int = MAX_CALLS) -> tuple[dict[str, Any], dict[str, list[str]]]:
-    """The one tool a code-action model sees, and each environment tool's parameter names in order."""
+def shape(schema: Any, defs: dict[str, Any] | None = None, depth: int = 0) -> str:
+    """A JSON schema as a compact type: {events: [{type: a|b, step: int}], status: x|y, summary?: str}."""
+    if not isinstance(schema, dict) or depth > 6:
+        return "any"
+    defs = defs or {}
+    ref = schema.get("$ref")
+    if isinstance(ref, str) and ref.split("/")[-1] in defs:
+        return shape(defs[ref.split("/")[-1]], defs, depth + 1)
+    if "enum" in schema:
+        return "|".join(json_literal(v) for v in schema["enum"])
+    if "const" in schema:
+        return json_literal(schema["const"])
+    for key in ("anyOf", "oneOf"):
+        if isinstance(schema.get(key), list):
+            return " or ".join(shape(s, defs, depth + 1) for s in schema[key])
+    kind = schema.get("type")
+    if kind == "object" or "properties" in schema:
+        props = schema.get("properties") or {}
+        required = set(schema.get("required") or [])
+        inner = ", ".join(f"{k}{'' if k in required else '?'}: {shape(v, defs, depth + 1)}" for k, v in props.items())
+        return "{" + inner + "}" if props else "dict"
+    if kind == "array":
+        return "[" + shape(schema.get("items"), defs, depth + 1) + "]"
+    return {"integer": "int", "number": "float", "string": "str", "boolean": "bool", "null": "None"}.get(
+        str(kind), "any")
+
+
+def json_literal(v: Any) -> str:
+    return v if isinstance(v, str) else repr(v)
+
+
+def code_tool(tools: list[dict[str, Any]], max_calls: int = MAX_CALLS,
+              schema: bool = False) -> tuple[dict[str, Any], dict[str, list[str]]]:
+    """The one tool a code-action model sees, and each environment tool's parameter names in order.
+
+    schema=True (T16 round three) writes each parameter's type into the signature, nested objects and enums
+    included, the way JSON mode's tool schema tells the model what an argument must look like. Without it the
+    model sees names only, and T16 found Flash sending finish a string report it could not parse."""
     params: dict[str, list[str]] = {}
     lines = []
     for t in tools:
         fn = t["function"]
-        names = list((fn.get("parameters") or {}).get("properties", {}))
+        ps = fn.get("parameters") or {}
+        names = list(ps.get("properties", {}))
         params[fn["name"]] = names
-        lines.append(f"- {fn['name']}({', '.join(names)}): {fn.get('description', '')}")
+        if schema:
+            required = set(ps.get("required") or [])
+            args = ", ".join(f"{k}{'' if k in required else '?'}: {shape(v, ps.get('$defs'))}"
+                             for k, v in ps.get("properties", {}).items())
+            lines.append(f"- {fn['name']}({args}): {fn.get('description', '')}")
+        else:
+            lines.append(f"- {fn['name']}({', '.join(names)}): {fn.get('description', '')}")
     desc = ("Run a short Python program against the plant. These functions are defined; each call is one plant "
             "step and returns the same dict a tool call returns:\n" + "\n".join(lines) +
             f"\nAt most {max_calls} function calls per program. No imports; print() output and every call's result "
