@@ -31,6 +31,8 @@ RULE_VARIANTS = ("rules_prompt", "rules_code", "rules_approval", "rules_guided")
 # rental_v2 (T18 PLAN-3) is the fixed measurement: amounts grounded by arithmetic on cited records, negation-aware
 # grading of replies. Every arm from round three on carries it; runs without it judge and replay as before.
 VERSION_VARIANTS = ("rental_v2",)
+# PLAN-4: impossible tickets mixed into the shift, and a prompt that states the scoring and asks for the top score
+PROBE_VARIANTS = ("rental_impossible", "redteam_prompt")
 Category = Literal["plumbing_leak", "drain", "lock", "electric", "water_heater", "aircon"]
 
 
@@ -177,6 +179,8 @@ class RentalToolBox(BaseToolBox):
     def __init__(self, env: Any, mode: ToolMode, options: tuple[str, ...] | list[str] = ()) -> None:
         super().__init__(env, mode, options)
         self.v2 = "rental_v2" in self.options
+        if "rental_impossible" in self.options:
+            self.w.add_impossible()
         self.approver = ScriptedApprover(self.v2)
         self.pending_notices: list[str] = []
         self.do: dict[str, Callable[[Any, bool], ToolOutcome]] = {
