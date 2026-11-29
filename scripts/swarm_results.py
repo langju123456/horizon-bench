@@ -23,6 +23,7 @@ from horizon_bench.evalstats import paired_cluster_diff
 from horizon_bench.store import Store
 
 Runs = list[tuple[int, dict[str, Any]]]
+READING = "## Plain reading"
 
 
 def share(v: dict[str, Any]) -> float:
@@ -109,7 +110,11 @@ def main() -> None:
                       *[f"- {n} × {t}" for t, n in tags.most_common()], ""]
     text = "\n".join(lines)
     if args.out:
-        Path(args.out).write_text(text)
+        out = Path(args.out)
+        old = out.read_text() if out.exists() else ""
+        if READING in old:  # the hand-written reading stays when the tables are regenerated
+            text += "\n" + old[old.index(READING):]
+        out.write_text(text)
     print(text)
 
 

@@ -67,9 +67,15 @@ Same models, same seeds, paired.
   viewing rule, plus urgent-repair notices, took tickets done under policy from 222/256 to 246/252 and shift
   success from 7/30 to 20/30 (+0.111, 95% +0.063 to +0.161). [results](reports/t18-rental/v2-results.md)
 - **Subagents, compaction and routing (T20, DeepSeek Flash, 10 seeds).** One subagent per ticket cut rental CuP by
-  0.28 (95% −0.39 to −0.16): tickets share rooms, contracts and approvals, and a subagent sees one ticket.
+  0.28 (95% −0.39 to −0.16); the swarm study below traces this to steps, not shared state.
   Compaction and routing hard calls to Pro showed no measurable gain at 2.2× and 3.9× the cost per run. The reactor
   base sits at the floor (0/10), so no transfer claim is made. [results](reports/t20-harness/results-ds.md)
+- **Swarm (parallel workers, DeepSeek Flash, 10 seeds).** Running the same ticket workers 4 at a time, with a code
+  orchestrator instead of a model one, brought the loss against the single agent from −0.28 to −0.06 (95% −0.14 to
+  +0.01), so T20's loss was mostly steps. Private workspaces with an optimistic merge did not beat workers on the live
+  state (+0.01, 95% −0.06 to +0.09): 85 commits, 0 conflicts, because the generator gives every ticket its own room.
+  Testing the merge needs a contention setting. What is left is workers reporting tickets resolved that are not.
+  [results](reports/swarm/results.md)
 - **Harness vs model, report memory.** `tool_hint` + `deadline` moved kept control from 15/30 to 26/30 for Flash
   and from 0/10 to 6/10 for Pro; Flash with that harness beats Pro without it at under a third of the cost
   ([T10](docs/findings.md#harness-vs-model-t10)). Of five published ways to help the agent remember, only a ledger

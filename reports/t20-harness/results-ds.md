@@ -41,6 +41,10 @@ Rental direction: CuP share difference. Reactor direction: change in (report cor
 - **Subagent per ticket hurts in rental: CuP share −0.28 (cluster bootstrap 95% −0.39 to −0.16).** This is the only
   interval that excludes zero. Rental tickets share state (rooms, contracts, approvals), and a subagent sees one
   ticket; this is the case Anthropic's multi-agent write-up predicts as a poor fit. Expected direction, measured size.
+  **Corrected by the swarm study ([reports/swarm/results.md](../swarm/results.md)):** the ticket generator gives
+  every ticket its own room, so rental tickets do not share rooms or contracts. Parallel workers with a code
+  orchestrator brought the loss to −0.06 (95% −0.14 to +0.01). That points to steps spent on one-at-a-time subagents
+  and on the model orchestrator as the main cause, not shared state.
 - **Compaction and routing buy nothing measurable here at 2.2× and 3.9× the cost per run.** `ctx_compact` +0.012
   (−0.048 to +0.074) at $0.0275 against $0.0123; `route_pro` +0.000 (−0.063 to +0.050) at $0.0475. A horizon-60 rental
   shift does not fill the context, so compaction has little to fix; routing hard calls to Pro did not change outcomes.

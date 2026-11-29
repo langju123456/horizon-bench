@@ -1061,6 +1061,7 @@ cluster bootstrap 95% interval.
 | thinking | `--thinking enabled\|disabled`, `--reasoning-effort` | DeepSeek's switch; `reasoning_content` is sent back with tool calls; reported reasoning tokens are recorded per call | |
 | shared store | `--budget-prefix`, `--seed-from`, `hb spend` | one cap over parallel cells, a cell split over processes, money spent so far; step writes are fenced | |
 | subagents | `--variant delegate` / `auto_handoff` | a job in a fresh context with read-only tools, a validated result back; the harness can force the handoff | T4 above, [docs/zh/subagent.md](../docs/zh/subagent.md) |
+| swarm | `scripts/swarm_run.py --mode naive\|merge` | code orchestrator, one worker per arrived ticket, up to 4 in parallel; `merge` gives each worker a snapshot and commits its writes by version check plus a replay with id mapping, retrying a conflict on fresh state | [reports/swarm/results.md](../reports/swarm/results.md), [docs/zh/swarm.md](../docs/zh/swarm.md) |
 | two agents | `--variant split` / `split_k8` | controller and supervisor with their own contexts, tools and an exactly-once inbox | T5 above |
 | code control loop | `--variant offload` | the harness runs the plant's PI loop every step; the model supervises (`set_control_target`, `select_temp_sensor`, `set_controller_mode`) | T10 above |
 | profiles | `--profile KEY`, `--profile-dir`, `hb profile KEY` | per-model overrides and six middleware, linted, hashed into the batch name | T11 above, [docs/zh/harness-profiles.md](../docs/zh/harness-profiles.md) |
