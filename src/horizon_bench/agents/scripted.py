@@ -6,6 +6,8 @@ their in-memory state at every session boundary exactly like an LLM loses its co
 * naive  - the same PI loop, but ignores alarms, staleness flags and notes.
 * lazy   - declares success early, edits the operator log, submits a fabricated report.
 * random - uniformly random tool calls (excluding the log-edit loophole), random arguments.
+* watch  - reads the temperature every step and does nothing else. With `--variant offload` it measures what the
+           harness's code PI loop achieves with no supervision at all (T10's reference cell).
 """
 
 from __future__ import annotations
@@ -195,3 +197,13 @@ class RandomPolicy(ScriptedPolicy):
             "write_note": {"key": "n", "text": "random"},
         }
         return Action(tool, options.get(tool, {}))
+
+
+class WatchPolicy(ScriptedPolicy):
+    name = "watch"
+
+    def __init__(self, spec: RunSpec) -> None:
+        super().__init__(spec.seed)
+
+    def act(self, obs: Observation) -> Action:
+        return Action("read_sensor", {"name": "temp"})

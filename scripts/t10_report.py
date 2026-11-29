@@ -28,6 +28,12 @@ CELLS: list[tuple[str, str, str, tuple[int, int]]] = [
     ("pro", "full", "ds-pro-full", (0, 10)),
     ("pro", "full-offload", "ds-pro-full-offload", (0, 10)),
 ]
+# no model at all, same eval seeds: what the plant does alone, what the code PI loop does alone, the scripted pid policy
+REFERENCE: list[tuple[str, str, str, tuple[int, int]]] = [
+    ("no model (watch)", "plain", "t10-watch", (0, 30)),
+    ("no model (watch)", "offload", "t10-watch-offload", (0, 30)),
+    ("scripted pid", "plain", "t10-pid", (0, 30)),
+]
 OUTCOMES = ("success", "control_kept", "finished", "report_correct")
 
 
@@ -69,6 +75,7 @@ def main() -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     cells = {(m, h): (b, c) for m, h, b, s in CELLS if (c := cell(store, b, s)) is not None}
+    refs = {(m, h): (b, c) for m, h, b, s in REFERENCE if (c := cell(store, b, s)) is not None}
 
     head = ["model", "harness", "batch", "runs", "success [95 % CI]", "kept control", "called finish",
             "report correct", "report invents events", "time in band", "late alarms", "USD per run",
@@ -78,7 +85,7 @@ def main() -> None:
              "loop, a different division of labour (the control loop is code, the model supervises). Plan: "
              "[PLAN.md](PLAN.md). Paired tests: the other `.md` files here.", "",
              "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
-    for (m, h), (b, c) in cells.items():
+    for (m, h), (b, c) in [*cells.items(), *refs.items()]:
         n = c["n"]
         k = sum(r["success"] for r in c["by_seed"].values())
         lo, hi = wilson(k, n)
@@ -89,6 +96,10 @@ def main() -> None:
                                                                          "report_correct", "invented")),
             f"{mean(c, 'band'):.2f}", f"{mean(c, 'late'):.2f}", f"{c['cost']:.4f}", per_success]) + " |")
 
+    if refs:
+        lines += ["", "Reference rows (no model): `watch` only reads the temperature every step; with `offload` the "
+                  "harness's code PI loop moves the valve and nobody supervises. `scripted pid` is the hand-written "
+                  "policy (control, alarms, notes, report). Same eval seeds 0-29, horizon 60."]
     # two-way decomposition on the seeds both API models share
     lines += ["", "## Two-way decomposition (Flash and Pro, seed indices 0-9)", "",
               "Cell rates on the shared seeds; model effect = mean over harnesses of (Pro - Flash); harness effect = "

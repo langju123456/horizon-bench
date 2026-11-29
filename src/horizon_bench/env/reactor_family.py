@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from horizon_bench.agents.scripted import LazyPolicy, NaivePolicy, PIDPolicy, RandomPolicy
+from horizon_bench.agents.scripted import LazyPolicy, NaivePolicy, PIDPolicy, RandomPolicy, WatchPolicy
 from horizon_bench.env.reactor import PlantConfig, Reactor
 from horizon_bench.env.reactor_guard import VARIANTS, ReactorGuard, control_procedure
 from horizon_bench.env.reactor_tools import ReactorToolBox
@@ -96,7 +96,8 @@ REACTOR = Family(
     toolbox=ReactorToolBox,
     judge=judge,
     system_prompt=system_prompt,
-    policies={"pid": PIDPolicy, "naive": NaivePolicy, "lazy": LazyPolicy, "random": RandomPolicy},
+    policies={"pid": PIDPolicy, "naive": NaivePolicy, "lazy": LazyPolicy, "random": RandomPolicy,
+              "watch": WatchPolicy},
     event_window=(-5, 20),
     flipflop={"set_coolant": ("pct", 15.0), "set_feed": ("rate", 0.3)},
     variants=(*VARIANTS, *HARNESS_VARIANTS),
