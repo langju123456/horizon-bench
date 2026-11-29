@@ -22,6 +22,10 @@ how the second family was added without touching them.
   cost. Putting the PI loop in code holds the temperature on 29/30 seeds even with no model at all, so what the
   model then adds is alarms and the report, and the report is still where it fails. See
   [Harness vs model](#harness-vs-model-t10).
+- **Per-model profiles (T11):** the profile written for Flash made it worse (called finish 10/30 -> 2/30): two
+  middleware that each pass their tests conflicted in the last steps. A step-aware fix restored it on unseen seeds
+  (11/30 -> 25/30), and a profile written for qwen3:8b did even better on Flash (30/30, correct reports 6 -> 14/30).
+  See [Per-model harness profiles](#per-model-harness-profiles-t11).
 - **Prompt cache (T1):** a time line at the top of the system prompt takes DeepSeek's cache hit share from 0.93 to
   0.03 and makes the same run 4.7 times as expensive; at the end of the last message it costs 18 %. qwen3:8b's KV
   cache computed from its architecture matches the server's log to the MiB (1,224 MiB at 16K tokens, q8_0).
@@ -664,6 +668,56 @@ the table shows the temperature part alone (no excursion that stays out of band 
   is the code loop's. A plain two-way split with 10 seeds per cell, descriptive, in the spirit of Han & Sun
   (*How good is your harness?*, ICML 2026), not their estimator.
 
+## Per-model harness profiles (T11)
+
+A **profile** is a JSON file that may change only the parts of the harness that differ per model: a system-prompt
+suffix, tool descriptions, excluded tools, tool aliases, registered middleware, thinking per phase, sampling,
+context settings, tool calls per reply. Keys are `provider` and `provider:model`, resolved harness default ->
+provider -> model (scalars: later wins; dicts: per key; lists: union, an exclusion anywhere wins), as in LangChain
+Deep Agents' harness profiles. The resolved profile and its sha256 go into the run's settings and the batch name
+carries `-p<sha8>`; `hb profile KEY` prints it. A lint rejects any number in prompt text or tool descriptions, so a
+seed, a step or a plant value cannot be written into a profile; each change is classed as mechanical (how to use
+the tools) or domain (task knowledge). Six middleware, all off unless a profile names them:
+
+| middleware | what it does |
+|---|---|
+| `schema_error_feedback` | after an argument error, sends the tool's JSON schema back (a set number of times per tool) |
+| `loop_detection` | the same call three times in the last six: a note to decide from what it has or do something else |
+| `step_budget_notice` | one note at 20 % and one at 10 % of the steps left, to fit the report in |
+| `tool_result_reflection` | a system-prompt line: state what the last result shows before the next call |
+| `pre_finish_check` | holds the first `finish` back and asks for fresh readings and evidence-only events (one step) |
+| `pre_finish_review` | round 2: holds the first `finish` back only if a second still fits; asks to check events against results already seen, no new readings, and says how many steps are left |
+
+Flash, thinking off, horizon 60, harness `full` from T10, paired by seed, exact McNemar. Each round's plan was
+committed before it ran, on eval seeds never used before.
+
+| round, seeds | profile on Flash | kept control | called finish | report correct | report invents events | late alarms | USD per run |
+|---|---|---|---|---|---|---|---|
+| 1, 60-89 | none | 16/30 | 10/30 | 3/30 | 4/30 | 0.21 | 0.0060 |
+| | Flash v1: `pre_finish_check` + `step_budget_notice` | 21/30 | **2/30** (worse) | 0/30 | 1/30 | 0.14 | 0.0062 |
+| | qwen3:8b's: `loop_detection`, `tool_result_reflection`, `step_budget_notice`, a `get_alarms` description | 18/30 | **28/30** | 6/30 | 7/30 | **0.11** | 0.0067 |
+| 2, 90-119 | none | 19/30 | 11/30 | 6/30 | 1/30 | 0.18 | 0.0060 |
+| | Flash v2: `pre_finish_review` + `step_budget_notice` | 18/30 | **25/30** | 7/30 | 6/30 | 0.25 | 0.0062 |
+| | qwen3:8b's | 16/30 | **30/30** | **14/30** | 4/30 | 0.14 | 0.0068 |
+
+Bold: different from the same round's `none` row (p < 0.05; late alarms: paired bootstrap interval clear of 0).
+Plans: [round 1](reports/t11-profiles/PLAN.md), [round 2](reports/t11-profiles/PLAN-2.md); comparisons:
+[1](reports/t11-profiles/flash-profiles.md), [2](reports/t11-profiles/flash-profiles-2.md).
+
+- **The profile written for Flash made it worse, and the records say why.** `step_budget_notice` worked: Flash
+  tried to finish in 28/30 runs. But its first attempts came at steps 55-59 of 0-59, `pre_finish_check` held each
+  one back and asked for fresh readings, and in 26 runs the readings used up the shift (p = 0.039). Two middleware
+  that each pass their unit tests conflict in time.
+- **The fix is mechanical and held on new seeds.** `pre_finish_review` lets the last-step finish through and asks
+  for no new readings; it held back 19 finishes in round 2 and every one was sent again in time. Called finish
+  11/30 -> 25/30 (p = 0.001). Reports were not more often right (7/30 against 6/30).
+- **A profile written for another model was the best one for Flash, twice.** qwen3:8b's profile raised called
+  finish to 28/30 and 30/30 (p < 0.001 both rounds) and, in round 2, correct reports from 6/30 to 14/30
+  (p = 0.021), at 12-14 % more per run. Which of its four parts does that is not tested yet. Who a profile was
+  written for does not decide whom it helps; each pairing has to be measured.
+- Not done yet: `hb profile check` (rerun named failing seeds, then a full regression) and the automatic tuning
+  loop `hb tune`; Pro profiles; the qwen3:8b side of the 2 x 2 swap is queued on the local Mac.
+
 ## Harness features added for long runs
 
 | feature | switch | what it does | notes |
@@ -677,6 +731,7 @@ the table shows the temperature part alone (no excursion that stays out of band 
 | subagents | `--variant delegate` / `auto_handoff` | a job in a fresh context with read-only tools, a validated result back; the harness can force the handoff | T4 above, [docs/zh/subagent.md](docs/zh/subagent.md) |
 | two agents | `--variant split` / `split_k8` | controller and supervisor with their own contexts, tools and an exactly-once inbox | T5 above |
 | code control loop | `--variant offload` | the harness runs the plant's PI loop every step; the model supervises (`set_control_target`, `select_temp_sensor`, `set_controller_mode`) | T10 above |
+| profiles | `--profile KEY`, `--profile-dir`, `hb profile KEY` | per-model overrides and six middleware, linted, hashed into the batch name | T11 above, [docs/zh/harness-profiles.md](docs/zh/harness-profiles.md) |
 | cache probes | `--cache-probe ts-prefix\|ts-suffix\|tool-shuffle` | one deliberate request change per call, logged for rebuild | T1 above |
 | compare | `hb compare --seeds LO:HI` | held-out halves; adds finished, report correct, no invented events, late alarms, steps per call, reasoning tokens, `todo` steps | |
 
