@@ -1,0 +1,36 @@
+{
+  "backend": "temporal",
+  "scenario": "F6",
+  "description": "approvals arrive 20 s later; every worker is replaced while the tickets wait",
+  "tasks": 300,
+  "tasks_completed": 300,
+  "tasks_lost": 0,
+  "tasks_failed": 0,
+  "failures": {},
+  "duplicate_side_effects": 0,
+  "extra_deliveries": 0,
+  "applied_twice": 0,
+  "delivery_attempts": 306,
+  "missing_effects": 0,
+  "unexpected_effects": 0,
+  "expected_effects": 306,
+  "throughput_tasks_per_s": 7.485,
+  "latency_p50_s": 1.117,
+  "latency_p95_s": 21.032,
+  "activity_retries": 12,
+  "duration_s": 40.1,
+  "fault": {
+    "scenario": "F6",
+    "description": "approvals arrive 20 s later; every worker is replaced while the tickets wait",
+    "at": 10.0,
+    "workers_replaced": [
+      "w1",
+      "w2",
+      "w3"
+    ]
+  },
+  "workdir": "/var/folders/3l/zjx6gqt12nsgcyvystl2nv3w0000gn/T/t14-F6-fuhpjbw5",
+  "tickets_waiting_on_approval": 22,
+  "approval_to_finish_p50_s": 0.18,
+  "approval_to_finish_p95_s": 10.22
+}
