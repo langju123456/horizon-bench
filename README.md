@@ -51,6 +51,11 @@ flowchart LR
   difference below about 7 points is not called. Item response theory flags 32% of rental items as informative and
   26% as passed by every run. [eval-stats](reports/eval-stats/README.md) ·
   [items](reports/rl-env/README.md#4-item-informativeness)
+- **LLM judges, checked against the code judge.** Three published methods on 758 rental tickets: an
+  AgentRewardBench jury of three model families, a Trust or Escalate cascade (Flash → Pro) and bias checks. No
+  request type passes the pre-registered bar, so the code judge stays: the gold set is not exchangeable with the
+  test set, and the 7–9B jurors outvote Flash. Most misses were in what the judge was shown; crediting lookups by
+  record id took Flash to kappa 0.96 on 400 test tickets (exploratory). [results](reports/llm-judge/results.md)
 - **Measurement errors in the harness itself.** A 429 from a rate-limited provider used to cost the agent a step,
   which hits arms run side by side unevenly. Calls now wait and resend (`53ddc15`).
 
