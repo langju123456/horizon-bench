@@ -278,6 +278,18 @@ def cmd_replay(args: argparse.Namespace) -> int:
     return 0 if result["ok"] else 1
 
 
+def cmd_branch(args: argparse.Namespace) -> int:
+    from horizon_bench.branch import branch
+
+    v = branch(_store(args), args.run_id, args.at, args.policy, args.extra_steps)
+    m = v.get("metrics") or {}
+    out = {"run_id": args.run_id, "at": args.at, "policy": args.policy, "extra_steps": args.extra_steps,
+           "success": v.get("success"), "failed": v.get("failed"),
+           **{k: m[k] for k in ("tickets", "tickets_done", "tickets_cup") if k in m}}
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    return 0
+
+
 def cmd_show(args: argparse.Namespace) -> int:
     store = _store(args)
     if args.step is None:
@@ -564,6 +576,14 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("replay", help="re-execute a run from its trace and check it reproduces")
     s.add_argument("run_id")
     s.set_defaults(fn=cmd_replay)
+
+    s = sub.add_parser("branch", help="keep a stored run's first K actions, continue with a scripted policy, judge it")
+    s.add_argument("--run-id", required=True)
+    s.add_argument("--at", type=int, required=True, help="number of recorded actions to keep (the step to branch at)")
+    s.add_argument("--policy", required=True, help="a scripted policy of the run's family, e.g. careful")
+    s.add_argument("--extra-steps", type=int, default=0,
+                   help="steps added after the original horizon for the continuing policy (rental only)")
+    s.set_defaults(fn=cmd_branch)
 
     s = sub.add_parser("show", help="print a run verdict, or one step with --step")
     s.add_argument("run_id")
