@@ -4,12 +4,14 @@
     "qwen3-8b-nothink",
     "ds-flash-h60",
     "ds-flash-guard",
+    "ds-flash-tool",
     "ds-flash-h120",
     "ds-flash-keep24",
+    "ds-flash-keep8",
     "ds-flash-think",
     "ds-pro-h60"
   ],
-  "runs": 130,
+  "runs": 166,
   "splits": [
     "eval"
   ],
@@ -22,8 +24,10 @@
   "policies": [
     "llm:deepseek-flash+think:disabled",
     "llm:deepseek-flash+think:disabled+guard",
+    "llm:deepseek-flash+think:disabled+tool_hint",
     "llm:deepseek-flash+think:enabled",
     "llm:deepseek-flash[ctx4000]+think:disabled",
+    "llm:deepseek-flash[keep8,ctx4000]+think:disabled",
     "llm:deepseek-v4-pro+think:disabled",
     "llm:hb-qwen3-8b"
   ],
@@ -34,5 +38,5 @@
   "session_len": [
     40
   ],
-  "git_commit": "e68ff2113e047095525fb12c7a33b9f4c4a45145"
+  "git_commit": "99c5830cffe0c8d6799aba8f6148d9520a04550a"
 }

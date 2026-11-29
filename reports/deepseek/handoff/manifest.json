@@ -1,0 +1,26 @@
+{
+  "batches": [
+    "ds-flash-handoff"
+  ],
+  "runs": 2,
+  "splits": [
+    "dev"
+  ],
+  "eval_salt_sha256": [],
+  "seeds_sha256": "a76baf6926f2f0d56e8a26a4d3ad23a92a11b536b410f240c8c7d3d930a5e95b",
+  "dev_seeds": [
+    0,
+    1
+  ],
+  "eval_seed_count": 0,
+  "policies": [
+    "llm:deepseek-flash+unicode+think:disabled+handoff_full"
+  ],
+  "horizons": [
+    12
+  ],
+  "session_len": [
+    40
+  ],
+  "git_commit": "99c5830cffe0c8d6799aba8f6148d9520a04550a"
+}
