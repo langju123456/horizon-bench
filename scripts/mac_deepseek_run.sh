@@ -231,6 +231,9 @@ summarize() {
   OUT="reports/t10-harness-vs-model" compare_if pro-vs-flash-full.md ds-flash-full ds-pro-full
   OUT="reports/t10-harness-vs-model" compare_if pro-vs-flash-offload.md ds-flash-full-offload ds-pro-full-offload
   OUT="reports/t10-harness-vs-model" compare_if flash-full-vs-pro-plain.md ds-pro-h60 ds-flash-full ds-flash-full-offload
+  if [ "$(done_runs ds-flash-full)" -gt 0 ] 2>/dev/null; then
+    "$PY" scripts/t10_report.py --out reports/t10-harness-vs-model >/dev/null || log "WARN: t10 report failed"
+  fi
   if [ "$(done_runs ds-flash-ts-prefix)" -gt 0 ] 2>/dev/null; then
     "$PY" scripts/t1_cache_report.py --out reports/t1-cache --prices "$PRICES" >/dev/null || log "WARN: t1 report failed"
   fi
