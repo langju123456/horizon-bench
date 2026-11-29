@@ -92,7 +92,8 @@ def cmd_run(args: argparse.Namespace) -> int:
                         tool_observation=args.tool_observation, submission=args.submission,
                         thinking=args.thinking, reasoning_effort=args.reasoning_effort,
                         compaction=args.compaction, micro_keep_tool_results=args.micro_keep,
-                        calls_per_reply=args.calls_per_reply, cache_probe=args.cache_probe).to_dict()
+                        calls_per_reply=args.calls_per_reply, cache_probe=args.cache_probe,
+                        action_mode=args.action_mode).to_dict()
         if args.profile:
             prof, used = resolve(args.profile, Path(args.profile_dir))
             problems = lint(prof)
@@ -464,6 +465,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--profile-dir", default="profiles")
     r.add_argument("--cache-probe", choices=["none", "ts-prefix", "ts-suffix", "tool-shuffle"], default="none",
                    help="T1: change each request in one way to measure the provider's prefix cache (probes.py)")
+    r.add_argument("--action-mode", choices=["json", "code"], default="json",
+                   help="code: the model writes a Python program per turn, each tool call in it one step (codeact.py)")
     r.add_argument("--budget-prefix", default=None,
                    help="count --budget-usd over every batch starting with this prefix (shared by parallel cells)")
     _otel_args(r)
