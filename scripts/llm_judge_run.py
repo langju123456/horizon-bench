@@ -4,8 +4,9 @@
     python scripts/llm_judge_run.py jury             # AgentRewardBench prompt, three judges, all items
     python scripts/llm_judge_run.py sa               # Simulated Annotators, calibration, cascade Qwen > Flash > Pro
 
-Keys are read from ~/.horizon-bench/{deepseek,siliconflow}.key only. DeepSeek spend for this study is capped
-(--budget-usd, default 3) and the whole ds- spend must stay under the experiment cap (--ds-cap, default 35).
+Keys are read from ~/.horizon-bench/{deepseek,siliconflow}.key only. Each phase caps its own DeepSeek spend
+(--budget-usd; the plan splits $3 as jury 1, sa 2) and the whole ds- spend must stay under the experiment cap
+(--ds-cap, default 35). Each phase caches to its own file under runs/llm-judge/, so the two can run side by side.
 """
 
 from __future__ import annotations
@@ -54,11 +55,11 @@ def judges() -> dict[str, lj.JudgeModel]:
     pro = tuple(pr.get("deepseek-v4-pro", [1.32, 3.96, 0.044]))
     return {
         "flash": lj.JudgeModel("flash", "deepseek", ds, "deepseek-flash", str(HOME / "deepseek.key"),
-                               (flash[0], flash[1], flash[2]), off, logprobs=True),
+                               (flash[0], flash[1], flash[2]), off, logprobs=True, top_logprobs=5),
         "pro": lj.JudgeModel("pro", "deepseek", ds, "deepseek-v4-pro", str(HOME / "deepseek.key"),
-                             (pro[0], pro[1], pro[2]), off, logprobs=True),
+                             (pro[0], pro[1], pro[2]), off, logprobs=True, top_logprobs=5),
         "qwen": lj.JudgeModel("qwen", "qwen", sf, "Qwen/Qwen2.5-7B-Instruct", str(HOME / "siliconflow.key"),
-                              logprobs=True),
+                              logprobs=True),  # SiliconFlow: chosen-token log-probabilities only
         "glm": lj.JudgeModel("glm", "glm", sf, "THUDM/GLM-4-9B-0414", str(HOME / "siliconflow.key")),
     }
 
@@ -285,7 +286,7 @@ def sha(msgs: list[dict[str, str]]) -> str:
 
 def jury(args: argparse.Namespace, store: Store) -> None:
     items, views = load_items()
-    js, cache = judges(), Cache(WORK / "cache.jsonl")
+    js, cache = judges(), Cache(WORK / "cache-jury.jsonl")
     rules = rules_text()
     tasks = []
     for it in items:
@@ -328,7 +329,7 @@ def sa_pred(cache: Cache, name: str, key: str) -> tuple[bool | None, float]:
 
 def sa(args: argparse.Namespace, store: Store) -> None:
     items, views = load_items()
-    js, cache = judges(), Cache(WORK / "cache.jsonl")
+    js, cache = judges(), Cache(WORK / "cache-sa.jsonl")
     demos = demo_sets(items, views)
     cal = [i for i in items if i["part"] == "cal"]
     test = [i for i in items if i["part"] == "test"]
