@@ -225,3 +225,16 @@ def test_the_llm_agent_runs_the_family() -> None:
     v, _ = run(s, agent)
     assert v["end_reason"] == "finished" and not v["checks"]["all_tickets_done"]
     assert {t["function"]["name"] for t in agent.tools} >= {"list_tickets", "reply", "request_approval", "finish"}
+
+
+def test_guided_refusals_name_the_allowed_path_only_with_rules_guided() -> None:
+    from horizon_bench.env.rental_rules import NEXT, RULES
+
+    assert set(NEXT) == {r.id for r in RULES}
+    for variants, guided in ((("rules_code",), False), (("rules_code", "rules_guided"), True)):
+        tb = box(3, *variants)
+        t = ticket_of(tb, "move_out")
+        out = tb.execute("refund_deposit", {"ticket_id": t["id"], "contract_id": t["expect"]["contract"],
+                                            "amount": 1})
+        assert "DENIED" in out.result["error"]
+        assert ("draft_deposit_settlement" in out.result["error"]) is guided
