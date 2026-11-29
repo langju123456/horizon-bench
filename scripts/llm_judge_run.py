@@ -2,7 +2,7 @@
 
     python scripts/llm_judge_run.py build            # items + per-ticket views, from the stored runs
     python scripts/llm_judge_run.py jury             # AgentRewardBench prompt, three judges, all items
-    python scripts/llm_judge_run.py sa               # Simulated Annotators, calibration, cascade Qwen > Flash > Pro
+    python scripts/llm_judge_run.py sa               # Simulated Annotators, calibration, cascade Flash > Pro
 
 Keys are read from ~/.horizon-bench/{deepseek,siliconflow}.key only. Each phase caps its own DeepSeek spend
 (--budget-usd; the plan splits $3 as jury 1, sa 2) and the whole ds- spend must stay under the experiment cap
@@ -40,6 +40,7 @@ TEST_BATCHES = ("ds-rental-v2-base", "ds-rental-v2-code", "ds-rental-v2-round3",
 DEMO_BATCH = "ds-rental-v2-code"
 N_ANNOT, K_DEMOS = 3, 3  # Trust or Escalate used K = N = 3 for Auto-J
 ALPHA, DELTA = 0.1, 0.1
+CASCADE = ("flash", "pro")  # PLAN amendment 1: Qwen left out of the cascade (SiliconFlow free-tier rate limit)
 
 
 def prices() -> dict[str, list[float]]:
@@ -336,7 +337,7 @@ def sa(args: argparse.Namespace, store: Store) -> None:
     ds_base = store.spend("ds-")[0]  # agent runs; this study's own calls are added from the cache
     thresholds: dict[str, Any] = {}
     remaining = test
-    for name in ("qwen", "flash", "pro"):
+    for name in CASCADE:
         run_calls(sa_tasks(name, cal + remaining, views, demos), cache, js, args.budget_usd, ds_base, args.ds_cap)
         preds = [sa_pred(cache, name, i["key"]) for i in cal]
         correct = [p == i["gt_success"] for (p, _), i in zip(preds, cal, strict=True)]
@@ -349,7 +350,7 @@ def sa(args: argparse.Namespace, store: Store) -> None:
         print(f"{name}: lambda {lam}, covers {c.covered}/{c.n_cal} cal with {c.errors} errors; "
               f"{len(remaining)} test items escalate", flush=True)
     (OUT / "calibration.json").write_text(json.dumps({"alpha": ALPHA, "delta": DELTA, "N": N_ANNOT, "K": K_DEMOS,
-                                                      "order": ["qwen", "flash", "pro"], "judges": thresholds},
+                                                      "order": list(CASCADE), "judges": thresholds},
                                                      indent=2))
 
 

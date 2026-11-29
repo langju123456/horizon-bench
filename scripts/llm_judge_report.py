@@ -109,7 +109,7 @@ def main() -> None:
     L.append("")
 
     # cascade
-    L += ["## 3. Trust or Escalate: calibrated cascade (Qwen2.5-7B → DeepSeek Flash → DeepSeek Pro)", ""]
+    L += ["## 3. Trust or Escalate: calibrated cascade (DeepSeek Flash → DeepSeek Pro)", ""]
     replace: dict[str, str] = {}
     if calib:
         order = calib["order"]
