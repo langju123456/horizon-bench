@@ -22,6 +22,7 @@ import httpx
 
 from horizon_bench import otel, probes
 from horizon_bench.agents import codeact
+from horizon_bench.agents import mechanisms as mech
 from horizon_bench.agents.base import AUTO_SUMMARY_NOTE, Action, Observation, Policy
 from horizon_bench.agents.citation_support import bind_support
 from horizon_bench.agents.subagent import MIN_MAX_TOKENS, SubagentService
@@ -39,9 +40,10 @@ from horizon_bench.prefix_cache import classify, fingerprint, reported_cached_to
 from horizon_bench.probes import Probe
 from horizon_bench.profiles.schema import HarnessProfile
 from horizon_bench.spec import RunSpec
-from horizon_bench.tools import TODO_VARIANTS
+from horizon_bench.tools import MECHANISM_VARIANTS, TODO_VARIANTS
 
 SUMMARY_KEY = "context_summary"
+MAX_CALLS_PER_STEP = 4  # T20: model calls chained in one step (subagent switches); past it, the step passes
 
 
 @dataclass
@@ -77,6 +79,10 @@ class LLMConfig:
     code_preempt: bool = False
     # code mode only: parameter types in the python tool's function list, not names only (T16 round three)
     code_schema: bool = False
+    # T20 route_pro: the stronger model, how many calls a signal sends to it, and the cap per run
+    route_model: str | None = None
+    route_calls: int = 3
+    route_budget: int = 20
 
     def to_dict(self) -> dict[str, Any]:
         settings = asdict(self)
@@ -85,7 +91,7 @@ class LLMConfig:
                              ("reasoning_effort", None), ("compaction", "window"), ("micro_keep_tool_results", 8),
                              ("calls_per_reply", None), ("cache_probe", "none"), ("profile", None),
                              ("profile_sha", None), ("action_mode", "json"), ("code_preempt", False),
-                             ("code_schema", False)):
+                             ("code_schema", False), ("route_model", None), ("route_calls", 3), ("route_budget", 20)):
             if settings[key] == default:
                 settings.pop(key)
         return settings
@@ -167,6 +173,230 @@ class LLMAgent(Policy):
             self.system += codeact.CODE_NOTE
             if self.cfg.code_preempt:
                 self.system += codeact.PREEMPT_NOTE
+        self._setup_mechanisms(spec, family)
+
+    # ---- T20 mechanisms (agents/mechanisms.py) ---------------------------------------------------
+    def _setup_mechanisms(self, spec: RunSpec, family: Family) -> None:
+        self.mech = {m for m in MECHANISM_VARIANTS if m in spec.variants}
+        self._acc: dict[str, Any] = {"calls": 0, "side": 0, "pt": 0, "ct": 0, "cached": 0, "ms": 0.0, "notes": []}
+        self.items: mech.WorkItems | None = mech.WORK_ITEMS.get(family.name)
+        self.route_model = (self.cfg.route_model or mech.ROUTE_DEFAULT_MODEL) if "route_pro" in self.mech else None
+        self.system_base = self.system
+        if "subagent_item" not in self.mech:
+            return
+        if self.items is None:
+            raise ValueError(f"subagent_item needs a work-item interface for {family.name!r} (mechanisms.WORK_ITEMS)")
+        if self.cfg.action_mode == "code":
+            raise ValueError("subagent_item runs in JSON tool mode only")
+        items = self.items
+        self.item_tools = [t for t in self.tools if t["function"]["name"] not in items.item_exclude]
+        self.item_tools.append(mech.RESULT_TOOL)
+        keep = items.orchestrator
+        self.orch_tools = [t for t in self.tools if keep is None or t["function"]["name"] in keep]
+        self.orch_tools.append(mech.handle_tool(items))
+        self.tools = self.orch_tools
+        self.system += mech.ORCHESTRATOR_NOTE.format(noun=items.noun)
+        if keep is not None:
+            self.system += mech.ORCHESTRATOR_ONLY.format(noun=items.noun)
+
+    def _count(self, pt: int, ct: int, cached: int | None, ms: float, side: bool) -> None:
+        a = self._acc
+        a["calls"] += 1
+        a["side"] += int(side)
+        a["pt"], a["ct"] = a["pt"] + pt, a["ct"] + ct
+        a["cached"], a["ms"] = a["cached"] + int(cached or 0), a["ms"] + ms
+
+    def _merge_usage(self, action: Action) -> Action:
+        """One step may hold several model calls (a side call, a subagent switch); the step's record carries them all,
+        so the runner prices the step from the sum."""
+        a, m = self._acc, action.meta
+        if a["calls"] > 1 or a["side"]:
+            m.update(llm_call=True, prompt_tokens=a["pt"], completion_tokens=a["ct"], cached_tokens=a["cached"],
+                     latency_ms=a["ms"])
+        if a["notes"]:
+            m["middleware"] = ",".join([*([m["middleware"]] if m.get("middleware") else []), *a["notes"]])
+        return action
+
+    def _side_call(self, role: str, messages: list[dict[str, Any]], tool: dict[str, Any],
+                   max_tokens: int) -> dict[str, Any] | None:
+        """One structured call outside the conversation (state, critic), logged under its own event role."""
+        st, c = self.st, self.cfg
+        payload: dict[str, Any] = {"model": c.model, "messages": messages, "tools": [tool], "tool_choice": "auto",
+                                   "max_tokens": max_tokens, "temperature": c.temperature}
+        if c.thinking != "auto":
+            payload["thinking"] = {"type": c.thinking}
+        self._log("tools", tools=[tool], _role=role)
+        self._log("reset", messages=messages, _role=role)
+        self._log("request", sha256=payload_sha256(payload),
+                  params={k: v for k, v in payload.items() if k not in ("messages", "tools")}, _role=role)
+        t0 = time.perf_counter()
+        try:
+            resp = self.client.post("/chat/completions", json=payload)
+            resp.raise_for_status()
+            data = resp.json()
+            msg = data["choices"][0]["message"]
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
+            ms = (time.perf_counter() - t0) * 1000
+            st["wall_s"] += ms / 1000
+            self._count(0, 0, 0, ms, side=True)
+            return None
+        ms = (time.perf_counter() - t0) * 1000
+        usage = data.get("usage") or {}
+        pt, ct = int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)
+        st["tokens"] += pt + ct
+        st["wall_s"] += ms / 1000
+        self._count(pt, ct, reported_cached_tokens(usage), ms, side=True)
+        return mech.parse_tool_args(msg, tool["function"]["name"])
+
+    # ctx_compact
+    def _state_compact(self, step: int) -> bool:
+        """Replace what the window would drop by a validated structured state; False when it could not."""
+        st, cut = self.st, self._cut()
+        if cut is None:
+            return False
+        msgs = st["messages"]
+        state = mech.validate(mech.WorkState, self._side_call(
+            "compactor", mech.state_messages(msgs[1:cut], st.get("work_state")), mech.STATE_TOOL,
+            mech.STATE_MAX_TOKENS))
+        if state is None:
+            self._acc["notes"].append("ctx_compact:failed")
+            return False
+        st["work_state"] = state.model_dump()
+        note = {"role": "user", "content": f"[step {step}] Older messages were replaced by this state, kept by the "
+                                           f"harness:\n{json.dumps(st['work_state'], ensure_ascii=False)}"}
+        st["messages"] = [msgs[0], note, *msgs[cut:]]
+        self._log("trim", keep_from=cut, note=note)
+        st["summaries"] += 1
+        st["trimmed"] = True
+        self._acc["notes"].append("ctx_compact")
+        return True
+
+    def _carry_state(self) -> None:
+        """Session start with ctx_compact: the last session becomes a state message instead of an empty context."""
+        st = self.st
+        carry = st.pop("carry", None)
+        if not carry:
+            return
+        state = mech.validate(mech.WorkState, self._side_call(
+            "compactor", mech.state_messages(carry, st.get("work_state")), mech.STATE_TOOL, mech.STATE_MAX_TOKENS))
+        if state is None:
+            self._append({"role": "user", "content": "The harness could not carry the state over; call read_notes()."})
+            self._acc["notes"].append("ctx_carry:failed")
+            return
+        st["work_state"] = state.model_dump()
+        self._append({"role": "user", "content": "State carried over from the last session by the harness:\n"
+                                                 + json.dumps(st["work_state"], ensure_ascii=False)})
+        self._acc["notes"].append("ctx_carry")
+
+    # route_pro
+    def _route(self, obs: Observation, pending: dict[str, Any] | None, nudged: bool) -> None:
+        st = self.st
+        if pending and pending.get("name") in ("list_tickets", "get_ticket"):
+            st.setdefault("ticket_cat", {}).update(mech.ticket_categories(obs.result))
+        cat = st.get("ticket_cat", {}).get(st.get("last_item") or "")
+        why = mech.route_signal(obs.result if pending else None, obs.warnings, nudged, bool(st.pop("bad_call", False)),
+                                cat)
+        if why and st.get("route_used", 0) < self.cfg.route_budget:
+            st["route_left"], st["route_why"] = self.cfg.route_calls, why
+
+    # self_check
+    def _critic(self, claim: str) -> mech.Review | None:
+        review = mech.validate(mech.Review, self._side_call("critic", mech.critic_messages(claim, self.st["messages"]),
+                                                            mech.CRITIC_TOOL, mech.CRITIC_MAX_TOKENS))
+        self._acc["notes"].append("self_check" if review is not None else "self_check:failed")
+        return review  # type: ignore[return-value]
+
+    def _hold(self, call: dict[str, Any], text: str, meta: dict[str, Any]) -> Action:
+        """Answer a call without running it (the critic objected, out of scope); the step passes."""
+        st = self.st
+        self._append({"role": "tool", "tool_call_id": call["id"], "name": call["tool"],
+                      "content": json.dumps({"step": None, "result": text}, ensure_ascii=False)})
+        for x in st["queue"]:
+            self._append({"role": "tool", "tool_call_id": x["id"], "name": x["tool"],
+                          "content": json.dumps({"step": None, "result": "NOT RUN: answered after the check."})})
+        st["queue"], st["pending"] = [], None
+        st["actions"] += 1
+        return Action(None, meta=meta)
+
+    def _self_check(self, call: dict[str, Any], meta: dict[str, Any]) -> Action | None:
+        st = self.st
+        if call["error"]:
+            return None
+        if call["tool"] == "finish" and not st.get("checked_finish"):
+            st["checked_finish"] = True
+            review = self._critic("Final report: " + json.dumps(call["args"], ensure_ascii=False))
+            if review is not None and review.verdict == "revise" and review.objections:
+                return self._hold(call, mech.SELF_CHECK_FINISH.format(objections=mech.objections_text(review)), meta)
+        elif mech.is_close(self.items, call["tool"], call["args"]):
+            item = str(call["args"].get(self.items.id_arg)) if self.items else ""
+            if item not in st.setdefault("checked_items", []):
+                st["checked_items"].append(item)
+                review = self._critic(f"Closing {item} as resolved with: " + json.dumps(call["args"],
+                                                                                      ensure_ascii=False))
+                if review is not None and review.verdict == "revise" and review.objections:
+                    return self._hold(call, mech.SELF_CHECK_REPLY.format(objections=mech.objections_text(review)),
+                                      meta)
+        return None
+
+    # subagent_item
+    def _start_item(self, call: dict[str, Any], meta: dict[str, Any]) -> Action:
+        st, items = self.st, self.items
+        assert items is not None
+        item = call["args"].get(f"{items.noun}_id") if isinstance(call["args"], dict) else None
+        if call["error"] or not isinstance(item, str) or not item:
+            return self._hold(call, f"invalid arguments for handle_{items.noun}: {items.noun}_id is required", meta)
+        for x in st["queue"]:  # one item at a time
+            self._append({"role": "tool", "tool_call_id": x["id"], "name": x["tool"],
+                          "content": json.dumps({"step": None, "result": f"NOT RUN: one {items.noun} at a time."})})
+        st["queue"], st["pending"] = [], None
+        st["items_handled"] = st.get("items_handled", 0) + 1
+        role = f"item:{item}:{st['items_handled']}"
+        msgs = [{"role": "system", "content": self.system_base + mech.SUB_NOTE.format(noun=items.noun, item=item)},
+                {"role": "user", "content": f"{items.noun} {item}. Orchestrator's instructions: "
+                                            f"{call['args'].get('instructions') or '(none)'}\nStart with "
+                                            f"{items.read_tool}."}]
+        st["sub"] = {"id": item, "call_id": call["id"], "role": role, "orch_messages": st["messages"],
+                     "orch_prefix": st["prefix"], "calls": 0}
+        st["messages"], st["prefix"] = msgs, None
+        self.tools = self.item_tools
+        self._log("tools", tools=self.item_tools)
+        self._log("reset", messages=msgs)
+        self._acc["notes"].append(f"subagent:{item}")
+        if self._acc["calls"] >= MAX_CALLS_PER_STEP:
+            st["actions"] += 1
+            return Action(None, meta=meta)
+        return self._call_model()
+
+    def _end_item(self, result: dict[str, Any], meta: dict[str, Any], chain: bool = True) -> Action | None:
+        st = self.st
+        sub = st.pop("sub")
+        for x in st["queue"]:
+            self._append({"role": "tool", "tool_call_id": x["id"], "name": x["tool"],
+                          "content": json.dumps({"step": None, "result": "NOT RUN: the subagent ended."})})
+        st["queue"], st["pending"] = [], None
+        st["messages"], st["prefix"] = sub["orch_messages"], sub["orch_prefix"]
+        self.tools = self.orch_tools
+        body = {"step": self.cur_step, "result": {f"{self.items.noun if self.items else 'item'}_id": sub["id"],
+                                                    **result, "subagent_calls": sub["calls"]}}
+        self._append({"role": "tool", "tool_call_id": sub["call_id"], "name": self.orch_tools[-1]["function"]["name"],
+                      "content": json.dumps(body, ensure_ascii=False)})
+        if not chain or self._acc["calls"] >= MAX_CALLS_PER_STEP:
+            st["actions"] += 1
+            return Action(None, meta=meta)
+        return self._call_model()
+
+    def _submit_item(self, call: dict[str, Any], meta: dict[str, Any]) -> Action:
+        res = None if call["error"] else mech.validate(mech.TicketResult, call["args"])
+        if res is None:
+            return self._hold(call, "invalid result: outcome (resolved/refused/escalated/open), summary and "
+                                    "record_ids are required", meta)
+        self.st["sub"]["pending_submit"] = True
+        # the submit call itself needs its answer inside the subagent's conversation, which ends here
+        self._append({"role": "tool", "tool_call_id": call["id"], "name": call["tool"],
+                      "content": json.dumps({"step": None, "result": "submitted"})})
+        action = self._end_item(res.model_dump(), meta)
+        assert action is not None
+        return action
 
     def _apply_profile(self, prof: HarnessProfile) -> None:
         """T11: everything a profile may change, applied once; with no profile none of this runs."""
@@ -223,20 +453,40 @@ class LLMAgent(Policy):
         return out
 
     def _log(self, kind: str, **data: Any) -> None:
-        self.st["events"].append({"kind": kind, **copy.deepcopy(data)})
+        role = data.pop("_role", None) or (self.st.get("sub") or {}).get("role")
+        event = {"kind": kind, **copy.deepcopy(data)}
+        if role:  # T20 side calls and subagents: separate conversations for events.rebuild
+            event["role"] = role
+        self.st["events"].append(event)
 
     def _append(self, message: dict[str, Any]) -> None:
         self.st["messages"].append(message)
         self._log("append", message=message)
 
     def start_session(self, session: int, step: int) -> None:
-        keep = {k: self.st.get(k) for k in ("tokens", "calls", "actions", "wall_s", "summaries", "prefix", "events",
-                                             "tools_logged")}
+        keys: tuple[str, ...] = ("tokens", "calls", "actions", "wall_s", "summaries", "prefix", "events",
+                                 "tools_logged")
+        mechs: set[str] = getattr(self, "mech", set())
+        if mechs:  # T20 counters and kept state live across sessions
+            keys += tuple(k for k in ("route_used", "work_state", "ticket_cat", "checked_items", "checked_finish",
+                                      "items_handled") if k in self.st)
+        carry = None
+        if "ctx_compact" in mechs and session > 0:
+            sub = self.st.get("sub")
+            old = sub["orch_messages"] if sub else self.st.get("messages", [])
+            carry = copy.deepcopy(old[1:]) or None
+        keep = {k: self.st.get(k) for k in keys}
         self.st = {**_fresh_state(), **keep, "reset": session > 0}
+        if carry:
+            self.st["carry"] = carry
         n = math.ceil(self.spec.horizon / self.spec.session_len)
         intro = f"Session {session + 1} of {n} starts at step {step}. "
-        intro += ("Your earlier conversation was erased; call read_notes() to recover your handoff notes."
-                  if session else "The shift begins now.")
+        if session and "ctx_compact" in getattr(self, "mech", set()):
+            intro += ("Your earlier conversation was replaced by a state the harness carries over (next message); "
+                      "your notes are still in read_notes().")
+        else:
+            intro += ("Your earlier conversation was erased; call read_notes() to recover your handoff notes."
+                      if session else "The shift begins now.")
         if self.cfg.no_think:
             intro += " /no_think"
         self.st["messages"] = [{"role": "system", "content": self.system}, {"role": "user", "content": intro}]
@@ -248,6 +498,14 @@ class LLMAgent(Policy):
 
     # ---- one step ---------------------------------------------------------------------------
     def act(self, obs: Observation) -> Action:
+        if not self.mech:
+            return self._act(obs)
+        self._acc = {"calls": 0, "side": 0, "pt": 0, "ct": 0, "cached": 0, "ms": 0.0, "notes": []}
+        if "subagent_item" in self.mech:
+            self.tools = self.item_tools if self.st.get("sub") else self.orch_tools
+        return self._merge_usage(self._act(obs))
+
+    def _act(self, obs: Observation) -> Action:
         st = self.st
         self.harness = obs.harness
         self.cur_step = obs.step
@@ -259,12 +517,26 @@ class LLMAgent(Policy):
             if action is not None:
                 return action  # the program's next call; no model call this step
         else:
+            pending, nudged = st.get("pending"), st.get("nudge", False)
             self._absorb(obs)
+            if self.route_model:
+                self._route(obs, pending, nudged)
             if st["queue"]:
                 return self._emit(st["queue"].pop(0), {})
         reason = self._budget_exhausted()
         if reason:
             return Action(None, abort=reason)
+        if self.mech:
+            if st.get("sub") and (obs.step >= self.spec.horizon - 3 or st["sub"]["calls"] >= mech.SUB_MAX_CALLS):
+                why = "time is nearly up" if obs.step >= self.spec.horizon - 3 else "subagent call budget used up"
+                self._acc["notes"].append("subagent:forced_return")
+                self._end_item({"outcome": "open", "summary": f"returned by the harness: {why}", "record_ids": []},
+                               {}, chain=False)
+            if "carry" in st:
+                self._carry_state()
+            over = self._context_tokens() > self.cfg.context_budget_tokens
+            if "ctx_compact" in self.mech and over and self._state_compact(obs.step):
+                return self._call_model()
         if self._context_tokens() > self.cfg.context_budget_tokens and self.cfg.compaction == "micro":
             self._micro_compact()  # no step; if still over budget, fall through to the window
         if self._context_tokens() > self.cfg.context_budget_tokens:
@@ -339,6 +611,10 @@ class LLMAgent(Policy):
 
     def _emit(self, call: dict[str, Any], meta: dict[str, Any]) -> Action:
         st = self.st
+        if self.mech:
+            held = self._mechanism_emit(call, meta)
+            if held is not None:
+                return held
         if self.mw and "loop_detection" in self.mw:
             st["mw_recent"] = [*st.get("mw_recent", []), [call["tool"], json.dumps(call["args"], sort_keys=True)]][-6:]
         left = self.spec.horizon - 1 - self.cur_step  # steps after this one
@@ -371,6 +647,28 @@ class LLMAgent(Policy):
         self.st["actions"] += 1
         self.st["pending"] = {"id": call["id"], "name": call["tool"]}
         return Action(call["tool"], call["args"], error=call["error"], call_id=call["id"], meta=meta)
+
+    def _mechanism_emit(self, call: dict[str, Any], meta: dict[str, Any]) -> Action | None:
+        """T20: a call the harness answers itself (subagent switch, out of scope, critic objection), or None."""
+        st, items = self.st, self.items
+        if call["error"]:
+            st["bad_call"] = True
+        if isinstance(call["args"], dict) and items is not None and call["args"].get(items.id_arg) is not None:
+            st["last_item"] = str(call["args"][items.id_arg])
+        if "subagent_item" in self.mech and items is not None:
+            sub = st.get("sub")
+            if sub is None and call["tool"] == f"handle_{items.noun}":
+                return self._start_item(call, meta)
+            if sub is not None and call["tool"] == mech.RESULT_TOOL["function"]["name"]:
+                return self._submit_item(call, meta)
+            if sub is not None:
+                sub["calls_made"] = sub.get("calls_made", 0) + 1
+                named = call["args"].get(items.id_arg) if isinstance(call["args"], dict) else None
+                if named is not None and str(named) != sub["id"]:
+                    return self._hold(call, f"OUT OF SCOPE: this subagent works {items.noun} {sub['id']} only.", meta)
+        if "self_check" in self.mech:
+            return self._self_check(call, meta)
+        return None
 
     # ---- code actions (agents/codeact.py) ---------------------------------------------------------
     def _start_program(self, call: dict[str, Any], meta: dict[str, Any]) -> Action:
@@ -573,7 +871,14 @@ class LLMAgent(Policy):
         context = self._context_tokens()
         probe = probes.draw(c.cache_probe, self.tools, f"{self.spec.run_id}:{st['calls']}")
         messages, tools = probes.apply(probe, st["messages"], self.tools)
-        payload = {"model": c.model, "messages": messages, "tools": tools, "tool_choice": "auto",
+        model, routed = c.model, None
+        if self.route_model and st.get("route_left", 0) > 0 and st.get("route_used", 0) < c.route_budget:
+            model, routed = self.route_model, st.get("route_why")
+            st["route_left"] -= 1
+            st["route_used"] = st.get("route_used", 0) + 1
+        if st.get("sub") is not None:
+            st["sub"]["calls"] += 1
+        payload = {"model": model, "messages": messages, "tools": tools, "tool_choice": "auto",
                    "max_tokens": c.max_tokens_per_call, "temperature": c.temperature}
         if c.no_think:
             # Recent Ollama ignores the /no_think text switch; reasoning_effort "none" is its documented off switch.
@@ -636,6 +941,10 @@ class LLMAgent(Policy):
         st["calls"] += 1
         st["wall_s"] += latency / 1000
         st["errors"] = 0
+        if self.mech:
+            self._count(pt, ct, cached, latency, side=False)
+            if routed is not None:  # the record shows which steps the stronger model answered, for repricing
+                self._acc["notes"].append(f"route_pro:{model}:{routed}")
         st["trimmed"] = st["reset"] = False
         meta = {"llm_call": True, "prompt_tokens": pt, "completion_tokens": ct, "latency_ms": latency,
                 "context_tokens": context, "request_sha256": request_sha, **cache}
