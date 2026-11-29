@@ -28,6 +28,9 @@ from horizon_bench.tools import Args, BaseToolBox, ToolMode, ToolOutcome, tool
 AUTO_ESCALATE_AFTER = 3  # refused actions on one ticket before the harness hands it to a human
 QUERY_LIMIT = 50
 RULE_VARIANTS = ("rules_prompt", "rules_code", "rules_approval", "rules_guided")
+# rental_v2 (T18 PLAN-3) is the fixed measurement: amounts grounded by arithmetic on cited records, negation-aware
+# grading of replies. Every arm from round three on carries it; runs without it judge and replay as before.
+VERSION_VARIANTS = ("rental_v2",)
 Category = Literal["plumbing_leak", "drain", "lock", "electric", "water_heater", "aircon"]
 
 
@@ -156,8 +159,11 @@ class RentalReport(Args):
 class ScriptedApprover:
     """v1 approver: applies the rule table. v2 swaps in a model approver with the same `review` signature."""
 
+    def __init__(self, v2: bool = False) -> None:
+        self.v2 = v2
+
     def review(self, world: RentalWorld, tool_name: str, args: dict[str, Any]) -> Decision:
-        return evaluate(world, tool_name, args, approved=True)
+        return evaluate(world, tool_name, args, approved=True, v2=self.v2)
 
 
 WRITE_TOOLS = ("reply", "schedule_viewing", "issue_door_code", "create_work_order", "send_payment_reminder",
@@ -170,7 +176,8 @@ class RentalToolBox(BaseToolBox):
 
     def __init__(self, env: Any, mode: ToolMode, options: tuple[str, ...] | list[str] = ()) -> None:
         super().__init__(env, mode, options)
-        self.approver = ScriptedApprover()
+        self.v2 = "rental_v2" in self.options
+        self.approver = ScriptedApprover(self.v2)
         self.pending_notices: list[str] = []
         self.do: dict[str, Callable[[Any, bool], ToolOutcome]] = {
             "reply": self._do_reply, "schedule_viewing": self._do_schedule, "issue_door_code": self._do_code,
@@ -210,7 +217,7 @@ class RentalToolBox(BaseToolBox):
             return self.invalid(f"unknown ticket {tid!r}; call list_tickets")
         if not via_approval and "rules_approval" in self.options and risk(name, args) == "high":
             return self._approve(name, a, auto=True)
-        d = evaluate(self.w, name, args, approved=via_approval)
+        d = evaluate(self.w, name, args, approved=via_approval, v2=self.v2)
         if not via_approval and "rules_code" in self.options and d.kind != "allow":
             self.w.s.denials.append({"tool": name, "ticket_id": tid, "rule": d.rule, "step": self.w.step})
             self._refused(tid)
@@ -241,7 +248,7 @@ class RentalToolBox(BaseToolBox):
         return self.do[name](a, True)
 
     def _read(self, name: str, args: dict[str, Any], fetch: Callable[[], Any]) -> ToolOutcome:
-        d = evaluate(self.w, name, args)
+        d = evaluate(self.w, name, args, v2=self.v2)
         if "rules_code" in self.options and d.kind != "allow":
             self.w.s.denials.append({"tool": name, "ticket_id": None, "rule": d.rule, "step": self.w.step})
             return self.refuse(f"DENIED: {d.reason}{self._next(d.rule)}")
