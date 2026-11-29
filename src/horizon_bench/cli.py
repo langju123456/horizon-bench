@@ -220,7 +220,7 @@ def cmd_tune(args: argparse.Namespace) -> int:
     cfg = TuneConfig(name=args.name, out=Path(args.out or f"reports/t11-profiles/tune/{args.name}"),
                      dev_seeds=args.dev_seeds, verify_runs=args.verify_runs, max_iters=args.max_iters,
                      budget_usd=args.budget_usd, spend_prefix=args.spend_prefix, base_key=args.base_profile,
-                     base_dir=Path(args.profile_dir))
+                     base_dir=Path(args.profile_dir), rule=args.rule, base_batch=args.base_batch)
     final = tune(cfg, _store(args), chat_proposer(args.proposer_base_url, args.proposer_model, key),
                  subprocess_runner(shlex.split(args.run_args), lanes=args.lanes, runs_dir=args.runs_dir))
     print(json.dumps(final.model_dump(exclude_defaults=True), indent=2))
@@ -502,6 +502,8 @@ def build_parser() -> argparse.ArgumentParser:
     tu.add_argument("--budget-usd", type=float, default=14.0, help="stop once --spend-prefix runs cost this much")
     tu.add_argument("--spend-prefix", default="ds-")
     tu.add_argument("--lanes", type=int, default=4)
+    tu.add_argument("--rule", choices=["dev", "targets"], default="dev", help="how a candidate is kept (tune.py)")
+    tu.add_argument("--base-batch", default=None, help="an existing dev run of the starting profile, as iteration 0")
     tu.add_argument("--proposer-model", default="deepseek-flash")
     tu.add_argument("--proposer-base-url", default="https://api.deepseek.com")
     tu.add_argument("--api-key-file", default=None)
