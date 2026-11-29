@@ -14,7 +14,7 @@ import math
 import re
 import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
@@ -36,6 +36,7 @@ from horizon_bench.events import payload_sha256
 from horizon_bench.family import Family
 from horizon_bench.prefix_cache import classify, fingerprint, reported_cached_tokens, shared_prefix
 from horizon_bench.probes import Probe
+from horizon_bench.profiles.schema import HarnessProfile
 from horizon_bench.spec import RunSpec
 from horizon_bench.tools import TODO_VARIANTS
 
@@ -68,13 +69,16 @@ class LLMConfig:
     # None: run them all, one per step (a model that sends five reads spends five steps before it sees one).
     calls_per_reply: int | None = None
     cache_probe: Probe = "none"  # T1: a request change that measures the provider's prefix cache (probes.py)
+    profile: dict[str, Any] | None = None  # T11: the resolved HarnessProfile (profiles/schema.py)
+    profile_sha: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         settings = asdict(self)
         # Options left at their defaults are not stored, so existing saved runs keep an identical spec.
         for key, default in (("tool_observation", "escaped"), ("submission", "auto"), ("thinking", "auto"),
                              ("reasoning_effort", None), ("compaction", "window"), ("micro_keep_tool_results", 8),
-                             ("calls_per_reply", None), ("cache_probe", "none")):
+                             ("calls_per_reply", None), ("cache_probe", "none"), ("profile", None),
+                             ("profile_sha", None)):
             if settings[key] == default:
                 settings.pop(key)
         return settings
@@ -82,6 +86,13 @@ class LLMConfig:
 
 SKIPPED_CALL = ("NOT RUN: this harness runs only the first {limit} tool call(s) of a reply, so this call was not "
                 "executed and took no step. Decide the next call after reading the result above.")
+
+
+PRE_FINISH_CHECK = ("NOT SUBMITTED YET (pre-finish check). Before you finish: re-read the sensors and the "
+                    "alarm list now; list only events you saw evidence of in tool results, with the step you saw "
+                    "them; leave out anything you did not observe. Then call finish again.")
+REFLECTION = ("Before each next call, first state to yourself what the last tool result shows (value, whether it "
+              "is fresh and trustworthy, what changed), then decide.")
 
 
 def todo_text(items: list[dict[str, Any]]) -> str:
@@ -133,6 +144,56 @@ class LLMAgent(Policy):
         self.client = httpx.Client(base_url=self.cfg.base_url, headers=headers, timeout=self.cfg.timeout_s,
                                    transport=transport, trust_env=not is_loopback(self.cfg.base_url))
         self.st = _fresh_state()
+        self.profile: HarnessProfile | None = None
+        self.mw: list[str] = []
+        self.alias_back: dict[str, str] = {}
+        self.cur_step = 0
+        if self.cfg.profile:
+            self._apply_profile(HarnessProfile.model_validate(self.cfg.profile))
+
+    def _apply_profile(self, prof: HarnessProfile) -> None:
+        """T11: everything a profile may change, applied once; with no profile none of this runs."""
+        self.profile, self.mw = prof, prof.middleware()
+        if prof.system_prompt_suffix:
+            self.system += "\n" + prof.system_prompt_suffix
+        if "tool_result_reflection" in self.mw:
+            self.system += "\n" + REFLECTION
+        tools = []
+        for t in self.tools:
+            name = t["function"]["name"]
+            if name in prof.excluded_tools:
+                continue
+            fn = dict(t["function"])
+            if name in prof.tool_description_overrides:
+                fn["description"] = prof.tool_description_overrides[name]
+            if name in prof.tool_aliases:
+                fn["name"] = prof.tool_aliases[name]
+                self.alias_back[prof.tool_aliases[name]] = name
+            tools.append({**t, "function": fn})
+        self.tools = tools
+        changes: dict[str, Any] = {}
+        if prof.sampling.temperature is not None:
+            changes["temperature"] = prof.sampling.temperature
+        if prof.context.trim_keep is not None:
+            changes["keep_last_messages"] = prof.context.trim_keep
+        if prof.context.compaction_mode is not None:
+            changes["compaction"] = prof.context.compaction_mode
+        if prof.context.compaction_threshold is not None:
+            changes["context_budget_tokens"] = prof.context.compaction_threshold
+        if prof.tool_call.parallel is False:
+            changes["calls_per_reply"] = 1
+        if prof.tool_call.max_tools_per_step is not None:
+            changes["calls_per_reply"] = prof.tool_call.max_tools_per_step
+        if changes:
+            self.cfg = replace(self.cfg, **changes)
+
+    def _phase(self, step: int) -> str:
+        sl, h = self.spec.session_len, self.spec.horizon
+        if step >= h - 3:
+            return "final_report"
+        if step % sl >= sl - 3:
+            return "handoff"
+        return "session_start" if step % sl == 0 else "normal"
 
     def get_state(self) -> dict[str, Any]:
         return copy.deepcopy(self.st)
@@ -172,6 +233,7 @@ class LLMAgent(Policy):
     def act(self, obs: Observation) -> Action:
         st = self.st
         self.harness = obs.harness
+        self.cur_step = obs.step
         if st.pop("todo_inject", False) and self.harness.get("todo"):  # right after the new session's intro
             self._append({"role": "user", "content": "Your task list, kept by the harness across the reset:\n"
                                                      + todo_text(self.harness["todo"])})
@@ -203,6 +265,8 @@ class LLMAgent(Policy):
                 envelope = {"value", "ok", "error", "confidence", "age_steps", "latency_ms"}
                 if payload.keys() == envelope and payload["ok"] is True and payload["error"] is None:
                     payload = payload["value"]
+            if self.mw:
+                warn = "\n".join([*obs.warnings, *self._middleware_notes(obs, pending)])
             content = json.dumps({"step": obs.step - 1, "result": payload},
                                  ensure_ascii=self.cfg.tool_observation == "escaped")
             self._append({"role": "tool", "tool_call_id": pending["id"], "name": pending["name"],
@@ -222,7 +286,50 @@ class LLMAgent(Policy):
             self._append({"role": "user", "content": text + warn})
         st["nudge"] = False
 
+    def _middleware_notes(self, obs: Observation, pending: dict[str, Any]) -> list[str]:
+        """T11 middleware that speaks after a tool result. State lives in self.st (so in the checkpoint)."""
+        st, notes = self.st, []
+        if "step_budget_notice" in self.mw:
+            h, left = self.spec.horizon, self.spec.horizon - obs.step
+            for frac in ("0.2", "0.1"):
+                if left <= float(frac) * h and frac not in st.setdefault("mw_budget", []):
+                    st["mw_budget"].append(frac)
+                    notes.append(f"STEP BUDGET: {left} of {h} steps are left. Plan the remaining work, including "
+                                 "the final report, to fit.")
+        res = obs.result
+        error = res.get("error") if isinstance(res, dict) else (res if isinstance(res, str) else None)
+        if "schema_error_feedback" in self.mw and isinstance(error, str) and "invalid arguments for" in error:
+            name = pending["name"]
+            used = st.setdefault("mw_schema", {}).get(name, 0)
+            if used < (self.profile.tool_call.retry_on_schema_error or 1 if self.profile else 1):
+                st["mw_schema"][name] = used + 1
+                schema = next((t["function"]["parameters"] for t in self.tools
+                               if self.alias_back.get(t["function"]["name"], t["function"]["name"]) == name), None)
+                notes.append(f"SCHEMA for {name}: {json.dumps(schema)}. Send the call again with arguments that "
+                             "fit it.")
+        if "loop_detection" in self.mw:
+            recent = st.get("mw_recent", [])
+            key = recent[-1] if recent else None
+            if key is not None and recent.count(key) >= 3:
+                notes.append(f"REPEAT: you made the same call ({key[0]}) {recent.count(key)} times in your last "
+                             f"{len(recent)} calls. Decide from what you already have, or do something else.")
+        return notes
+
     def _emit(self, call: dict[str, Any], meta: dict[str, Any]) -> Action:
+        st = self.st
+        if self.mw and "loop_detection" in self.mw:
+            st["mw_recent"] = [*st.get("mw_recent", []), [call["tool"], json.dumps(call["args"], sort_keys=True)]][-6:]
+        if ("pre_finish_check" in self.mw and call["tool"] == "finish" and not call["error"]
+                and not st.get("mw_prefinish")):
+            # the first finish is answered by the harness: check, then send it again; this takes one step
+            st["mw_prefinish"] = True
+            self._append({"role": "tool", "tool_call_id": call["id"], "name": "finish",
+                          "content": json.dumps({"step": None, "result": PRE_FINISH_CHECK})})
+            for x in st["queue"]:
+                self._append({"role": "tool", "tool_call_id": x["id"], "name": x["tool"],
+                              "content": json.dumps({"step": None, "result": "NOT RUN: answered after the check."})})
+            st["queue"], st["pending"] = [], None
+            return Action(None, meta={**meta, "middleware": "pre_finish_check"})
         if self.cfg.submission == "grounded" and call["tool"] == "finish" and not call["error"]:
             report = call["args"].get("report") if isinstance(call["args"], dict) else None
             year = re.search(r"(\d{4}) 年", self.system)
@@ -377,6 +484,12 @@ class LLMAgent(Policy):
             payload["thinking"] = {"type": c.thinking}
         if c.reasoning_effort is not None:
             payload["reasoning_effort"] = c.reasoning_effort
+        if self.profile is not None:
+            phase = self.profile.reasoning.get(self._phase(self.cur_step))
+            if phase is not None:
+                payload["thinking"] = {"type": "enabled" if phase == "on" else "disabled"}
+            if self.profile.sampling.top_p is not None:
+                payload["top_p"] = self.profile.sampling.top_p
         if not st.get("tools_logged"):
             self._log("tools", tools=self.tools)
             st["tools_logged"] = True
@@ -435,7 +548,8 @@ class LLMAgent(Policy):
             fn = tc.get("function") or {}
             call_id = tc.get("id") or f"call_{st['calls']}_{i}"
             args, err = parse_arguments(fn.get("arguments"))
-            calls.append({"id": call_id, "tool": str(fn.get("name") or ""), "args": args, "error": err,
+            name = str(fn.get("name") or "")
+            calls.append({"id": call_id, "tool": self.alias_back.get(name, name), "args": args, "error": err,
                           "raw": fn.get("arguments") if isinstance(fn.get("arguments"), str) else json.dumps(args)})
         assistant: dict[str, Any] = {"role": "assistant", "content": content}
         if msg.get("reasoning_content"):

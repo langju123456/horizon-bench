@@ -15,6 +15,7 @@ from horizon_bench import otel
 from horizon_bench.agents.llm import LLMConfig
 from horizon_bench.family import get_family
 from horizon_bench.forgeflow_delivery import cmd_forgeflow_delivery
+from horizon_bench.profiles import classify_changes, lint, profile_sha, resolve
 from horizon_bench.receipt import FAULTS, STRATEGIES, initial_worker, recover, verify, write_verdict
 from horizon_bench.runner import Runner, make_policy, replay
 from horizon_bench.spec import RunSpec, load_salt, make_run_id, salt_hash, seeds_for
@@ -92,6 +93,15 @@ def cmd_run(args: argparse.Namespace) -> int:
                         thinking=args.thinking, reasoning_effort=args.reasoning_effort,
                         compaction=args.compaction, micro_keep_tool_results=args.micro_keep,
                         calls_per_reply=args.calls_per_reply, cache_probe=args.cache_probe).to_dict()
+        if args.profile:
+            prof, used = resolve(args.profile, Path(args.profile_dir))
+            problems = lint(prof)
+            if problems:
+                raise SystemExit("profile rejected by lint: " + "; ".join(problems))
+            if not used:
+                raise SystemExit(f"no profile file for {args.profile!r} under {args.profile_dir}")
+            llm["profile"], llm["profile_sha"] = prof.model_dump(), profile_sha(prof)
+            run_prefix += f"-p{llm['profile_sha'][:8]}"
     prices = load_prices(args.prices)
     successes = total = 0
     spent = 0.0
@@ -190,6 +200,13 @@ def cmd_compare(args: argparse.Namespace) -> int:
     else:
         print(text)
     return 0
+
+
+def cmd_profile(args: argparse.Namespace) -> int:
+    prof, used = resolve(args.key, Path(args.profile_dir))
+    print(json.dumps({"key": args.key, "files": used, "sha256": profile_sha(prof), "lint": lint(prof),
+                      "changes": classify_changes(prof), "profile": prof.model_dump()}, indent=2))
+    return 1 if lint(prof) else 0
 
 
 def cmd_spend(args: argparse.Namespace) -> int:
@@ -407,6 +424,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="micro compaction: the newest K tool results keep their text")
     r.add_argument("--calls-per-reply", type=int, default=None,
                    help="run at most this many tool calls of one model reply; the rest are answered 'not run'")
+    r.add_argument("--profile", default=None, help="T11: a harness profile key, provider or provider:model")
+    r.add_argument("--profile-dir", default="profiles")
     r.add_argument("--cache-probe", choices=["none", "ts-prefix", "ts-suffix", "tool-shuffle"], default="none",
                    help="T1: change each request in one way to measure the provider's prefix cache (probes.py)")
     r.add_argument("--budget-prefix", default=None,
@@ -428,6 +447,11 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--out", default=None, help="write markdown here instead of printing it")
     c.add_argument("--seeds", default=None, help="LO:HI, only seed indices LO <= i < HI (e.g. a held-out half)")
     c.set_defaults(fn=cmd_compare)
+
+    pf = sub.add_parser("profile", help="show a resolved harness profile, its lint and its kinds of change")
+    pf.add_argument("key")
+    pf.add_argument("--profile-dir", default="profiles")
+    pf.set_defaults(fn=cmd_profile)
 
     sp = sub.add_parser("spend", help="money spent so far by all runs whose batch starts with a prefix")
     sp.add_argument("--prefix", required=True)

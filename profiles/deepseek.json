@@ -1,0 +1,4 @@
+{
+  "extra_middleware": ["schema_error_feedback"],
+  "tool_call": {"retry_on_schema_error": 2}
+}

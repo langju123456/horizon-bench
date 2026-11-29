@@ -30,7 +30,7 @@ SEEDS_SIDE="${HB_SEEDS_SIDE:-10}"
 SEEDS_LEVER="${HB_SEEDS_LEVER:-60}"  # PLAN-2: indices 0-29 were seen while designing the levers, 30-59 decide
 # every cell of reports/deepseek/PLAN.md and PLAN-2.md; a finished run is skipped, so rerunning adds only what is
 # missing. cell@LO-HI runs seed indices LO..HI-1 of a cell, so one slow cell can use two lanes.
-LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo@0-30|flash-todo@30-60 flash-todo-noremind|flash-deadline flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-one@0-30|flash-one@30-60|flash-one-deadline@0-30|flash-one-deadline@30-60|flash-think pro-h60 flash-summary flash-micro flash-nocompact|flash-ts-prefix|flash-ts-suffix|flash-tool-shuffle|flash-delegate|flash-autohandoff|flash-split|flash-split-k8|flash-full|flash-full-offload|pro-full|pro-full-offload}"
+LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo@0-30|flash-todo@30-60 flash-todo-noremind|flash-deadline flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-one@0-30|flash-one@30-60|flash-one-deadline@0-30|flash-one-deadline@30-60|flash-think pro-h60 flash-summary flash-micro flash-nocompact|flash-ts-prefix|flash-ts-suffix|flash-tool-shuffle|flash-delegate|flash-autohandoff|flash-split|flash-split-k8|flash-full|flash-full-offload|pro-full|pro-full-offload|flash-full-90|flash-full-pf|flash-full-pq}"
 # the salt of the qwen3:8b runs: only the same salt gives the same eval seeds, so a different one stops the run
 EXPECTED_SALT="bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e"
 
@@ -105,7 +105,7 @@ status_file() {
 publish() {
   local msg="$1"
   cd "$DIR" || return 1
-  git add "$OUT" reports/t1-cache reports/t4-subagent reports/t5-multi-agent reports/t10-harness-vs-model >/dev/null 2>&1
+  git add "$OUT" reports/t1-cache reports/t4-subagent reports/t5-multi-agent reports/t10-harness-vs-model reports/t11-profiles >/dev/null 2>&1
   if git diff --cached --quiet; then return 0; fi
   git -c user.name="Lang Ju" -c user.email="langju123456@gmail.com" commit -q -m "$msg"
   git pull --rebase -q origin "$BRANCH" || log "WARN: git pull --rebase failed"
@@ -146,6 +146,10 @@ cell_args() {  # hb run arguments of one cell, after the common ones
     # T1 (docs/specs T1): one request change each, against flash-nocompact; flash-keep24 is the trim-tight arm
     flash-ts-prefix)    echo "$flash --horizon 120 --split eval --seeds $SEEDS_SIDE --context-budget 1000000 --cache-probe ts-prefix" ;;
     flash-ts-suffix)    echo "$flash --horizon 120 --split eval --seeds $SEEDS_SIDE --context-budget 1000000 --cache-probe ts-suffix" ;;
+    # T11 (reports/t11-profiles/PLAN.md): seed indices 60-89
+    flash-full-90)      echo "$flash --horizon 60 --split eval --seeds 90 --seed-from 60 --variant tool_hint,deadline" ;;
+    flash-full-pf)      echo "$flash --horizon 60 --split eval --seeds 90 --seed-from 60 --variant tool_hint,deadline --profile deepseek:deepseek-flash" ;;
+    flash-full-pq)      echo "$flash --horizon 60 --split eval --seeds 90 --seed-from 60 --variant tool_hint,deadline --profile ollama:hb-qwen3-8b" ;;
     # T10 (reports/t10-harness-vs-model/PLAN.md)
     flash-full)         echo "$flash --horizon 60 --split eval --seeds 30 --variant tool_hint,deadline" ;;
     flash-full-offload) echo "$flash --horizon 60 --split eval --seeds 30 --variant tool_hint,deadline,offload" ;;
@@ -227,6 +231,7 @@ summarize() {
   CMP_SEEDS="0:30" OUT="reports/t10-harness-vs-model" compare_if flash.md ds-flash-h60 ds-flash-full ds-flash-full-offload
   CMP_SEEDS="0:30" OUT="reports/t10-harness-vs-model" compare_if flash-offload-vs-full.md ds-flash-full ds-flash-full-offload
   OUT="reports/t10-harness-vs-model" compare_if pro.md ds-pro-h60 ds-pro-full ds-pro-full-offload
+  CMP_SEEDS="60:90" OUT="reports/t11-profiles" compare_if flash-profiles.md ds-flash-full-90 ds-flash-full-pf ds-flash-full-pq
   OUT="reports/t10-harness-vs-model" compare_if pro-vs-flash-plain.md ds-flash-h60 ds-pro-h60
   OUT="reports/t10-harness-vs-model" compare_if pro-vs-flash-full.md ds-flash-full ds-pro-full
   OUT="reports/t10-harness-vs-model" compare_if pro-vs-flash-offload.md ds-flash-full-offload ds-pro-full-offload
