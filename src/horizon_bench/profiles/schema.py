@@ -24,8 +24,8 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 PROFILE_DIR = Path("profiles")
-MIDDLEWARE = ("loop_detection", "pre_finish_check", "schema_error_feedback", "step_budget_notice",
-              "tool_result_reflection")
+MIDDLEWARE = ("loop_detection", "pre_finish_check", "pre_finish_review", "schema_error_feedback",
+              "step_budget_notice", "tool_result_reflection")
 PHASES = ("session_start", "normal", "handoff", "final_report")
 
 

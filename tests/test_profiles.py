@@ -12,7 +12,7 @@ import httpx
 import pytest
 
 from conftest import make_spec, run
-from horizon_bench.agents.llm import PRE_FINISH_CHECK, REFLECTION, LLMAgent, LLMConfig
+from horizon_bench.agents.llm import PRE_FINISH_CHECK, PRE_FINISH_REVIEW, REFLECTION, LLMAgent, LLMConfig
 from horizon_bench.family import get_family
 from horizon_bench.profiles import HarnessProfile, classify_changes, lint, merge, profile_sha, resolve
 from horizon_bench.runner import Runner, SimulatedCrash
@@ -118,6 +118,28 @@ def test_pre_finish_check_answers_the_first_finish_then_lets_it_through() -> Non
     verdict, _, server = agent_run(P(extra_middleware=["pre_finish_check"]), finisher, horizon=10)
     assert PRE_FINISH_CHECK in json.dumps(server.requests[1]["messages"])
     assert verdict["end_reason"] == "finished" and verdict["finish_step"] == 1  # the check took one step
+
+
+def test_pre_finish_review_takes_one_step_and_only_when_the_second_finish_fits() -> None:
+    report = {"report": {"events": [], "status": "normal", "summary": "quiet shift"}}
+
+    def finish_from(first: int) -> Any:
+        def reply(body: dict[str, Any], n: int = 0) -> dict[str, Any]:
+            k = sum(1 for m in body["messages"] if m["role"] == "tool")
+            if k < first:
+                return completion(call("read_sensor", {"name": "temp"}, cid=f"r{k}"))
+            return completion(call("finish", report, cid=f"f{k}"))
+        return reply
+
+    verdict, _, server = agent_run(P(extra_middleware=["pre_finish_review"]), finish_from(3), horizon=10)
+    assert PRE_FINISH_REVIEW.format(left=6) in json.dumps(server.requests[4]["messages"])  # first finish at step 3
+    assert verdict["finish_step"] == 4  # the review took one step, then the second finish went through
+    # first finish at the last step (9): no room for a second one, so it is not held back
+    verdict, _, server = agent_run(P(extra_middleware=["pre_finish_review"]), finish_from(9), horizon=10)
+    assert verdict["finish_step"] == 9 and "pre-finish review" not in json.dumps(server.requests[-1]["messages"])
+    # the old check holds the last-step finish back and the run ends unfinished: the T11 failure
+    verdict, _, _ = agent_run(P(extra_middleware=["pre_finish_check"]), finish_from(9), horizon=10)
+    assert verdict["end_reason"] == "horizon" and verdict["finish_step"] is None
 
 
 def test_middleware_state_survives_a_crash() -> None:

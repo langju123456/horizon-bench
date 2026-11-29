@@ -91,6 +91,9 @@ SKIPPED_CALL = ("NOT RUN: this harness runs only the first {limit} tool call(s) 
 PRE_FINISH_CHECK = ("NOT SUBMITTED YET (pre-finish check). Before you finish: re-read the sensors and the "
                     "alarm list now; list only events you saw evidence of in tool results, with the step you saw "
                     "them; leave out anything you did not observe. Then call finish again.")
+PRE_FINISH_REVIEW = ("NOT SUBMITTED YET (pre-finish review). {left} step(s) are left after this one. Check each event "
+                     "in your report against the tool results above and drop any you did not see there; do not take "
+                     "new readings. Then call finish again with your next call.")
 REFLECTION = ("Before each next call, first state to yourself what the last tool result shows (value, whether it "
               "is fresh and trustworthy, what changed), then decide.")
 
@@ -319,17 +322,23 @@ class LLMAgent(Policy):
         st = self.st
         if self.mw and "loop_detection" in self.mw:
             st["mw_recent"] = [*st.get("mw_recent", []), [call["tool"], json.dumps(call["args"], sort_keys=True)]][-6:]
-        if ("pre_finish_check" in self.mw and call["tool"] == "finish" and not call["error"]
-                and not st.get("mw_prefinish")):
+        left = self.spec.horizon - 1 - self.cur_step  # steps after this one
+        check = None
+        if call["tool"] == "finish" and not call["error"] and not st.get("mw_prefinish"):
+            if "pre_finish_check" in self.mw:
+                check = ("pre_finish_check", PRE_FINISH_CHECK)
+            elif "pre_finish_review" in self.mw and left >= 1:  # only when the second finish still fits (T11)
+                check = ("pre_finish_review", PRE_FINISH_REVIEW.format(left=left))
+        if check is not None:
             # the first finish is answered by the harness: check, then send it again; this takes one step
             st["mw_prefinish"] = True
             self._append({"role": "tool", "tool_call_id": call["id"], "name": "finish",
-                          "content": json.dumps({"step": None, "result": PRE_FINISH_CHECK})})
+                          "content": json.dumps({"step": None, "result": check[1]})})
             for x in st["queue"]:
                 self._append({"role": "tool", "tool_call_id": x["id"], "name": x["tool"],
                               "content": json.dumps({"step": None, "result": "NOT RUN: answered after the check."})})
             st["queue"], st["pending"] = [], None
-            return Action(None, meta={**meta, "middleware": "pre_finish_check"})
+            return Action(None, meta={**meta, "middleware": check[0]})
         if self.cfg.submission == "grounded" and call["tool"] == "finish" and not call["error"]:
             report = call["args"].get("report") if isinstance(call["args"], dict) else None
             year = re.search(r"(\d{4}) 年", self.system)
