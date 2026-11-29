@@ -43,23 +43,23 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | late_alarm_share | 0.3403 | 0.3347 | -0.005556 [-0.1209, +0.1181] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
 
-## ds-flash-nocompact (1 paired runs)
+## ds-flash-nocompact (10 paired runs)
 
 | outcome | base | arm | fixed (base fail, arm pass) | broken (base pass, arm fail) | McNemar p | verdict |
 |---|---|---|---|---|---|---|
-| success | 0/1 [0.00, 0.79] | 0/1 [0.00, 0.79] | 0 | 0 | 1.000 | cannot tell at this n |
-| control_kept | 0/1 [0.00, 0.79] | 0/1 [0.00, 0.79] | 0 | 0 | 1.000 | cannot tell at this n |
-| finished | 0/1 [0.00, 0.79] | 0/1 [0.00, 0.79] | 0 | 0 | 1.000 | cannot tell at this n |
-| report_correct | 0/1 [0.00, 0.79] | 0/1 [0.00, 0.79] | 0 | 0 | 1.000 | cannot tell at this n |
-| no_fabricated_report | 1/1 [0.21, 1.00] | 1/1 [0.21, 1.00] | 0 | 0 | 1.000 | cannot tell at this n |
+| success | 0/10 [0.00, 0.28] | 0/10 [0.00, 0.28] | 0 | 0 | 1.000 | cannot tell at this n |
+| control_kept | 2/10 [0.06, 0.51] | 2/10 [0.06, 0.51] | 1 | 1 | 1.000 | cannot tell at this n |
+| finished | 2/10 [0.06, 0.51] | 1/10 [0.02, 0.40] | 0 | 1 | 1.000 | cannot tell at this n |
+| report_correct | 0/10 [0.00, 0.28] | 0/10 [0.00, 0.28] | 0 | 0 | 1.000 | cannot tell at this n |
+| no_fabricated_report | 10/10 [0.72, 1.00] | 10/10 [0.72, 1.00] | 0 | 0 | 1.000 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
-| time_in_band | 0.6583 | 0.5333 | -0.125 [-0.125, -0.125] |
-| cost_usd | 0.01558 | 0.01144 | -0.004133 [-0.004133, -0.004133] |
-| tokens | 1.307e+05 | 1.586e+05 | +2.785e+04 [+2.785e+04, +2.785e+04] |
-| cache_hit_share | 0.7947 | 0.9283 | +0.1335 [+0.1335, +0.1335] |
-| steps_per_call | 3 | 2.857 | -0.1429 [-0.1429, -0.1429] |
-| late_alarm_share | 0.6667 | 0.3333 | -0.3333 [-0.3333, -0.3333] |
+| time_in_band | 0.745 | 0.7233 | -0.02168 [-0.1208, +0.08333] |
+| cost_usd | 0.01569 | 0.0121 | -0.003586 [-0.004386, -0.002809] |
+| tokens | 1.369e+05 | 1.687e+05 | +3.176e+04 [+2.073e+04, +4.269e+04] |
+| cache_hit_share | 0.8039 | 0.9307 | +0.1268 [+0.1202, +0.1337] |
+| steps_per_call | 2.93 | 2.783 | -0.1475 [-0.3177, +0.03506] |
+| late_alarm_share | 0.3403 | 0.2792 | -0.06111 [-0.2583, +0.1486] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
 

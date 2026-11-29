@@ -2,24 +2,24 @@
 
 Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals; pass/fail moves judged by an exact McNemar test at alpha = 0.05; numeric metrics as the mean paired difference (arm minus base) with a 95% bootstrap interval over seeds (5000 resamples).
 
-## ds-flash-one-deadline (22 paired runs)
+## ds-flash-one-deadline (30 paired runs)
 
 | outcome | base | arm | fixed (base fail, arm pass) | broken (base pass, arm fail) | McNemar p | verdict |
 |---|---|---|---|---|---|---|
-| success | 0/22 [0.00, 0.15] | 0/22 [0.00, 0.15] | 0 | 0 | 1.000 | cannot tell at this n |
-| control_kept | 9/22 [0.23, 0.61] | 6/22 [0.13, 0.48] | 2 | 5 | 0.453 | cannot tell at this n |
-| finished | 8/22 [0.20, 0.57] | 21/22 [0.78, 0.99] | 13 | 0 | 0.000 | arm better |
-| report_correct | 2/22 [0.03, 0.28] | 8/22 [0.20, 0.57] | 7 | 1 | 0.070 | cannot tell at this n |
-| no_fabricated_report | 18/22 [0.61, 0.93] | 17/22 [0.57, 0.90] | 3 | 4 | 1.000 | cannot tell at this n |
+| success | 1/30 [0.01, 0.17] | 0/30 [0.00, 0.11] | 0 | 1 | 1.000 | cannot tell at this n |
+| control_kept | 13/30 [0.27, 0.61] | 8/30 [0.14, 0.44] | 3 | 8 | 0.227 | cannot tell at this n |
+| finished | 13/30 [0.27, 0.61] | 26/30 [0.70, 0.95] | 15 | 2 | 0.002 | arm better |
+| report_correct | 4/30 [0.05, 0.30] | 8/30 [0.14, 0.44] | 7 | 3 | 0.344 | cannot tell at this n |
+| no_fabricated_report | 25/30 [0.66, 0.93] | 21/30 [0.52, 0.83] | 3 | 7 | 0.344 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
-| time_in_band | 0.8235 | 0.8576 | +0.03409 [-0.01212, +0.08106] |
-| cost_usd | 0.005505 | 0.01001 | +0.004505 [+0.004277, +0.004744] |
-| tokens | 6.174e+04 | 2.286e+05 | +1.669e+05 [+1.624e+05, +1.714e+05] |
-| cache_hit_share | 0.9081 | 0.9461 | +0.03798 [+0.03371, +0.04257] |
-| steps_per_call | 3.154 | 1 | -2.154 [-2.334, -1.981] |
+| time_in_band | 0.8328 | 0.8739 | +0.04111 [-0.004443, +0.08722] |
+| cost_usd | 0.005578 | 0.009936 | +0.004358 [+0.004153, +0.004577] |
+| tokens | 6.421e+04 | 2.278e+05 | +1.636e+05 [+1.593e+05, +1.68e+05] |
+| cache_hit_share | 0.9105 | 0.9457 | +0.0352 [+0.03151, +0.0392] |
+| steps_per_call | 3.047 | 1 | -2.047 [-2.199, -1.903] |
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
-| late_alarm_share | 0.1682 | 0.3295 | +0.1614 [+0.025, +0.3091] |
+| late_alarm_share | 0.1733 | 0.3333 | +0.16 [+0.04329, +0.2833] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
 
