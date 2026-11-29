@@ -713,10 +713,19 @@ Plans: [round 1](reports/t11-profiles/PLAN.md), [round 2](reports/t11-profiles/P
   11/30 -> 25/30 (p = 0.001). Reports were not more often right (7/30 against 6/30).
 - **A profile written for another model was the best one for Flash, twice.** qwen3:8b's profile raised called
   finish to 28/30 and 30/30 (p < 0.001 both rounds) and, in round 2, correct reports from 6/30 to 14/30
-  (p = 0.021), at 12-14 % more per run. Which of its four parts does that is not tested yet. Who a profile was
-  written for does not decide whom it helps; each pairing has to be measured.
-- Not done yet: `hb profile check` (rerun named failing seeds, then a full regression) and the automatic tuning
-  loop `hb tune`; Pro profiles; the qwen3:8b side of the 2 x 2 swap is queued on the local Mac.
+  (p = 0.021), at 12-14 % more per run. Who a profile was written for does not decide whom it helps; each
+  pairing has to be measured.
+- **Taking qwen3:8b's profile apart (round 3, the same seeds 90-119, [plan](reports/t11-profiles/PLAN-3.md)):**
+  `step_budget_notice` alone gives most of it (called finish 28/30, correct reports 13/30, at no extra cost); the
+  three middleware without the `get_alarms` text match the whole profile (30/30, 15/30, p = 0.035 for correct
+  reports), so the one part that adds task knowledge adds nothing detectable; `tool_result_reflection` alone
+  helps less (21/30 finish) and costs 14 % more per run. My expectation that correct reports need the reflection
+  line was wrong. Adding `pre_finish_review` on top of the step-budget notes did not help: 7/30 correct reports
+  against 13/30, more real events left out (26 against 18), inside the noise at this n. The simplest profile, one
+  middleware, is the one to keep. ([vs none](reports/t11-profiles/ablation-vs-none.md),
+  [vs the whole profile](reports/t11-profiles/ablation-vs-whole.md),
+  [review on top](reports/t11-profiles/review-on-top-of-budget.md))
+- Not done yet: Pro profiles; the qwen3:8b side of the 2 x 2 swap is queued on the local Mac.
 
 ## Harness features added for long runs
 
