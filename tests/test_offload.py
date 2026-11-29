@@ -58,3 +58,10 @@ def test_a_reading_only_agent_with_offload_keeps_the_plant_in_band() -> None:
     recs = store.records(spec.run_id)
     assert all("controller" in r for r in recs)
     assert verdict["metrics"]["time_in_band"] > 0.9  # the code loop alone holds the temperature
+
+
+def test_watch_alone_drifts_and_watch_with_offload_is_the_code_loop() -> None:
+    plain, _ = run(make_spec("watch", horizon=60))
+    loop, _ = run(make_spec("watch", horizon=60, variants=["offload"], batch="t-off"))
+    assert loop["metrics"]["time_in_band"] > plain["metrics"]["time_in_band"]
+    assert loop["finish_step"] is None and not loop["success"]  # no report: success needs the slow work too

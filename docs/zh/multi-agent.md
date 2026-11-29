@@ -39,7 +39,7 @@ sequenceDiagram
 
 ## 5. 实验与结果
 
-（DeepSeek Flash，thinking 关，horizon 60，eval 种子 0-29，对照 `ds-flash-h60`；方案见 `reports/t5-multi-agent/PLAN.md`，结果见 `reports/t5-multi-agent/compare.md`。结果写入后补在这里。）
+DeepSeek Flash，thinking 关，horizon 60，eval 种子 0-29，按种子和单 agent（`ds-flash-h60`）配对（方案 `reports/t5-multi-agent/PLAN.md`）。**按节奏拆开，慢的那件事反而做坏了**：报警超时比例从 0.12 升到 0.84（K=4）和 0.94（K=8），区间都远离 0；30 条运行合计 121 个报警里 102 个超时。原因从记录里能直接看到：supervisor 的 570 步里有 288 步在读传感器，只有 92 步查报警、97 步确认报警，而且一次 `finish` 都没调用，交报告 0/30。**控制略好，但只有 K=8 的区间离开 0**：控温 17/30、21/30（对 15/30，检验判不出差别），温度在带内的比例 K=8 时 +0.09 [+0.03, +0.14]。**代价不大**：每条运行多约 9%（0.0055 → 0.0060 美元），controller 用了约 146 万 token、supervisor 40 万（30 条合计），平均每条发 2.6–2.9 条消息。结论：把慢节奏的事交给一个「隔几步才轮到一次」的角色，不等于它会去做这件事；它照样先去读温度。真正有效的是 T10 的做法：快回路交给代码，模型只剩慢节奏的事。
 
 ## 6. 面试追问与局限
 
