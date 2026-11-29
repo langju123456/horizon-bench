@@ -22,6 +22,11 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
 | late_alarm_share | 0.3097 | 0.3403 | +0.03056 [-0.08889, +0.1472] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
+| notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
+| band_after_reset | 0.475 | 0.625 | +0.15 [+0.0275, +0.275] |
+| delegations | 0 | 0 | +0 [+0, +0] |
+| messages_sent | 0 | 0 | +0 [+0, +0] |
+| sub_tokens | 0 | 0 | +0 [+0, +0] |
 
 ## ds-flash-keep8 (10 paired runs)
 
@@ -43,4 +48,9 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
 | late_alarm_share | 0.3097 | 0.1714 | -0.1383 [-0.2668, -0.004986] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
+| notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
+| band_after_reset | 0.475 | 0.6233 | +0.1483 [-0.06423, +0.315] |
+| delegations | 0 | 0 | +0 [+0, +0] |
+| messages_sent | 0 | 0 | +0 [+0, +0] |
+| sub_tokens | 0 | 0 | +0 [+0, +0] |
 

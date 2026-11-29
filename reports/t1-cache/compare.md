@@ -21,6 +21,11 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | steps_per_call | 2.783 | 2.673 | -0.11 [-0.321, +0.07913] |
 | late_alarm_share | 0.2792 | 0.2931 | +0.01389 [-0.125, +0.1597] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
+| notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
+| band_after_reset | 0.5475 | 0.58 | +0.0325 [-0.0525, +0.115] |
+| delegations | 0 | 0 | +0 [+0, +0] |
+| messages_sent | 0 | 0 | +0 [+0, +0] |
+| sub_tokens | 0 | 0 | +0 [+0, +0] |
 
 ## ds-flash-ts-suffix (10 paired runs)
 
@@ -41,6 +46,11 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | steps_per_call | 2.783 | 2.817 | +0.03433 [-0.2366, +0.2384] |
 | late_alarm_share | 0.2792 | 0.2208 | -0.05833 [-0.2236, +0.09861] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
+| notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
+| band_after_reset | 0.5475 | 0.64 | +0.0925 [-0.06, +0.2675] |
+| delegations | 0 | 0 | +0 [+0, +0] |
+| messages_sent | 0 | 0 | +0 [+0, +0] |
+| sub_tokens | 0 | 0 | +0 [+0, +0] |
 
 ## ds-flash-tool-shuffle (10 paired runs)
 
@@ -62,6 +72,11 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
 | late_alarm_share | 0.2792 | 0.2917 | +0.0125 [-0.1348, +0.1694] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
+| notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
+| band_after_reset | 0.5475 | 0.7475 | +0.2 [+0.065, +0.35] |
+| delegations | 0 | 0 | +0 [+0, +0] |
+| messages_sent | 0 | 0 | +0 [+0, +0] |
+| sub_tokens | 0 | 0 | +0 [+0, +0] |
 
 ## ds-flash-keep24 (10 paired runs)
 
@@ -82,4 +97,9 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | steps_per_call | 2.783 | 2.93 | +0.1475 [-0.03506, +0.3177] |
 | late_alarm_share | 0.2792 | 0.3403 | +0.06111 [-0.1486, +0.2583] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
+| notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
+| band_after_reset | 0.5475 | 0.625 | +0.0775 [-0.055, +0.2375] |
+| delegations | 0 | 0 | +0 [+0, +0] |
+| messages_sent | 0 | 0 | +0 [+0, +0] |
+| sub_tokens | 0 | 0 | +0 [+0, +0] |
 

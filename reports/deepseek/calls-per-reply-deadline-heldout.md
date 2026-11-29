@@ -22,4 +22,9 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
 | late_alarm_share | 0.1733 | 0.3333 | +0.16 [+0.04329, +0.2833] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
+| notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
+| band_after_reset | 0.6217 | 0.695 | +0.07333 [-0.05333, +0.2017] |
+| delegations | 0 | 0 | +0 [+0, +0] |
+| messages_sent | 0 | 0 | +0 [+0, +0] |
+| sub_tokens | 0 | 0 | +0 [+0, +0] |
 

@@ -22,6 +22,11 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
 | late_alarm_share | 0.1217 | 0.09667 | -0.025 [-0.09167, +0.04167] |
 | todo_steps | 0 | 3.9 | +3.9 [+3.433, +4.267] |
+| notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
+| band_after_reset | 0.57 | 0.6983 | +0.1283 [+0.02333, +0.2433] |
+| delegations | 0 | 0 | +0 [+0, +0] |
+| messages_sent | 0 | 0 | +0 [+0, +0] |
+| sub_tokens | 0 | 0 | +0 [+0, +0] |
 
 ## ds-flash-todo-noremind (30 paired runs)
 
@@ -43,6 +48,11 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
 | late_alarm_share | 0.1217 | 0.075 | -0.04667 [-0.1167, +0.02] |
 | todo_steps | 0 | 1.2 | +1.2 [+1, +1.467] |
+| notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
+| band_after_reset | 0.57 | 0.6867 | +0.1167 [+0.01167, +0.2367] |
+| delegations | 0 | 0 | +0 [+0, +0] |
+| messages_sent | 0 | 0 | +0 [+0, +0] |
+| sub_tokens | 0 | 0 | +0 [+0, +0] |
 
 ## ds-flash-deadline (30 paired runs)
 
@@ -63,4 +73,9 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | steps_per_call | 3.044 | 3.139 | +0.09444 [-0.04397, +0.2369] |
 | late_alarm_share | 0.1217 | 0.1133 | -0.008333 [-0.07333, +0.05667] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
+| notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
+| band_after_reset | 0.57 | 0.5533 | -0.01667 [-0.145, +0.115] |
+| delegations | 0 | 0 | +0 [+0, +0] |
+| messages_sent | 0 | 0 | +0 [+0, +0] |
+| sub_tokens | 0 | 0 | +0 [+0, +0] |
 
