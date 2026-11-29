@@ -28,29 +28,29 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | messages_sent | 0 | 0 | +0 [+0, +0] |
 | sub_tokens | 0 | 0 | +0 [+0, +0] |
 
-## ds-flash-autohandoff (13 paired runs)
+## ds-flash-autohandoff (20 paired runs)
 
 | outcome | base | arm | fixed (base fail, arm pass) | broken (base pass, arm fail) | McNemar p | verdict |
 |---|---|---|---|---|---|---|
-| success | 0/13 [0.00, 0.23] | 0/13 [0.00, 0.23] | 0 | 0 | 1.000 | cannot tell at this n |
-| control_kept | 2/13 [0.04, 0.42] | 3/13 [0.08, 0.50] | 1 | 0 | 1.000 | cannot tell at this n |
-| finished | 1/13 [0.01, 0.33] | 1/13 [0.01, 0.33] | 0 | 0 | 1.000 | cannot tell at this n |
-| report_correct | 0/13 [0.00, 0.23] | 0/13 [0.00, 0.23] | 0 | 0 | 1.000 | cannot tell at this n |
-| no_fabricated_report | 13/13 [0.77, 1.00] | 12/13 [0.67, 0.99] | 0 | 1 | 1.000 | cannot tell at this n |
+| success | 0/20 [0.00, 0.16] | 0/20 [0.00, 0.16] | 0 | 0 | 1.000 | cannot tell at this n |
+| control_kept | 3/20 [0.05, 0.36] | 3/20 [0.05, 0.36] | 1 | 1 | 1.000 | cannot tell at this n |
+| finished | 2/20 [0.03, 0.30] | 1/20 [0.01, 0.24] | 0 | 1 | 1.000 | cannot tell at this n |
+| report_correct | 0/20 [0.00, 0.16] | 0/20 [0.00, 0.16] | 0 | 0 | 1.000 | cannot tell at this n |
+| no_fabricated_report | 20/20 [0.84, 1.00] | 19/20 [0.76, 0.99] | 0 | 1 | 1.000 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
-| time_in_band | 0.7769 | 0.7936 | +0.01668 [-0.02689, +0.05708] |
-| cost_usd | 0.01193 | 0.02232 | +0.01039 [+0.009725, +0.0111] |
-| tokens | 1.63e+05 | 1.914e+05 | +2.836e+04 [+1.228e+04, +4.412e+04] |
-| cache_hit_share | 0.9275 | 0.9319 | +0.004385 [-0.0005775, +0.00949] |
-| steps_per_call | 2.866 | 2.769 | -0.09704 [-0.3149, +0.1268] |
+| time_in_band | 0.7467 | 0.7488 | +0.002085 [-0.04542, +0.04376] |
+| cost_usd | 0.01196 | 0.02234 | +0.01038 [+0.009819, +0.01092] |
+| tokens | 1.65e+05 | 1.915e+05 | +2.657e+04 [+1.63e+04, +3.698e+04] |
+| cache_hit_share | 0.9283 | 0.9322 | +0.003895 [+0.0005698, +0.007325] |
+| steps_per_call | 2.829 | 2.755 | -0.07347 [-0.2204, +0.07139] |
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
-| late_alarm_share | 0.2735 | 0.3718 | +0.09829 [-0.0235, +0.2094] |
+| late_alarm_share | 0.2694 | 0.3583 | +0.08889 [-0.008333, +0.1826] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
 | notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
-| band_after_reset | 0.6462 | 0.7154 | +0.06923 [-0.01346, +0.1596] |
+| band_after_reset | 0.61 | 0.6487 | +0.03875 [-0.06375, +0.1375] |
 | delegations | 0 | 0 | +0 [+0, +0] |
 | messages_sent | 0 | 0 | +0 [+0, +0] |
-| sub_tokens | 0 | 3.527e+04 | +3.527e+04 [+3.232e+04, +3.82e+04] |
+| sub_tokens | 0 | 3.598e+04 | +3.598e+04 [+3.356e+04, +3.83e+04] |
 
