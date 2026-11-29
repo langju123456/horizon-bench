@@ -62,3 +62,6 @@ finish past the cap; with three parallel cells that is at most three runs. Nothi
 Ten seeds per side tell a 0.4 → 0.7 change apart only at about 42 seeds per arm (`hb power --p-base 0.4 --p-arm
 0.7`); cells with 10 seeds are descriptive unless the difference is large. The eval seeds are the same 10 (or 30)
 for every cell; nothing was tuned on them.
+
+Cap raised from $14 to $25 on 2026-11-29 by Lang Ju (at $13.16 spent), for the rental and quant families, the
+T16 preemption arm and T17's confirmation batch. Same mechanism: `--budget-usd 25 --budget-prefix ds-`.

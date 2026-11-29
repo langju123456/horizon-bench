@@ -456,7 +456,7 @@ Every number below comes from [`reports/deepseek/summary.md`](reports/deepseek/s
 comparisons next to it (exact McNemar on discordant seeds for pass/fail, paired bootstrap for the rest).
 
 ```bash
-bash scripts/mac_deepseek_run.sh   # all cells, parallel lanes on one store, one cap: --budget-usd 14 --budget-prefix ds-
+bash scripts/mac_deepseek_run.sh   # all cells, parallel lanes on one store, one cap: --budget-usd 25 --budget-prefix ds-
 python scripts/deepseek_summary.py # the summary table
 ```
 
