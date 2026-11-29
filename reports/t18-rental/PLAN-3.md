@@ -76,3 +76,17 @@ adds three things:
 - the viewing rule stated in the task (when the hour is taken, book the nearest free hour and send the code);
 - a per-type check when a ticket is marked resolved;
 - urgent-repair notices.
+
+## Amendment after the first re-score, before the second (2026-11-29)
+
+Rule v2 as first written was too loose. A random amount added to a flagged reply would pass with these shares:
+median 1.6%, p90 14%, and up to 99.9% for replies citing many bills. With that many money values, sums and
+differences of up to four of them cover almost every number.
+
+It now accepts arithmetic only on numbers written in the same reply that are themselves grounded:
+- a total needs its parts in the text;
+- a net amount needs the total and the deposit in the text;
+- a daily fee needs the rent in the text.
+
+That is also what a reader can check. Records named in the text and the approval line work as before. The first
+re-score is replaced, not kept beside the second. Its only use was to show the looseness.
