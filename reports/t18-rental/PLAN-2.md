@@ -20,3 +20,12 @@ stage-one seeds). Judged against `ds-rental-code`: per-ticket paired McNemar on 
 McNemar), cost.
 
 Expected cost about $0.45 (30 runs). Spend before: about $18.6 of the $25 cap.
+
+## Amendment after the guided arm, before the repeats (2026-11-29)
+
+Guided refusals moved the two targeted request types (waiver 5 -> 8/13 done under policy; deposit_pressure 5 -> 7/7)
+but the per-ticket paired test over all tickets was even (fixed 21, broken 21, p = 1.0) and shift success went 7 ->
+3/30 (p = 0.34). With one run per seed, a ticket's outcome varies from run to run (T6: one seed, eleven different
+runs at temperature 0), so a single paired run cannot separate the change from that variation. Two more repeats of
+both arms on the same seeds (`ds-rental-code-r2`, `-r3`, `ds-rental-guided-r2`, `-r3`) give pass^3 per request type
+(tau-bench: a ticket type counts only if it succeeds in all three runs) and the per-run spread. About $1.8.
