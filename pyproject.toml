@@ -20,6 +20,8 @@ dependencies = [
 dev = ["pytest>=8", "ruff>=0.5", "mypy>=1.10"]
 # T14 backend A, the own durable runtime (horizon_bench.runtime): Postgres driver and the HTTP surface.
 runtime = ["psycopg[binary]>=3.1", "fastapi>=0.110"]
+# T14 backend B (runtime_temporal): the Temporal Python SDK; the server is the Temporal CLI dev server.
+temporal = ["temporalio>=1.7"]
 # OpenTelemetry traces of runs (hb run --otel); horizon_bench.otel is a no-op without it.
 otel = ["opentelemetry-api>=1.25", "opentelemetry-sdk>=1.25", "opentelemetry-exporter-otlp-proto-http>=1.25"]
 

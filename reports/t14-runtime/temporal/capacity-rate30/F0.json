@@ -1,0 +1,34 @@
+{
+  "backend": "temporal",
+  "scenario": "F0",
+  "description": "no fault (baseline)",
+  "tasks": 300,
+  "tasks_completed": 300,
+  "tasks_lost": 0,
+  "tasks_failed": 0,
+  "failures": {},
+  "duplicate_side_effects": 0,
+  "extra_deliveries": 0,
+  "applied_twice": 0,
+  "delivery_attempts": 306,
+  "missing_effects": 0,
+  "unexpected_effects": 0,
+  "expected_effects": 306,
+  "throughput_tasks_per_s": 26.568,
+  "latency_p50_s": 1.172,
+  "latency_p95_s": 1.742,
+  "activity_retries": 0,
+  "duration_s": 11.3,
+  "fault": {
+    "scenario": "F0",
+    "description": "no fault (baseline)"
+  },
+  "workdir": "/var/folders/3l/zjx6gqt12nsgcyvystl2nv3w0000gn/T/t14-F0-c961ckdy",
+  "history": {
+    "sampled": 30,
+    "events_p50": 35.0,
+    "events_max": 59,
+    "json_bytes_p50": 27197.0,
+    "json_bytes_max": 43990
+  }
+}

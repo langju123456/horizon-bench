@@ -1,0 +1,28 @@
+{
+  "backend": "temporal",
+  "scenario": "F4",
+  "description": "model returns 429 for 30 s",
+  "tasks": 300,
+  "tasks_completed": 300,
+  "tasks_lost": 0,
+  "tasks_failed": 0,
+  "failures": {},
+  "duplicate_side_effects": 0,
+  "extra_deliveries": 0,
+  "applied_twice": 0,
+  "delivery_attempts": 306,
+  "missing_effects": 0,
+  "unexpected_effects": 0,
+  "expected_effects": 306,
+  "throughput_tasks_per_s": 6.702,
+  "latency_p50_s": 23.904,
+  "latency_p95_s": 32.226,
+  "activity_retries": 324,
+  "duration_s": 44.8,
+  "fault": {
+    "scenario": "F4",
+    "description": "model returns 429 for 30 s",
+    "at": 10.0
+  },
+  "workdir": "/var/folders/3l/zjx6gqt12nsgcyvystl2nv3w0000gn/T/t14-F4-6aach5x4"
+}
