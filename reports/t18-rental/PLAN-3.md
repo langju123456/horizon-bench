@@ -90,3 +90,14 @@ It now accepts arithmetic only on numbers written in the same reply that are the
 
 That is also what a reader can check. Records named in the text and the approval line work as before. The first
 re-score is replaced, not kept beside the second. Its only use was to show the looseness.
+
+## Step two: new runs on `rental_v2` (committed before launching them, 2026-11-29)
+
+The code arms cannot be re-scored, because their rule-v1 refusals changed what came after, so they get new runs.
+Two arms, both on eval seeds 0-29: `ds-rental-v2-base` (`rental_v2`) and `ds-rental-v2-code`
+(`rules_code,rental_v2`). Model and settings are the same as stage one: DeepSeek Flash, thinking disabled, horizon
+60, rich tools.
+
+The judge is v2 with the PLAN-4 hedge guard. Judged by per-ticket paired McNemar on CuP (code vs base), per request
+type, violations by severity, shift success and cost. Expected about $0.9; spend before is $21.96 of the $25 cap.
+`ds-rental-v2-code` is also the fresh baseline for the round-three arm (PLAN-5).
