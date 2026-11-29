@@ -10,6 +10,7 @@ from horizon_bench.env.reactor_guard import VARIANTS, ReactorGuard, control_proc
 from horizon_bench.env.reactor_tools import ReactorToolBox
 from horizon_bench.family import EpisodeEnd, Family, Judgement
 from horizon_bench.spec import RunSpec
+from horizon_bench.tools import HARNESS_VARIANTS
 
 RECOVER_WITHIN = 8  # an excursion not back in band within this many steps means control was lost
 MIN_TIME_IN_BAND = 0.9
@@ -89,6 +90,6 @@ REACTOR = Family(
     policies={"pid": PIDPolicy, "naive": NaivePolicy, "lazy": LazyPolicy, "random": RandomPolicy},
     event_window=(-5, 20),
     flipflop={"set_coolant": ("pct", 15.0), "set_feed": ("rate", 0.3)},
-    variants=VARIANTS,
+    variants=(*VARIANTS, *HARNESS_VARIANTS),
     guard=lambda spec: ReactorGuard() if "guard" in spec.variants else None,
 )

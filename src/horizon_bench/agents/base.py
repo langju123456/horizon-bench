@@ -33,6 +33,7 @@ class Observation:
     session: int
     result: Any = None  # agent-visible result of this agent's previous action
     warnings: list[str] = field(default_factory=list)
+    harness: dict[str, Any] = field(default_factory=dict)  # state the harness keeps for the model (task list)
 
 
 class Policy(ABC):

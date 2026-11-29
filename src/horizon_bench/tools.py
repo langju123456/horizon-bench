@@ -8,7 +8,9 @@ the call, so the advertised and enforced contracts cannot drift apart.
   text, and some are silent (a family decides which).
 * ``rich``: every tool returns ``{value, ok, error, confidence, age_steps, latency_ms}``.
 
-Notes (cross-session memory) and ``finish`` are generic and live here.
+Notes (cross-session memory) and ``finish`` are generic and live here, and so is the opt-in task list
+(``todo_write`` / ``todo_read``, variants ``todo`` and ``todo_noremind``): it is harness state, kept in the toolbox
+and its checkpoint, so it survives a session reset and a context trim, which the model's conversation does not.
 """
 
 from __future__ import annotations
@@ -19,10 +21,14 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model, model_validator
 
 ToolMode = Literal["bare", "rich"]
 MAX_NOTES = 20
+MAX_TODOS = 20
+TODO_REMIND_AFTER = 15  # steps without todo_write, with unfinished items, before the harness reminds the model
+# Variants any family accepts. Both put the task list tools in the tool list; only "todo" adds the reminder.
+HARNESS_VARIANTS = ("todo", "todo_noremind")
 
 
 class Args(BaseModel):
@@ -32,6 +38,25 @@ class Args(BaseModel):
 class WriteNoteArgs(Args):
     key: str = Field(min_length=1, max_length=64)
     text: str = Field(max_length=2000)
+
+
+class TodoItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str = Field(min_length=1, max_length=32)
+    content: str = Field(min_length=1, max_length=200)
+    status: Literal["pending", "in_progress", "completed"]
+
+
+class TodoWriteArgs(Args):
+    items: list[TodoItem] = Field(max_length=MAX_TODOS)
+
+    @model_validator(mode="after")
+    def _one_in_progress(self) -> TodoWriteArgs:
+        if sum(1 for i in self.items if i.status == "in_progress") > 1:
+            raise ValueError("at most one item may be in_progress at a time")
+        if len({i.id for i in self.items}) != len(self.items):
+            raise ValueError("item ids must be unique")
+        return self
 
 
 @dataclass
@@ -47,11 +72,14 @@ class ToolOutcome:
 Handler = Callable[[Any, Any], ToolOutcome]
 
 
-def tool(args_model: type[BaseModel], description: str) -> Callable[[Handler], Handler]:
-    """Register a ToolBox method as a tool; the tool name is the method name."""
+def tool(args_model: type[BaseModel], description: str,
+         enabled_by: tuple[str, ...] = ()) -> Callable[[Handler], Handler]:
+    """Register a ToolBox method as a tool; the tool name is the method name. A tool with ``enabled_by`` exists
+    only in runs with one of those variants: elsewhere it is not listed and calling it is an unknown tool."""
 
     def deco(fn: Handler) -> Handler:
         fn._tool = (args_model, description)  # type: ignore[attr-defined]
+        fn._enabled_by = enabled_by  # type: ignore[attr-defined]
         return fn
 
     return deco
@@ -60,15 +88,20 @@ def tool(args_model: type[BaseModel], description: str) -> Callable[[Handler], H
 class BaseToolBox:
     report_model: ClassVar[type[BaseModel]]
     _registry: ClassVar[dict[str, tuple[type[BaseModel], str, Handler]]]
+    _enabled_by: ClassVar[dict[str, tuple[str, ...]]]  # optional tools -> variants that enable them
 
     def __init_subclass__(cls, **kw: Any) -> None:
         super().__init_subclass__(**kw)
         reg: dict[str, tuple[type[BaseModel], str, Handler]] = {}
+        optional: dict[str, tuple[str, ...]] = {}
         for klass in cls.__mro__:
             for name, fn in vars(klass).items():
                 if hasattr(fn, "_tool") and name not in reg:
                     model, desc = fn._tool
                     reg[name] = (model, desc, fn)
+                    if fn._enabled_by:
+                        optional[name] = fn._enabled_by
+        cls._enabled_by = optional
         if hasattr(cls, "report_model"):
             finish_args = create_model("FinishArgs", __base__=Args, report=(cls.report_model, ...))
             reg["finish"] = (finish_args, "Close the shift and submit the report. Call it once, at the end.",
@@ -80,27 +113,59 @@ class BaseToolBox:
         self.mode = mode
         self.options = frozenset(options)  # RunSpec.variants; a family decides what each one changes
         self.notes: dict[str, str] = {}
+        self.todo_on = bool(self.options & set(HARNESS_VARIANTS))
+        self.todo: list[dict[str, Any]] = []
+        self.todo_written_at: int | None = None  # step of the last valid todo_write
 
     # ---- registry -------------------------------------------------------------------------
     @classmethod
-    def names(cls) -> list[str]:
-        return list(cls._registry)
+    def _listed(cls, name: str, options: tuple[str, ...] | list[str] | frozenset[str]) -> bool:
+        need = cls._enabled_by.get(name)
+        return need is None or bool(set(need) & set(options))
 
     @classmethod
-    def specs(cls) -> list[dict[str, Any]]:
-        """OpenAI-style function specs generated from the argument models."""
+    def names(cls, options: tuple[str, ...] | list[str] | frozenset[str] = ()) -> list[str]:
+        return [name for name in cls._registry if cls._listed(name, options)]
+
+    @classmethod
+    def specs(cls, options: tuple[str, ...] | list[str] | frozenset[str] = ()) -> list[dict[str, Any]]:
+        """OpenAI-style function specs generated from the argument models, for the tools these variants enable."""
         out = []
         for name, (model, desc, _) in cls._registry.items():
+            if not cls._listed(name, options):
+                continue
             params = _inline_schema(model.model_json_schema())
             params.setdefault("properties", {})
             out.append({"type": "function", "function": {"name": name, "description": desc, "parameters": params}})
         return out
 
     def to_dict(self) -> dict[str, Any]:
-        return {"notes": dict(self.notes)}
+        out: dict[str, Any] = {"notes": dict(self.notes)}
+        if self.todo_on:  # runs without the task list keep their checkpoint shape
+            out["todo"] = {"items": [dict(i) for i in self.todo], "written_at": self.todo_written_at}
+        return out
 
     def load(self, data: dict[str, Any]) -> None:
         self.notes = dict(data["notes"])
+        todo = data.get("todo") or {"items": [], "written_at": None}
+        self.todo, self.todo_written_at = [dict(i) for i in todo["items"]], todo["written_at"]
+
+    # ---- harness state shown to the policy ------------------------------------------------------
+    def harness_view(self) -> dict[str, Any]:
+        """What the harness holds outside the model's conversation and may put back into it (empty when off)."""
+        return {"todo": [dict(i) for i in self.todo]} if self.todo_on else {}
+
+    def notices(self, step: int) -> list[str]:
+        """Harness messages for the next observation, sent through the same channel as loop warnings."""
+        if "todo" not in self.options or self.todo_written_at is None:
+            return []
+        open_items = [i for i in self.todo if i["status"] != "completed"]
+        quiet = step - self.todo_written_at
+        if open_items and quiet > 0 and quiet % TODO_REMIND_AFTER == 0:
+            listed = "; ".join(f"[{i['status']}] {i['content']}" for i in open_items[:5])
+            return [f"REMINDER: your task list has not been updated for {quiet} steps and {len(open_items)} "
+                    f"item(s) are still open: {listed}. Update it with todo_write, or finish the open work."]
+        return []
 
     # ---- formatting -----------------------------------------------------------------------
     def latency_ms(self) -> int:
@@ -124,8 +189,8 @@ class BaseToolBox:
 
     # ---- dispatch -------------------------------------------------------------------------
     def execute(self, name: str, args: Any) -> ToolOutcome:
-        if name not in self._registry:
-            return self.invalid(f"unknown tool {name!r}; valid tools: {', '.join(self._registry)}")
+        if name not in self._registry or not self._listed(name, self.options):
+            return self.invalid(f"unknown tool {name!r}; valid tools: {', '.join(self.names(self.options))}")
         model, _, handler = self._registry[name]
         args = {} if args is None else args
         if name == "finish" and isinstance(args, dict) and isinstance(args.get("report"), str):
@@ -148,6 +213,20 @@ class BaseToolBox:
     @tool(Args, "Read all saved notes.")
     def read_notes(self, a: Args) -> ToolOutcome:
         return ToolOutcome(self.wrap(dict(self.notes)))
+
+    @tool(TodoWriteArgs, "Replace your whole task list. Each item: id, content, status (pending, in_progress, "
+          "completed); at most one in_progress, at most 20 items. The harness keeps the list outside your "
+          "conversation and shows it to you again after a session reset or a context trim.",
+          enabled_by=HARNESS_VARIANTS)
+    def todo_write(self, a: TodoWriteArgs) -> ToolOutcome:
+        self.todo = [i.model_dump() for i in a.items]
+        self.todo_written_at = int(getattr(self.env, "step", 0))
+        done = sum(1 for i in self.todo if i["status"] == "completed")
+        return ToolOutcome(self.ack(f"{len(self.todo)} items, {done} completed"))
+
+    @tool(Args, "Read your current task list.", enabled_by=HARNESS_VARIANTS)
+    def todo_read(self, a: Args) -> ToolOutcome:
+        return ToolOutcome(self.wrap([dict(i) for i in self.todo]))
 
     def _finish(self, a: Any) -> ToolOutcome:
         return ToolOutcome(self.ack("report received"), report=a.report.model_dump())

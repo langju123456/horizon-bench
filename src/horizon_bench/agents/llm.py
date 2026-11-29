@@ -26,6 +26,7 @@ from horizon_bench.events import payload_sha256
 from horizon_bench.family import Family
 from horizon_bench.prefix_cache import classify, fingerprint, reported_cached_tokens, shared_prefix
 from horizon_bench.spec import RunSpec
+from horizon_bench.tools import HARNESS_VARIANTS
 
 SUMMARY_KEY = "context_summary"
 
@@ -61,6 +62,10 @@ class LLMConfig:
         return settings
 
 
+def todo_text(items: list[dict[str, Any]]) -> str:
+    return "\n".join(f"- [{i['status']}] {i['id']}: {i['content']}" for i in items)
+
+
 def is_loopback(url: str) -> bool:
     host = (urlsplit(url).hostname or "").lower()
     return host in ("localhost", "::1") or host.endswith(".localhost") or host.startswith("127.")
@@ -84,7 +89,9 @@ class LLMAgent(Policy):
         self.spec = spec
         self.system = family.system_prompt(spec) + (
             "\nEach tool result is JSON {\"step\": <step the call ran at>, \"result\": ...}.")
-        self.tools = family.toolbox.specs()
+        self.tools = family.toolbox.specs(spec.variants)
+        self.todo_on = bool(set(spec.variants) & set(HARNESS_VARIANTS))
+        self.harness: dict[str, Any] = {}  # the harness view of the current step (Observation.harness)
         if self.cfg.submission != "auto" and family.name != "annual_handoff":
             raise ValueError("submission strategies are scoped to annual_handoff")
         if self.cfg.submission in ("fields", "evidence", "grounded"):
@@ -134,10 +141,18 @@ class LLMAgent(Policy):
             intro += " /no_think"
         self.st["messages"] = [{"role": "system", "content": self.system}, {"role": "user", "content": intro}]
         self._log("reset", messages=self.st["messages"])
+        # The task list lives in the harness, not in this conversation; it is put back on the first step of the
+        # new session, when the current list is known (see act).
+        if self.todo_on and session > 0:
+            self.st["todo_inject"] = True
 
     # ---- one step ---------------------------------------------------------------------------
     def act(self, obs: Observation) -> Action:
         st = self.st
+        self.harness = obs.harness
+        if st.pop("todo_inject", False) and self.harness.get("todo"):  # right after the new session's intro
+            self._append({"role": "user", "content": "Your task list, kept by the harness across the reset:\n"
+                                                     + todo_text(self.harness["todo"])})
         self._absorb(obs)
         if st["queue"]:
             return self._emit(st["queue"].pop(0), {})
@@ -218,6 +233,8 @@ class LLMAgent(Policy):
         self.st["summaries"] += 1
         note = (f"[step {step}] Older messages were removed to fit the context budget; a summary of them "
                 f"was saved to note '{SUMMARY_KEY}' (read_notes).")
+        if self.todo_on and self.harness.get("todo"):
+            note += "\nYour task list, kept by the harness:\n" + todo_text(self.harness["todo"])
         note_msg = {"role": "user", "content": note}
         self.st["messages"] = [msgs[0], note_msg, *msgs[cut:]]
         self._log("trim", keep_from=cut, note=note_msg)
