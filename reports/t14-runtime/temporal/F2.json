@@ -1,0 +1,33 @@
+{
+  "backend": "temporal",
+  "scenario": "F2",
+  "description": "pause a worker (SIGSTOP) past its activity timeouts, then resume it; three times",
+  "tasks": 300,
+  "tasks_completed": 300,
+  "tasks_lost": 0,
+  "tasks_failed": 0,
+  "failures": {},
+  "duplicate_side_effects": 0,
+  "extra_deliveries": 0,
+  "applied_twice": 0,
+  "delivery_attempts": 306,
+  "missing_effects": 0,
+  "unexpected_effects": 0,
+  "expected_effects": 306,
+  "throughput_tasks_per_s": 14.308,
+  "latency_p50_s": 1.081,
+  "latency_p95_s": 4.667,
+  "activity_retries": 44,
+  "duration_s": 21.0,
+  "fault": {
+    "scenario": "F2",
+    "description": "pause a worker (SIGSTOP) past its activity timeouts, then resume it; three times"
+  },
+  "workdir": "/var/folders/3l/zjx6gqt12nsgcyvystl2nv3w0000gn/T/t14-F2-6mig6rjm",
+  "hits": 3,
+  "steps_interrupted": 9,
+  "steps_resumed": 9,
+  "resume_p50_s": 3.13,
+  "resume_p95_s": 3.16,
+  "late_completions_from_faulted_worker": 9
+}

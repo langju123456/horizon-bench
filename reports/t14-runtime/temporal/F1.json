@@ -1,0 +1,33 @@
+{
+  "backend": "temporal",
+  "scenario": "F1",
+  "description": "kill -9 a worker mid-run, three times, each replaced 1 s later",
+  "tasks": 300,
+  "tasks_completed": 300,
+  "tasks_lost": 0,
+  "tasks_failed": 0,
+  "failures": {},
+  "duplicate_side_effects": 0,
+  "extra_deliveries": 0,
+  "applied_twice": 0,
+  "delivery_attempts": 306,
+  "missing_effects": 0,
+  "unexpected_effects": 0,
+  "expected_effects": 306,
+  "throughput_tasks_per_s": 10.464,
+  "latency_p50_s": 1.05,
+  "latency_p95_s": 10.852,
+  "activity_retries": 18,
+  "duration_s": 28.7,
+  "fault": {
+    "scenario": "F1",
+    "description": "kill -9 a worker mid-run, three times, each replaced 1 s later"
+  },
+  "workdir": "/var/folders/3l/zjx6gqt12nsgcyvystl2nv3w0000gn/T/t14-F1-s0npcrvp",
+  "hits": 3,
+  "steps_interrupted": 7,
+  "steps_resumed": 7,
+  "resume_p50_s": 3.07,
+  "resume_p95_s": 3.17,
+  "late_completions_from_faulted_worker": 0
+}
