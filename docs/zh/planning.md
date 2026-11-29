@@ -42,7 +42,7 @@ flowchart LR
 
 ## 5. 实验与结果
 
-（DeepSeek Flash，thinking 关，rich 工具，horizon 60。设计这些杠杆时看过 eval 种子 0-29 的运行，所以结论按 30-59 这半边判断；方案见 `reports/deepseek/PLAN-2.md`。结果写入后补在这里。）
+DeepSeek Flash，thinking 关，rich 工具，horizon 60。设计这些杠杆时看过 eval 种子 0-29 的运行，所以结论按 30-59 这半边判断，方案见 `reports/deepseek/PLAN-2.md`，数字来自 `reports/deepseek/planning-heldout.md` 和 `summary.md`。**清单没有让 Flash 交报告**：60 条里 57 条写了清单，常见的一项就是「Call finish(report) at end of shift」，它一直标成 pending 到运行结束；提醒发了 141 次；留出那半边交报告 0/30，和不加清单一样（0/30），去掉提醒也是 0/30；控温 16/30 对 13/30，检验判不出差别。清单占的步数平均每条约 3.5 步。**缺的是「现在该收尾了」这个信号**：结束前 5 步的一条提醒（variant `deadline`）把交报告从 0/30 提到 13/30（McNemar p < 0.001）。所以这个模型的问题不是忘了有交报告这件事（清单里写着），而是不知道什么时候到了。这条结论只对 Flash 和这个任务成立；qwen3:8b 的失败在报警和控温，要另外量。
 
 ## 6. 局限
 
