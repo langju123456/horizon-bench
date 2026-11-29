@@ -511,7 +511,7 @@ def build_parser() -> argparse.ArgumentParser:
     cs.add_argument("--batch", action="append", required=True, help="repeatable")
     cs.add_argument("--out", default="cases")
     cs.add_argument("--kind", action="append", default=[], help="only these kinds (repeatable)")
-    cs.add_argument("--limit-per-kind", type=int, default=None, help="write at most this many files per kind")
+    cs.add_argument("--limit-per-kind", type=int, default=None, help="write at most this many files per batch and kind")
     cs.set_defaults(fn=cmd_cases)
 
     rg = sub.add_parser("regress", help="a suite of outcome checks against a stored baseline; exit 1 on regression")
