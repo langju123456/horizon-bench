@@ -209,6 +209,24 @@ def cmd_profile(args: argparse.Namespace) -> int:
     return 1 if lint(prof) else 0
 
 
+def cmd_tune(args: argparse.Namespace) -> int:
+    import shlex
+
+    from horizon_bench.tune import TuneConfig, chat_proposer, subprocess_runner, tune
+
+    key = _api_key(args)
+    if not key:
+        raise SystemExit("hb tune needs --api-key-file (or HB_API_KEY) for the proposer")
+    cfg = TuneConfig(name=args.name, out=Path(args.out or f"reports/t11-profiles/tune/{args.name}"),
+                     dev_seeds=args.dev_seeds, verify_runs=args.verify_runs, max_iters=args.max_iters,
+                     budget_usd=args.budget_usd, spend_prefix=args.spend_prefix, base_key=args.base_profile,
+                     base_dir=Path(args.profile_dir))
+    final = tune(cfg, _store(args), chat_proposer(args.proposer_base_url, args.proposer_model, key),
+                 subprocess_runner(shlex.split(args.run_args), lanes=args.lanes, runs_dir=args.runs_dir))
+    print(json.dumps(final.model_dump(exclude_defaults=True), indent=2))
+    return 0
+
+
 def cmd_spend(args: argparse.Namespace) -> int:
     total, runs = _store(args).spend(args.prefix)
     print(f"{total:.6f}" if args.raw else f"${total:.4f} over {runs} runs in batches starting with {args.prefix!r}")
@@ -452,6 +470,24 @@ def build_parser() -> argparse.ArgumentParser:
     pf.add_argument("key")
     pf.add_argument("--profile-dir", default="profiles")
     pf.set_defaults(fn=cmd_profile)
+
+    tu = sub.add_parser("tune", help="automatic profile tuning on dev seeds: propose, verify, keep or roll back")
+    tu.add_argument("--name", required=True, help="batch prefix of every run the loop makes")
+    tu.add_argument("--run-args", required=True,
+                    help="the hb run arguments of the cell, as one string (model, base URL, key file, variants...)")
+    tu.add_argument("--base-profile", default=None, help="start from this profile key (default: empty)")
+    tu.add_argument("--profile-dir", default="profiles")
+    tu.add_argument("--out", default=None, help="default reports/t11-profiles/tune/<name>")
+    tu.add_argument("--dev-seeds", type=int, default=20)
+    tu.add_argument("--verify-runs", type=int, default=3, help="runs per targeted seed a fix must pass")
+    tu.add_argument("--max-iters", type=int, default=4)
+    tu.add_argument("--budget-usd", type=float, default=14.0, help="stop once --spend-prefix runs cost this much")
+    tu.add_argument("--spend-prefix", default="ds-")
+    tu.add_argument("--lanes", type=int, default=4)
+    tu.add_argument("--proposer-model", default="deepseek-flash")
+    tu.add_argument("--proposer-base-url", default="https://api.deepseek.com")
+    tu.add_argument("--api-key-file", default=None)
+    tu.set_defaults(fn=cmd_tune)
 
     sp = sub.add_parser("spend", help="money spent so far by all runs whose batch starts with a prefix")
     sp.add_argument("--prefix", required=True)
