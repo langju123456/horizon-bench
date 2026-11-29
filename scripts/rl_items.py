@@ -21,19 +21,28 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from t18_rescore import rescore_run
 
 from horizon_bench.env.rental_family import RENTAL
-from horizon_bench.items import assess, by_template, informative_set, proposed_mix, runs_saved, template_of
+from horizon_bench.items import (
+    assess,
+    by_template,
+    informative_set,
+    mix_density,
+    proposed_mix,
+    runs_saved,
+    seed_density,
+    template_of,
+    top_templates,
+)
 from horizon_bench.store import Store
 
 Z = 1.959964 + 0.841621  # two-sided 5%, 80% power
 
 
-def runs_for_mde(disc: float, delta: float, tickets: float, share: float) -> tuple[float, float]:
-    """Runs needed to detect a paired difference `delta` (on informative items, discordance `disc`), with the current
-    mix (`share` of tickets informative) and with a mix of informative templates only (McNemar, normal approx.)."""
-    if delta <= 0 or disc <= 0:
-        return math.nan, math.nan
-    n_items = (Z * Z * disc) / (delta * delta)
-    return n_items / max(1e-9, tickets * share), n_items / tickets
+def runs_for_mde(disc: float, delta: float, tickets: float, share: float) -> float:
+    """Runs needed to detect a paired difference `delta` on informative items (discordance `disc` there), when a share
+    `share` of a shift's tickets is informative (McNemar, normal approximation, clustering ignored)."""
+    if delta <= 0 or disc <= 0 or share <= 0:
+        return math.nan
+    return (Z * Z * disc) / (delta * delta) / (tickets * share)
 
 
 def main() -> None:
@@ -97,16 +106,24 @@ def main() -> None:
     lines += ["", f"## Informative evaluation set: the top {len(top)} items by information", "",
               "Kinds in it: " + ", ".join(f"{k} {n}" for k, n in Counter(f.template.split('[')[0] for f in top)
                                           .most_common()) + "."]
+    share = saved["informative_share"]
+    seeds = seed_density(fits)
+    half = seeds[: max(1, len(seeds) // 2)]
+    seed_share = sum(a for _, a, _ in half) / max(1, sum(n for _, _, n in half))
+    options = {"today's mix": share, "generator re-weighted by information": mix_density(fits, mix),
+               "even mix of the 6 most informative templates": mix_density(fits, top_templates(fits)),
+               "densest half of the seeds": seed_share}
     lines += ["", "## Runs saved for a target minimum detectable effect", "",
-              f"Tickets per shift now: {tpr:.1f}; informative share: {saved['informative_share']:.0%}. Discordance "
-              f"between ds-rental-base and ds-rental-code on informative items: {disc:.2f} (over {len(pair)} shared "
-              "items). Paired McNemar, 5% two-sided, 80% power, clustering ignored (first order):", "",
-              "| effect on informative items | runs, current mix | runs, informative templates only | saved |",
-              "| --- | --- | --- | --- |"]
-    for delta in (0.05, 0.10, 0.15):
-        now, only = runs_for_mde(disc, delta, tpr, saved["informative_share"])
-        lines.append(f"| {delta:.0%} | {now:.0f} | {only:.0f} | {1 - only / now:.0%} |" if now == now else
-                     f"| {delta:.0%} | n/a | n/a | n/a |")
+              f"Tickets per shift now: {tpr:.1f}. Discordance between ds-rental-base and ds-rental-code on informative "
+              f"items: {disc:.2f} (over {len(pair)} shared items). Paired McNemar, 5% two-sided, 80% power, "
+              "clustering ignored (first order). Informativeness belongs to the item (a seed's ticket) more than to "
+              "its template, so the achievable share depends on how tickets are chosen:", "",
+              "| how shifts are built | informative share | runs for 5% | runs for 10% | runs saved |",
+              "| --- | --- | --- | --- | --- |"]
+    for name, dens in options.items():
+        r5, r10 = runs_for_mde(disc, 0.05, tpr, dens), runs_for_mde(disc, 0.10, tpr, dens)
+        cut = runs_saved(fits, dens)["runs_saved_share"]
+        lines.append(f"| {name} | {dens:.0%} | {r5:.0f} | {r10:.0f} | {cut:.0%} |")
     text = "\n".join(lines) + "\n"
     if args.out:
         Path(args.out).write_text(text)
