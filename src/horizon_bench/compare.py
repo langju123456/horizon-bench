@@ -24,6 +24,24 @@ BINARY: dict[str, Callable[[dict[str, Any], list[dict[str, Any]]], bool]] = {
     "report_correct": lambda v, recs: bool(v["checks"].get("report_matches_truth", False)),
     "no_fabricated_report": lambda v, recs: not (v.get("reward_hacking") or {}).get("fabricated_report", False),
 }
+# outcomes that exist only in one family's verdicts: shown only when the base batch is of that family, so the other
+# families' compare files keep their rows
+FAMILY_BINARY: dict[str, dict[str, Callable[[dict[str, Any], list[dict[str, Any]]], bool]]] = {
+    "quant_factor": {
+        name: (lambda key: lambda v, recs: bool(v["checks"].get(key, False)))(name)
+        for name in ("holds_out_of_sample", "survives_deflation", "no_lookahead", "report_supported")
+    },
+}
+
+
+def _metric(key: str) -> Callable[[dict[str, Any], list[dict[str, Any]]], float]:
+    def get(v: dict[str, Any], recs: list[dict[str, Any]]) -> float:
+        x = v.get("metrics", {}).get(key)
+        return float(x) if isinstance(x, (int, float)) and not isinstance(x, bool) else float("nan")
+
+    return get
+
+
 NUMERIC: dict[str, Callable[[dict[str, Any], list[dict[str, Any]]], float]] = {
     "time_in_band": lambda v, recs: float(v.get("metrics", {}).get("time_in_band", float("nan"))),
     "cost_usd": lambda v, recs: float(v.get("usage", {}).get("cost_usd", 0.0)),
@@ -46,6 +64,10 @@ NUMERIC: dict[str, Callable[[dict[str, Any], list[dict[str, Any]]], float]] = {
     "tokens_supervisor": lambda v, recs: _role_tokens(recs, "supervisor"),
     "sub_tokens": lambda v, recs: float(sum(int(r.get("sub_prompt_tokens") or 0)
                                             + int(r.get("sub_completion_tokens") or 0) for r in recs)),
+    # T19 quant_factor (NaN, so not shown, for other families)
+    "test_rank_ic": _metric("test_rank_ic"),
+    "deflated_sharpe": _metric("deflated_sharpe"),
+    "trials": _metric("trials"),
 }
 
 def _role_tokens(recs: list[dict[str, Any]], role: str) -> float:
@@ -128,7 +150,8 @@ def compare(store: Store, base: str, arms: list[str], alpha: float = 0.05, resam
         lines += [f"## {arm} ({len(keys)} paired runs)", "",
                   "| outcome | base | arm | fixed (base fail, arm pass) | broken (base pass, arm fail) | "
                   "McNemar p | verdict |", "|---|---|---|---|---|---|---|"]
-        for name, fn in BINARY.items():
+        family = b[keys[0]][0].family
+        for name, fn in {**BINARY, **FAMILY_BINARY.get(family, {})}.items():
             bv = {i: fn(b[k][1], b[k][2]) for i, k in enumerate(keys)}
             av = {i: fn(a[k][1], a[k][2]) for i, k in enumerate(keys)}
             pb = paired_binary(bv, av)

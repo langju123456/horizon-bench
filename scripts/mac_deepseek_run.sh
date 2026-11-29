@@ -182,6 +182,12 @@ cell_args() {  # hb run arguments of one cell, after the common ones
     flash-delegate)     echo "$flash --horizon 120 --split eval --seeds 20 --variant delegate" ;;
     flash-autohandoff)  echo "$flash --horizon 120 --split eval --seeds 20 --variant auto_handoff" ;;
     flash-tool-shuffle) echo "$flash --horizon 120 --split eval --seeds $SEEDS_SIDE --context-budget 1000000 --cache-probe tool-shuffle" ;;
+    # T19 quant S2 (reports/t19-quant/PLAN.md): factor mining on the synthetic market, eval seed indices 0-29
+    quant-*)            local m="${1#quant-}" v="" act=""
+                        case "$m" in base) ;; code) act="--action-mode code" ;; ledger) v="ledger_cite" ;;
+                          budget) v="trial_budget" ;; pit) v="pit_guard" ;; all) v="ledger_cite,trial_budget,pit_guard" ;;
+                          *) return 1 ;; esac
+                        echo "$flash --family quant_factor --horizon 40 --split eval --seeds 30 ${v:+--variant $v} $act" ;;
     *) return 1 ;;
   esac
 }
@@ -267,6 +273,7 @@ summarize() {
   OUT="reports/t10-harness-vs-model" compare_if pro-vs-flash-full.md ds-flash-full ds-pro-full
   OUT="reports/t10-harness-vs-model" compare_if pro-vs-flash-offload.md ds-flash-full-offload ds-pro-full-offload
   OUT="reports/t10-harness-vs-model" compare_if flash-full-vs-pro-plain.md ds-pro-h60 ds-flash-full ds-flash-full-offload
+  OUT="reports/t19-quant" compare_if quant-arms.md ds-quant-base ds-quant-ledger ds-quant-budget ds-quant-pit ds-quant-all ds-quant-code
   if [ "$(done_runs ds-flash-full)" -gt 0 ] 2>/dev/null; then
     "$PY" scripts/t10_report.py --out reports/t10-harness-vs-model >/dev/null || log "WARN: t10 report failed"
   fi
