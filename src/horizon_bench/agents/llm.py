@@ -75,6 +75,8 @@ class LLMConfig:
     action_mode: Literal["json", "code"] = "json"  # code: the model writes Python programs (agents/codeact.py)
     # code mode only: stop a running program when a harness notice or a new alarm arrives (T16 round two)
     code_preempt: bool = False
+    # code mode only: parameter types in the python tool's function list, not names only (T16 round three)
+    code_schema: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         settings = asdict(self)
@@ -82,7 +84,8 @@ class LLMConfig:
         for key, default in (("tool_observation", "escaped"), ("submission", "auto"), ("thinking", "auto"),
                              ("reasoning_effort", None), ("compaction", "window"), ("micro_keep_tool_results", 8),
                              ("calls_per_reply", None), ("cache_probe", "none"), ("profile", None),
-                             ("profile_sha", None), ("action_mode", "json"), ("code_preempt", False)):
+                             ("profile_sha", None), ("action_mode", "json"), ("code_preempt", False),
+                             ("code_schema", False)):
             if settings[key] == default:
                 settings.pop(key)
         return settings
@@ -159,7 +162,7 @@ class LLMAgent(Policy):
             self._apply_profile(HarnessProfile.model_validate(self.cfg.profile))
         self.code_params: dict[str, list[str]] = {}
         if self.cfg.action_mode == "code":
-            spec_tool, self.code_params = codeact.code_tool(self.tools)
+            spec_tool, self.code_params = codeact.code_tool(self.tools, schema=self.cfg.code_schema)
             self.tools = [spec_tool]
             self.system += codeact.CODE_NOTE
             if self.cfg.code_preempt:
