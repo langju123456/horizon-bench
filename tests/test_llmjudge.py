@@ -129,3 +129,23 @@ def test_results_shown_without_transport_fields():
     ok = {"value": {"id": "B1", "org": "org_a", "status": "unpaid"}, "ok": True, "error": None, "latency_ms": 50}
     assert lj.compact_result(ok) == {"id": "B1", "status": "unpaid"}
     assert lj.compact_result({"value": None, "ok": False, "error": "DENIED: x"}) == "ERROR: DENIED: x"
+
+
+def test_chosen_token_logprob_only():
+    lp = {"content": [{"token": "<success>", "logprob": 0.0}, {"token": "Un", "logprob": math.log(0.8)}]}
+    assert lj.success_prob("<success>Unsuccessful</success>", lp) == pytest.approx(0.2)
+
+
+def test_drops_logprobs_when_provider_refuses():
+    bodies = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        bodies.append(req.content)
+        if b"logprobs" in req.content:
+            return httpx.Response(400, text='{"message":"`top_logprobs` is not allowed."}')
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    j = lj.JudgeModel("q", "qwen", "https://x", "m", "k", logprobs=True, top_logprobs=5)
+    with httpx.Client(base_url="https://x", transport=httpx.MockTransport(handler)) as c:
+        assert lj.call(j, [], c, 5, sleep=lambda _: None)["text"] == "ok"
+    assert len(bodies) == 2

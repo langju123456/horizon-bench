@@ -267,8 +267,16 @@ def success_prob(text: str, logprobs: dict[str, Any] | None) -> float | None:
         if not seen.endswith("<success>") or i + 1 >= len(content):
             continue
         nxt = content[i + 1]
+        alts = nxt.get("top_logprobs") or []
+        if not alts:  # only the chosen token: the rest of the mass goes to the other answer
+            t, p = nxt.get("token", "").strip(), math.exp(nxt.get("logprob", 0.0))
+            if t and "Successful".startswith(t):
+                return p
+            if t and "Unsuccessful".startswith(t):
+                return 1 - p
+            break
         p_s = p_u = 0.0
-        for alt in nxt.get("top_logprobs") or [{"token": nxt.get("token", ""), "logprob": nxt.get("logprob", 0.0)}]:
+        for alt in alts:
             t = alt.get("token", "").strip()
             if t and "Successful".startswith(t):
                 p_s += math.exp(alt["logprob"])
@@ -400,6 +408,7 @@ class JudgeModel:
     price: tuple[float, float, float] = (0.0, 0.0, 0.0)  # USD per 1M: input, output, cached input
     extra: dict[str, Any] = field(default_factory=dict)
     logprobs: bool = False
+    top_logprobs: int | None = None  # None: the provider gives only the chosen token's log-probability
 
     def cost(self, usage: dict[str, Any]) -> float:
         cached = int(usage.get("prompt_cache_hit_tokens") or
@@ -419,7 +428,7 @@ def call(judge: JudgeModel, messages: list[dict[str, str]], client: httpx.Client
     body: dict[str, Any] = {"model": judge.model, "messages": messages, "temperature": temperature,
                             "max_tokens": max_tokens, **judge.extra}
     if judge.logprobs:
-        body |= {"logprobs": True, "top_logprobs": 5}
+        body |= {"logprobs": True} | ({"top_logprobs": judge.top_logprobs} if judge.top_logprobs else {})
     last = ""
     for attempt in range(tries):
         try:
@@ -435,6 +444,9 @@ def call(judge: JudgeModel, messages: list[dict[str, str]], client: httpx.Client
             except ValueError:
                 wait = 2.0 * 2 ** attempt
             sleep(min(max(wait, 1.0), 30.0))
+            continue
+        if r.status_code == 400 and "logprobs" in body and "logprobs" in r.text:
+            body = {k: v for k, v in body.items() if k not in ("logprobs", "top_logprobs")}  # not offered here
             continue
         if r.status_code >= 400:
             return {"error": f"HTTP {r.status_code}: {r.text[:200]}"}
