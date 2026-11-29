@@ -335,6 +335,7 @@ def resume_times(events: list[dict[str, Any]], at: float, victim: str | None) ->
     """For each step in flight at the fault, seconds until it finished; a step on the faulted worker must finish
     on another worker (F1, F2, F3), any step counts for a server outage (F5)."""
     open_steps: dict[tuple[str, int, str], str] = {}
+    events = [e for e in events if e.get("step") is not None and e.get("task_id") is not None]
     for e in events:
         if e["ts"] >= at:
             break
