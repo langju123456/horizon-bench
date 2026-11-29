@@ -222,7 +222,8 @@ class Cache:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
     def ds_cost(self) -> float:
-        return sum(r.get("cost", 0.0) for r in self.rows.values() if r["judge"] in ("flash", "pro"))
+        with self.lock:  # workers add rows while others read the total
+            return sum(r.get("cost", 0.0) for r in self.rows.values() if r["judge"] in ("flash", "pro"))
 
 
 class Budget(Exception):
@@ -252,7 +253,10 @@ def run_calls(tasks: list[tuple[str, str, str, list[dict[str, str]], int, dict[s
                         print(f"budget stop: study ${spent:.3f}, ds total ${ds_base + spent:.3f}", flush=True)
                         return
                 tid, _, mode, msgs, max_tokens, meta = t
-                out = lj.call(j, msgs, client, max_tokens)
+                try:
+                    out = lj.call(j, msgs, client, max_tokens)
+                except Exception as e:  # one bad call must not stop the rest of this judge's batch
+                    out = {"error": f"{type(e).__name__}: {str(e)[:160]}"}
                 row = {"id": tid, "judge": judge_name, "mode": mode, **meta, **out}
                 if "usage" in out:
                     row["cost"] = j.cost(out["usage"])
@@ -319,7 +323,9 @@ def sa_tasks(name: str, its: list[dict[str, Any]], views: dict[str, lj.TicketVie
 
 def sa_pred(cache: Cache, name: str, key: str) -> tuple[bool | None, float]:
     probs = []
-    for r in cache.rows.values():
+    with cache.lock:
+        rows = list(cache.rows.values())
+    for r in rows:
         if r["judge"] == name and r["mode"] == "sa" and r["item"] == key:
             probs.append(lj.success_prob(r.get("text", ""), r.get("logprobs")))
     if not probs:

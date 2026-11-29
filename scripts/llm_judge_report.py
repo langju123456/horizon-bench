@@ -162,6 +162,29 @@ def main() -> None:
             L.append(f"| {k} | {len(ks)} | {len(evk)} | {fmt(ak['accuracy'])} | {fmt(ak['false_pass'])} "
                      f"| {replace[k]} |")
         L.append("")
+        # exploratory: which agreement level can be guaranteed at all (not pre-registered)
+        cal = [i for i in items if i["part"] == "cal"]
+        L += ["### Exploratory (not pre-registered): the agreement each setup can guarantee", "",
+              f"Same calibration and test sets, δ = {calib['delta']}, α swept. A dash: no threshold passes, so the "
+              "setup abstains on everything at that α.", "",
+              "| setup | α | thresholds | test coverage | agreement among evaluated | false pass |",
+              "| --- | --- | --- | --- | --- | --- |"]
+        for setup in (("flash",), ("pro",), ("flash", "pro")):
+            for alpha in (0.05, 0.10, 0.15, 0.20, 0.25, 0.30):
+                lams2 = []
+                for n in setup:
+                    preds = [sa_of(n, i["key"]) for i in cal]
+                    c2 = lj.calibrate([c for _, c in preds],
+                                      [p == i["gt_success"] for (p, _), i in zip(preds, cal, strict=True)],
+                                      alpha, calib["delta"])
+                    lams2.append(c2.threshold)
+                dec = [lj.cascade([sa_of(n, i["key"]) for n in setup], lams2) for i in test]
+                ev2 = [(p, i["gt_success"]) for (p, _), i in zip(dec, test, strict=True) if p is not None]
+                a2 = lj.agreement(ev2)
+                th = ", ".join("-" if x is None else f"{x:.3f}" for x in lams2)
+                L.append(f"| {' → '.join(setup)} | {alpha:.2f} | {th} | {len(ev2) / len(test):.2f} "
+                         f"| {fmt(a2['accuracy'])} | {fmt(a2['false_pass'])} |")
+        L.append("")
     else:
         L += ["Not run yet.", ""]
 
