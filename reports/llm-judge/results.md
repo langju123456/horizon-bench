@@ -193,7 +193,7 @@ Terciles of characters written (replies, reasons, answers): short ≤ 62, medium
 
 ## 5. Where the jury and the code disagree on success (test)
 
-29 tickets: jury says done where the code says not done on 6, the reverse on 23. Read and classified: 0 (reader: Claude, reading the full ticket view and the system's records). Verdicts: {}. Every one is listed in [disagreements.md](disagreements.md).
+29 tickets: jury says done where the code says not done on 6, the reverse on 23. Read and classified: 0 (reader: Claude, reading the full ticket view and the system's records). Verdicts: {}. Every one is listed in [disagreements.md](disagreements.md), with the 19 disagreements on other-family agents after them.
 
 DeepSeek spend: jury $0.595, simulated annotators $2.003.
 
