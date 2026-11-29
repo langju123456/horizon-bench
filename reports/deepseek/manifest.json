@@ -3,22 +3,28 @@
     "retest-base",
     "qwen3-8b-nothink",
     "ds-flash-h60",
+    "ds-flash-guard",
     "ds-flash-h120",
-    "ds-flash-think"
+    "ds-flash-keep24",
+    "ds-flash-think",
+    "ds-pro-h60"
   ],
-  "runs": 90,
+  "runs": 130,
   "splits": [
     "eval"
   ],
   "eval_salt_sha256": [
     "bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e"
   ],
-  "seeds_sha256": "0ca19f6fec9a225f972955e9ede61f878a9b8ef3015039cb171dc9c500e49e29",
+  "seeds_sha256": "50d047495f5198083ecb4d0bce1fd8e6d08e7c5b68426c3ce510b697a581d8ae",
   "dev_seeds": [],
-  "eval_seed_count": 21,
+  "eval_seed_count": 30,
   "policies": [
     "llm:deepseek-flash+think:disabled",
+    "llm:deepseek-flash+think:disabled+guard",
     "llm:deepseek-flash+think:enabled",
+    "llm:deepseek-flash[ctx4000]+think:disabled",
+    "llm:deepseek-v4-pro+think:disabled",
     "llm:hb-qwen3-8b"
   ],
   "horizons": [
@@ -28,5 +34,5 @@
   "session_len": [
     40
   ],
-  "git_commit": "838e1191e5fdcbc1a26984361e4b7432edbae4fc"
+  "git_commit": "e68ff2113e047095525fb12c7a33b9f4c4a45145"
 }
