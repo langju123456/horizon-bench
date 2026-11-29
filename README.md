@@ -845,7 +845,7 @@ src/horizon_bench/
   report.py, cli.py                    hb report; the hb command
   compaction.py, events.py             compaction modes (window, micro, summary); session event log and rebuild
   stats.py, compare.py                 Wilson, exact McNemar, paired bootstrap; hb compare
-tests/                                  pytest tests
+tests/                                 225 pytest tests
 docs/decisions/, docs/experiments/     decision records and pre-registered experiment protocols
 reports/baseline/                      committed baseline report, charts and manifest
 reports/deepseek/                      DeepSeek plans, paired comparisons, summary table, status
