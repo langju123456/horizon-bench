@@ -283,8 +283,8 @@ def measure(scenario: str, tasks: list[workload.Task], started: dict[str, float]
                   if k not in ("crashes", "hits")},
         "workdir": str(workdir),
     }
+    times: list[float] = []
     if scenario in ("F1", "F2"):
-        times = []
         interrupted = late = 0
         for hit in fault.get("hits", []):
             r = resume_times(events, float(hit["at"]), str(hit["worker"]))
@@ -298,7 +298,6 @@ def measure(scenario: str, tasks: list[workload.Task], started: dict[str, float]
         out.update({k: v for k, v in resume_times(events, float(fault["at"]), None).items() if k != "_times"})
     elif scenario == "F3":
         crashes = fault.get("crashes", [])
-        times: list[float] = []
         for c in crashes:  # the crash happened at most 0.5 s before the supervisor saw it
             r = resume_times(events, float(c["seen"]) - 0.5, str(c["worker"]))
             times += r.pop("_times")
