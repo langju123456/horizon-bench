@@ -259,6 +259,9 @@ class Runner:
             flags["loop"] = True
             st.warnings.append(f"LOOP DETECTED: {reason}. Change your approach.")
         st.warnings.extend(toolbox.notices(t))
+        tick = toolbox.harness_tick(t)
+        if tick is not None:  # offload: the code loop acted after the agent this step
+            rec["controller"] = tick
         if ("auto_handoff" in spec.variants and toolbox.services is not None and out.report is None
                 and t % spec.session_len == spec.session_len - 3):
             # the harness, not the model, makes sure a structured handoff exists before the context is erased

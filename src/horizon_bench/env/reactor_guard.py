@@ -17,7 +17,7 @@ from horizon_bench.agents.base import AUTO_SUMMARY_NOTE, Action
 from horizon_bench.env.reactor import PlantConfig
 from horizon_bench.tools import ToolOutcome, unwrap
 
-VARIANTS = ("ctx_rule", "tool_hint", "guard")
+VARIANTS = ("ctx_rule", "tool_hint", "guard", "offload")  # offload: T10, a PI loop in code (reactor_tools)
 DEV_LIMIT = 1.5  # degC from the setpoint that calls for a control action (3 sigma of TT-102 noise)
 READ_EVERY = 4  # ctx_rule: the procedure asks for a temperature reading at least this often
 MAX_READ_AGE = 6  # guard: the latest fresh temperature reading may not be older than this (the scripted
