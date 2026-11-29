@@ -70,9 +70,14 @@ def load(store: Store, batch: str) -> dict[Key, Run]:
     return out
 
 
-def compare(store: Store, base: str, arms: list[str], alpha: float = 0.05, resamples: int = 10_000) -> str:
+def compare(store: Store, base: str, arms: list[str], alpha: float = 0.05, resamples: int = 10_000,
+            seeds: tuple[int, int] | None = None) -> str:
+    """``seeds=(lo, hi)`` keeps seed indices lo <= i < hi, e.g. to report seeds held out from a design apart."""
     b = load(store, base)
-    lines = [f"# {base} vs {', '.join(arms)}", "",
+    if seeds is not None:
+        b = {k: v for k, v in b.items() if seeds[0] <= k[3] < seeds[1]}
+    scope = f", seed indices {seeds[0]}-{seeds[1] - 1}" if seeds else ""
+    lines = [f"# {base} vs {', '.join(arms)}{scope}", "",
              "Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals; "
              f"pass/fail moves judged by an exact McNemar test at alpha = {alpha}; numeric metrics as the mean "
              f"paired difference (arm minus base) with a 95% bootstrap interval over seeds ({resamples} resamples).",

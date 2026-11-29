@@ -27,7 +27,9 @@ PREFIX="ds-"
 CAP="${HB_CAP_USD:-14}"
 SEEDS_MAIN="${HB_SEEDS_MAIN:-30}"
 SEEDS_SIDE="${HB_SEEDS_SIDE:-10}"
-LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool|flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-think pro-h60}"
+SEEDS_LEVER="${HB_SEEDS_LEVER:-60}"  # PLAN-2: indices 0-29 were seen while designing the levers, 30-59 decide
+# every cell of reports/deepseek/PLAN.md and PLAN-2.md; a finished cell is skipped, so rerunning adds only what is missing
+LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo flash-todo-noremind|flash-h120 flash-keep24 flash-keep8 flash-handoff flash-deadline flash-one|flash-think pro-h60 flash-one-deadline flash-summary flash-micro flash-nocompact}"
 # the salt of the qwen3:8b runs: only the same salt gives the same eval seeds, so a different one stops the run
 EXPECTED_SALT="bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e"
 
@@ -121,7 +123,7 @@ fail() {
 cell_args() {  # hb run arguments of one cell, after the common ones
   local flash="--model deepseek-flash --thinking disabled"
   case "$1" in
-    flash-h60)     echo "$flash --horizon 60 --split eval --seeds $SEEDS_MAIN" ;;
+    flash-h60)     echo "$flash --horizon 60 --split eval --seeds $SEEDS_LEVER" ;;
     flash-guard)   echo "$flash --horizon 60 --split eval --seeds $SEEDS_MAIN --variant guard" ;;
     flash-tool)    echo "$flash --horizon 60 --split eval --seeds $SEEDS_MAIN --variant tool_hint" ;;
     flash-ctx)     echo "$flash --horizon 60 --split eval --seeds $SEEDS_SIDE --variant ctx_rule" ;;
@@ -131,6 +133,15 @@ cell_args() {  # hb run arguments of one cell, after the common ones
     flash-think)   echo "--model deepseek-flash --thinking enabled --max-tokens-per-call 8192 --horizon 60 --split eval --seeds $SEEDS_SIDE" ;;
     pro-h60)       echo "--model deepseek-v4-pro --thinking disabled --horizon 60 --split eval --seeds $SEEDS_SIDE" ;;
     flash-handoff) echo "$flash --family annual_handoff --variant handoff_full --horizon 12 --tool-observation unicode --split dev --seeds 2" ;;
+    # PLAN-2.md: planning, the deadline notice, one call per reply, compaction modes
+    flash-todo)          echo "$flash --horizon 60 --split eval --seeds $SEEDS_LEVER --variant todo" ;;
+    flash-todo-noremind) echo "$flash --horizon 60 --split eval --seeds $SEEDS_LEVER --variant todo_noremind" ;;
+    flash-deadline)      echo "$flash --horizon 60 --split eval --seeds $SEEDS_LEVER --variant deadline" ;;
+    flash-one)           echo "$flash --horizon 60 --split eval --seeds $SEEDS_LEVER --calls-per-reply 1" ;;
+    flash-one-deadline)  echo "$flash --horizon 60 --split eval --seeds $SEEDS_LEVER --calls-per-reply 1 --variant deadline" ;;
+    flash-micro)     echo "$flash --horizon 120 --split eval --seeds $SEEDS_SIDE --context-budget 4000 --keep-last-messages 24 --compaction micro" ;;
+    flash-summary)   echo "$flash --horizon 120 --split eval --seeds $SEEDS_SIDE --context-budget 4000 --keep-last-messages 24 --compaction summary" ;;
+    flash-nocompact) echo "$flash --horizon 120 --split eval --seeds $SEEDS_SIDE --context-budget 1000000" ;;
     *) return 1 ;;
   esac
 }
@@ -156,15 +167,17 @@ run_lane() {
 }
 
 compare_if() {  # hb compare base against the arms that have finished runs; skip when base has none
-  local out="$1" base="$2" arm arms=""
+  # CMP_SEEDS=LO:HI before the call keeps those seed indices only
+  local out="$1" base="$2" arm arms="" range=""
   shift 2
   [ "$(done_runs "$base")" -gt 0 ] 2>/dev/null || return 0
   for arm in "$@"; do
     if [ "$(done_runs "$arm")" -gt 0 ] 2>/dev/null; then arms="$arms --arm $arm"; fi
   done
   [ -n "$arms" ] || return 0
+  [ -n "${CMP_SEEDS:-}" ] && range="--seeds $CMP_SEEDS"
   # shellcheck disable=SC2086
-  "$HB" compare --base "$base" $arms --resamples 5000 --out "$OUT/$out" >/dev/null \
+  "$HB" compare --base "$base" $arms $range --resamples 5000 --out "$OUT/$out" >/dev/null \
     || log "WARN: compare $out failed"
 }
 
@@ -175,8 +188,19 @@ summarize() {
   compare_if model-qwen-h120.md qwen3-8b-nothink ds-flash-h120
   compare_if flash-h60-arms.md ds-flash-h60 ds-flash-guard ds-flash-tool ds-flash-ctx ds-flash-think ds-pro-h60
   compare_if context-trim.md ds-flash-h120 ds-flash-keep24 ds-flash-keep8
+  local half range
+  for half in design:0:30 heldout:30:60; do
+    range="${half#*:}"
+    half="${half%%:*}"
+    CMP_SEEDS="$range" compare_if "planning-$half.md" ds-flash-h60 ds-flash-todo ds-flash-todo-noremind ds-flash-deadline
+    CMP_SEEDS="$range" compare_if "planning-reminder-$half.md" ds-flash-todo-noremind ds-flash-todo
+    CMP_SEEDS="$range" compare_if "calls-per-reply-$half.md" ds-flash-h60 ds-flash-one ds-flash-one-deadline
+    CMP_SEEDS="$range" compare_if "calls-per-reply-deadline-$half.md" ds-flash-deadline ds-flash-one-deadline
+  done
+  compare_if compaction.md ds-flash-keep24 ds-flash-micro ds-flash-summary ds-flash-nocompact
   for b in retest-base qwen3-8b-nothink ds-flash-h60 ds-flash-guard ds-flash-tool ds-flash-ctx ds-flash-h120 \
-           ds-flash-keep24 ds-flash-keep8 ds-flash-think ds-pro-h60; do
+           ds-flash-keep24 ds-flash-keep8 ds-flash-think ds-pro-h60 ds-flash-todo ds-flash-todo-noremind \
+           ds-flash-deadline ds-flash-one ds-flash-one-deadline ds-flash-micro ds-flash-summary ds-flash-nocompact; do
     if [ "$(done_runs "$b")" -gt 0 ] 2>/dev/null; then batches="$batches --batch $b"; fi
   done
   # shellcheck disable=SC2086

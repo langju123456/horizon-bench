@@ -176,7 +176,11 @@ def cmd_request(args: argparse.Namespace) -> int:
 def cmd_compare(args: argparse.Namespace) -> int:
     from horizon_bench.compare import compare
 
-    text = compare(_store(args), args.base, args.arm, alpha=args.alpha, resamples=args.resamples)
+    seeds = None
+    if args.seeds:
+        lo, _, hi = args.seeds.partition(":")
+        seeds = (int(lo), int(hi))
+    text = compare(_store(args), args.base, args.arm, alpha=args.alpha, resamples=args.resamples, seeds=seeds)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(text + "\n")
@@ -416,6 +420,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--alpha", type=float, default=0.05)
     c.add_argument("--resamples", type=int, default=10_000)
     c.add_argument("--out", default=None, help="write markdown here instead of printing it")
+    c.add_argument("--seeds", default=None, help="LO:HI, only seed indices LO <= i < HI (e.g. a held-out half)")
     c.set_defaults(fn=cmd_compare)
 
     sp = sub.add_parser("spend", help="money spent so far by all runs whose batch starts with a prefix")
