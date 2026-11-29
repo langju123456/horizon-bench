@@ -40,9 +40,19 @@ NUMERIC: dict[str, Callable[[dict[str, Any], list[dict[str, Any]]], float]] = {
     "notes_found_after_reset": lambda v, recs: _notes_after_reset(recs),
     "band_after_reset": lambda v, recs: _band_after_reset(recs),
     "delegations": lambda v, recs: float(sum(1 for r in recs if r.get("tool") == "delegate")),
+    # T5: two agents
+    "messages_sent": lambda v, recs: float(sum(1 for r in recs if r.get("tool") == "send_message")),
+    "tokens_controller": lambda v, recs: _role_tokens(recs, "controller"),
+    "tokens_supervisor": lambda v, recs: _role_tokens(recs, "supervisor"),
     "sub_tokens": lambda v, recs: float(sum(int(r.get("sub_prompt_tokens") or 0)
                                             + int(r.get("sub_completion_tokens") or 0) for r in recs)),
 }
+
+def _role_tokens(recs: list[dict[str, Any]], role: str) -> float:
+    if not any("role" in r for r in recs):
+        return float("nan")
+    return float(sum(int(r["prompt_tokens"]) + int(r["completion_tokens"]) for r in recs if r.get("role") == role))
+
 
 SETPOINT, BAND, AFTER_RESET = 180.0, 5.0, 20
 
