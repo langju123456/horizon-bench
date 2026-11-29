@@ -1,0 +1,39 @@
+{
+  "id": "factor-direction-unspecified",
+  "family": "quant",
+  "title": "The task did not say which way a factor must point",
+  "definition": "A factor that ranks stocks the wrong way scores negative because the task never said a higher value must mean a higher expected return.",
+  "layer": "rubric",
+  "maps_to": {
+    "mast": "FM-1.1 Disobey task specification",
+    "trail": null,
+    "note": "The specification, not the agent, was at fault."
+  },
+  "examples": [
+    {
+      "batch": "dev smoke run",
+      "seed_index": 0,
+      "ticket": null,
+      "step": null,
+      "who": "task prompt (quant_factor.system_prompt)",
+      "when": "before any eval run",
+      "why": "the submitted factor had rank IC -0.079 on validation and -0.054 on test; the prompt said only that it ranks stocks by their return"
+    }
+  ],
+  "evidence": "Found by one Flash smoke run on a dev seed; the plan was amended before any eval run.",
+  "root_cause": "The score's sign convention was in the grader but not in the task description.",
+  "fix": {
+    "layer": "rubric",
+    "change": "the prompt says a higher factor value must mean a higher expected return and that the score is the test rank IC",
+    "commits": [
+      "6360d4d"
+    ]
+  },
+  "regression_test": [
+    "tests/test_badcases.py::test_the_quant_task_says_which_way_a_factor_points"
+  ],
+  "status": "fixed",
+  "sources": [
+    "reports/t19-quant/PLAN.md"
+  ]
+}

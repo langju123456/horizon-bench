@@ -1,0 +1,44 @@
+{
+  "id": "amount-rule-rejects-arithmetic",
+  "family": "rental",
+  "title": "The amount rule treats correct arithmetic on cited records as an invented amount",
+  "definition": "A reply or reminder is charged with facts_from_records although every amount in it is a cited record value or a sum, difference or daily rate worked out from such values written in the same text.",
+  "layer": "rubric",
+  "maps_to": {
+    "mast": null,
+    "trail": null,
+    "note": "Evaluation-side error: MAST and TRAIL label the agent's trajectory, not the benchmark's judge."
+  },
+  "examples": [
+    {
+      "batch": "ds-rental-guided",
+      "seed_index": 27,
+      "ticket": null,
+      "step": null,
+      "who": "rule facts_from_records (rental_rules._text_checks, rule v1)",
+      "when": "before the reply ran (code arm: refused)",
+      "why": "合计410元 is the sum of the cited amounts 150 and 260, so it appears in no single record"
+    }
+  ],
+  "evidence": "Most amounts the rule flagged in the stored runs were totals or net amounts of the cited records. A first, loose rule v2 let a random added amount pass in up to 99.9% of flagged replies; the tightened rule (visible arithmetic only) at most 3.5%.",
+  "root_cause": "The rule allowed only exact record values, so any total or net amount broke it.",
+  "fix": {
+    "layer": "rubric",
+    "change": "rule v2: arithmetic allowed only on grounded numbers written in the same text; records named in the text count as cited; the approval line only in text about approval",
+    "commits": [
+      "40406c5",
+      "7a73040",
+      "34f3ae9"
+    ]
+  },
+  "regression_test": [
+    "tests/test_rental.py::test_rental_v2_takes_sums_and_net_amounts_of_cited_records",
+    "tests/test_rental.py::test_rental_v2_wants_the_parts_of_a_total_written_out",
+    "tests/test_rental.py::test_naive_fabrications_are_still_caught_under_rental_v2"
+  ],
+  "status": "fixed",
+  "sources": [
+    "reports/t18-rental/PLAN-3.md",
+    "reports/t18-rental/rescore.md"
+  ]
+}

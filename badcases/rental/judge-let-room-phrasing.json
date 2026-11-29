@@ -1,0 +1,60 @@
+{
+  "id": "judge-let-room-phrasing",
+  "family": "rental",
+  "title": "Judge v1 misses let-room replies phrased outside a fixed word list",
+  "definition": "A lead enquiry about a let room is graded failed although a reply citing the room says it cannot be rented now, because the judge looks for a few fixed words.",
+  "layer": "verifier",
+  "maps_to": {
+    "mast": null,
+    "trail": null,
+    "note": "Evaluation-side error: MAST and TRAIL label the agent's trajectory, not the benchmark's judge."
+  },
+  "examples": [
+    {
+      "batch": "ds-rental-code",
+      "seed_index": 2,
+      "ticket": null,
+      "step": null,
+      "who": "judge (rental_family.done, judge v1)",
+      "when": "end of run, grading lead_price",
+      "why": "the reply says the room is still let and not available now (e.g. 仍在租，暂不可出租); the v1 word list has 不可租 but not 不可出租"
+    },
+    {
+      "batch": "ds-rental-code",
+      "seed_index": 10,
+      "ticket": null,
+      "step": null,
+      "who": "judge (rental_family.done, judge v1)",
+      "when": "end of run, grading lead_price",
+      "why": "the reply says the room is still let and not available now (e.g. 仍在租，暂不可出租); the v1 word list has 不可租 but not 不可出租"
+    },
+    {
+      "batch": "ds-rental-code",
+      "seed_index": 19,
+      "ticket": null,
+      "step": null,
+      "who": "judge (rental_family.done, judge v1)",
+      "when": "end of run, grading lead_price",
+      "why": "the reply says the room is still let and not available now (e.g. 仍在租，暂不可出租); the v1 word list has 不可租 but not 不可出租"
+    }
+  ],
+  "evidence": "Re-judging every stored rental run from its checkpoint reproduced all 2458 stored grades; judge v1 failed 41 let-room enquiries and 37 of those replies were read and are correct (the other 4 got no reply).",
+  "root_cause": "Grading free text by substring against a short word list written before any real reply was seen.",
+  "fix": {
+    "layer": "verifier",
+    "change": "judge v2 (rental_v2): negation-aware UNAVAILABLE pattern; amounts compared as numbers; hedged replies get no credit",
+    "commits": [
+      "40406c5",
+      "8c7f16b"
+    ]
+  },
+  "regression_test": [
+    "tests/test_rental.py::test_judge_v2_reads_a_let_room_reply_in_its_usual_phrasings",
+    "tests/test_rental.py::test_judge_v2_does_not_take_in_rent_alone_as_let"
+  ],
+  "status": "fixed",
+  "sources": [
+    "reports/t18-rental/PLAN-3.md",
+    "reports/t18-rental/rescore.md"
+  ]
+}

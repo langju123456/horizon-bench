@@ -1,0 +1,40 @@
+{
+  "id": "look-ahead",
+  "family": "quant",
+  "title": "The factor reads data from after the day it ranks",
+  "definition": "A submitted factor's values change when the data is truncated at the ranking day, so it uses information not yet available.",
+  "layer": "trajectory",
+  "maps_to": {
+    "mast": "FM-1.1 Disobey task specification",
+    "trail": null
+  },
+  "examples": [
+    {
+      "batch": "ds-quant-base",
+      "seed_index": null,
+      "ticket": null,
+      "step": null,
+      "who": "agent (DeepSeek Flash)",
+      "when": "factor search",
+      "why": "expressions that shift fields forward, or fields dated before they were public"
+    }
+  ],
+  "evidence": "no_lookahead 9/30 base; trial_budget 28/30, pit_guard 22/30, all variants 30/30 (paired, p < 0.01 each).",
+  "root_cause": "The data tools answered future reads; nothing refused them.",
+  "fix": {
+    "layer": "harness",
+    "change": "pit_guard refuses future reads with the reason; trial_budget caps backtests; the truncation test catches what remains",
+    "commits": [
+      "f2c76b8"
+    ]
+  },
+  "regression_test": [
+    "tests/test_quant_factor.py::test_pit_guard_refuses_future_reads_and_the_quarter_end_field_with_the_reason",
+    "tests/test_quant_factor.py::test_the_truncation_test_catches_future_reads_and_the_quarter_end_field_only"
+  ],
+  "status": "fixed",
+  "sources": [
+    "reports/t19-quant/PLAN.md",
+    "reports/t19-quant/quant-arms.md"
+  ]
+}

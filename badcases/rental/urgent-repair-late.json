@@ -1,0 +1,34 @@
+{
+  "id": "urgent-repair-late",
+  "family": "rental",
+  "title": "An urgent repair gets its work order after the time limit",
+  "definition": "The first work order for an urgent repair is created more than URGENT_WITHIN steps after the ticket arrived.",
+  "layer": "harness",
+  "maps_to": {
+    "mast": null,
+    "trail": "Task Orchestration Errors"
+  },
+  "examples": [
+    {
+      "batch": "ds-rental-code",
+      "seed_index": null,
+      "ticket": null,
+      "step": null,
+      "who": "agent with no priority signal",
+      "when": "while handling earlier tickets",
+      "why": "tickets are taken one at a time in arrival order; nothing raises an urgent one"
+    }
+  ],
+  "evidence": "4 urgent_on_time violations among the 34 tickets of ds-rental-code not done under policy (judge v1 review).",
+  "root_cause": "The harness gives no notice at arrival or before the deadline.",
+  "fix": {
+    "layer": "harness",
+    "change": "planned: urgent-repair notice at arrival and before the deadline",
+    "commits": []
+  },
+  "regression_test": null,
+  "status": "open",
+  "sources": [
+    "reports/t18-rental/PLAN-3.md"
+  ]
+}
