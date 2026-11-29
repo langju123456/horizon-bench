@@ -28,3 +28,11 @@ still writes every event; `autofill`, the ceiling when the record supplies the f
 in the ledger (alarm not seen, or evidence only in a tool's own error) and claims the model adds.
 
 Expected cost about $0.4 (60 runs). Spend before: about $12.8 of the $14 cap.
+
+## Correction, after the run (2026-11-29)
+
+The "Why" above overstates the copy gap. Of the 12 events the ledger arm missed, 9 belong to the 3 runs that never
+submitted a report (every true event counts as missed there); in submitted reports it missed 3. Also, in both round
+two arms the harness never sent a report back and autofill never added an event: every event the model wrote
+already carried an `alarm_id`. What moved report correct is the `alarm_id` field and the instruction to cite ledger
+ids; the check and the autofill were a safety net that did not fire. See breakdown.md and memory-2-vs-*.md.

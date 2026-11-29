@@ -17,6 +17,12 @@ how the second family was added without touching them.
 
 ## Latest results
 
+- **Report memory (T17):** the agent saw nearly every event it left out of its shift report: the alarm was in a
+  tool result it had received. Of five published ways to help it remember, only a ledger kept by the harness moved
+  correct reports (9/30 -> 24/30, p < 0.001); notes, history search, a decomposition check and step-number
+  citations did not, and all four together cut submitted reports (26 -> 16/30). Asking the model to cite each
+  ledger entry by its alarm id reached 30/30, the first cell to meet the 28/30 bar; the completeness check behind it
+  never had to fire. See [Report memory](#report-memory-t17).
 - **Harness vs model (T10):** with the same models, `tool_hint` + `deadline` moved kept control from 15/30 to
   26/30 (Flash) and from 0/10 to 6/10 (Pro); Flash with that harness beats Pro without it at under a third of the
   cost. Putting the PI loop in code holds the temperature on 29/30 seeds even with no model at all, so what the
@@ -742,6 +748,42 @@ base item (called finish -0.27 [-0.47, -0.07], **regressed**); the round 2 profi
 alone passes (correct reports -0.20 [-0.43, 0]: a large point drop, but the interval reaches 0); the code loop
 against `full` is **better** on called finish (+0.50 [+0.33, +0.67]) and passes the rest.
 
+## Report memory (T17)
+
+Across T10-T11 the agent submitted its report but got it wrong: every event missing from a submitted report in
+the base had its alarm in a `get_alarms` result the agent had received. Each way below is an opt-in reactor variant
+(`src/horizon_bench/env/reactor_memory.py`) on the same base (Flash, `tool_hint,deadline`, profile `ablation:budget`),
+eval seed indices 180-209, paired by seed, plans committed before any run
+([PLAN](reports/t17-report-memory/PLAN.md), [PLAN-2](reports/t17-report-memory/PLAN-2.md)). Bar: 28/30 correct.
+
+| arm | what it adds | report correct | finished | success |
+|---|---|---|---|---|
+| base | | 9/30 | 26/30 | 1/30 |
+| `mem_notes` | `record_event` / `list_events`, kept across resets (structured note-taking) | 17/30 | 26/30 | 1/30 |
+| `mem_search` | `search_history(query)` over every plant tool result it received | 11/30 | 27/30 | 1/30 |
+| `mem_check` | first finish held once: check the four event types one by one | 8/30 | 28/30 | 2/30 |
+| `mem_cite` | each event names `evidence_step`; unsupported events sent back | 8/30 | 26/30 | 1/30 |
+| `mem_ledger` | the harness extracts events from alarms the agent saw and recites them | **24/30** (p < 0.001) | 27/30 | **10/30** (p = 0.012) |
+| the four model-side ways | notes + search + check + cite | 8/30 | **16/30** (worse, p = 0.021) | 1/30 |
+| `mem_complete` | ledger; events cite `alarm_id`; uncited ledger alarms sent back | **30/30** (vs ledger p = 0.031) | 30/30 | 12/30 |
+| `mem_autofill` | ledger; uncovered entries added to the report by the harness | 26/30 (its 4 failures did not finish) | 26/30 | 14/30 |
+
+- Notes were used (104 calls) and the point estimate rose, but n = 30 cannot call it, and control after a session
+  reset got worse: each record takes a step. Search was rarely called. Citing a step number from memory made the
+  agent delete events it could not place.
+- In both round-two arms the harness never sent a report back and autofill never added an event: every event the
+  model wrote already carried an `alarm_id`. What closed the gap is the field and the instruction to cite ledger
+  ids; the check is a safety net that did not fire. This is the pattern in OpenAI's evidence-review cookbook
+  (findings cite stable ids from a manifest, a program can check them) and Anthropic's long-running harness
+  (progress kept in structured files, not in the model).
+- Correction to PLAN-2's motivation: of the ledger arm's 12 missed events, 9 were in 3 runs that never submitted.
+- 30/30 bounds the failure rate below about 1 in 10 at 95 % (rule of three), not below the 28/30 bar; a fresh batch
+  of seeds and a second model are still to run. Full success is now limited by control and late alarms.
+- Files: [breakdown](reports/t17-report-memory/breakdown.md) (missed seen / never seen, mis-timed, invented),
+  [round one tests](reports/t17-report-memory/memory.md), [vs ledger](reports/t17-report-memory/memory-2-vs-ledger.md),
+  [vs base](reports/t17-report-memory/memory-2-vs-base.md); Chinese write-up with the published sources:
+  [docs/zh/report-memory.md](docs/zh/report-memory.md).
+
 ## Harness features added for long runs
 
 | feature | switch | what it does | notes |
@@ -757,6 +799,7 @@ against `full` is **better** on called finish (+0.50 [+0.33, +0.67]) and passes 
 | code control loop | `--variant offload` | the harness runs the plant's PI loop every step; the model supervises (`set_control_target`, `select_temp_sensor`, `set_controller_mode`) | T10 above |
 | profiles | `--profile KEY`, `--profile-dir`, `hb profile KEY` | per-model overrides and six middleware, linted, hashed into the batch name | T11 above, [docs/zh/harness-profiles.md](docs/zh/harness-profiles.md) |
 | regression suite | `hb regress --suite --tag --use --set-baseline` | per-seed baselines; regressed only when the whole interval is beyond the tolerated drop | T6 above |
+| report memory | `--variant mem_notes\|mem_search\|mem_check\|mem_cite\|mem_ledger\|mem_complete\|mem_autofill` | notes, history search, report-time check, citation check, a harness-kept event ledger, ledger completeness by alarm id, ledger autofill | T17 above, [docs/zh/report-memory.md](docs/zh/report-memory.md) |
 | cache probes | `--cache-probe ts-prefix\|ts-suffix\|tool-shuffle` | one deliberate request change per call, logged for rebuild | T1 above |
 | compare | `hb compare --seeds LO:HI` | held-out halves; adds finished, report correct, no invented events, late alarms, steps per call, reasoning tokens, `todo` steps | |
 
@@ -802,7 +845,7 @@ src/horizon_bench/
   report.py, cli.py                    hb report; the hb command
   compaction.py, events.py             compaction modes (window, micro, summary); session event log and rebuild
   stats.py, compare.py                 Wilson, exact McNemar, paired bootstrap; hb compare
-tests/                                 218 pytest tests
+tests/                                  pytest tests
 docs/decisions/, docs/experiments/     decision records and pre-registered experiment protocols
 reports/baseline/                      committed baseline report, charts and manifest
 reports/deepseek/                      DeepSeek plans, paired comparisons, summary table, status
@@ -829,7 +872,9 @@ rich 工具返回没有帮到这个模型（每组 10 次，差异在噪声范�
 
 **DeepSeek（托管，524 次运行，4.27 美元）**：同一个 harness、同一批种子，三个模型坏在不同环节。Flash 关思考时一次都没交报告，一次回复发约三个工具调用、每个都占一步；Pro 在同一批种子上一次也没控住（Flash 控住 7/10）。
 任务清单没能让 Flash 交报告（留出种子 0/30）；结束前 5 步的一条提醒做到了（13/30，McNemar p < 0.001；再加「每次回复只执行一个调用」到 26/30），随后暴露出下一个问题是报告本身（26 份里 8 份正确、9 份编造事件）。
-同一种子在 temperature 0 下跑 11 次，第一个请求逐字节相同，得到 11 条不同的运行。中文说明：[任务清单](docs/zh/planning.md)、[上下文压缩](docs/zh/compaction.md)。
+同一种子在 temperature 0 下跑 11 次，第一个请求逐字节相同，得到 11 条不同的运行。
+
+**报告记忆（T17）**：报告漏掉的事件，告警几乎都出现在 agent 收到过的工具结果里。五种做法里只有 harness 代记的事件账本显著提高了报告全对（9/30 → 24/30）；笔记、历史检索、交前分解检查、按步数引用都没有，四种一起开反而让交报告变少。要求报告里每件事引用账本里的告警 id 之后达到 30/30，第一次达到 28/30 的门槛，背后的完整性校验一次都没触发。中文说明：[报告记忆](docs/zh/report-memory.md)。中文说明：[任务清单](docs/zh/planning.md)、[上下文压缩](docs/zh/compaction.md)。
 
 ## License
 
