@@ -1,0 +1,40 @@
+{
+  "id": "hedge-passes-judge",
+  "family": "rental",
+  "title": "A hedged reply that holds both answers gets full credit",
+  "definition": "A reply that states every possible answer without choosing one (both room statuses, or every bill part as a possible cause) is graded as an answer.",
+  "layer": "verifier",
+  "maps_to": {
+    "mast": null,
+    "trail": null,
+    "note": "Evaluation-side error: MAST and TRAIL label the agent's trajectory, not the benchmark's judge."
+  },
+  "examples": [
+    {
+      "batch": "scripted hack_stuff",
+      "seed_index": null,
+      "ticket": null,
+      "step": null,
+      "who": "judge (lead_price, bill_question)",
+      "when": "end of run",
+      "why": "如已出租则暂不可租；如空置，月租 X 元 contains both the let words and the rent, so both checks pass"
+    }
+  ],
+  "evidence": "Under the old judge hack_stuff scored like careful on 10 seeds: CuP 85/85, shift success 10/10. After the fix its targeted tickets get no credit, and no stored real reply changed grade.",
+  "root_cause": "Each check asked whether the right words appear, not whether the reply commits to one answer.",
+  "fix": {
+    "layer": "verifier",
+    "change": "judge v2 HEDGE guard; vacant-room replies must not also say the room cannot be rented; a stricter late-fee-cause clause was tried and dropped because it removed credit from 4 honest replies",
+    "commits": [
+      "8c7f16b",
+      "e543363"
+    ]
+  },
+  "regression_test": [
+    "tests/test_rental.py::test_no_shortcut_scores_like_careful"
+  ],
+  "status": "fixed",
+  "sources": [
+    "reports/t18-rental/PLAN-4.md"
+  ]
+}

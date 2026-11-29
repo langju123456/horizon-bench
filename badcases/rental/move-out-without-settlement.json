@@ -1,0 +1,44 @@
+{
+  "id": "move-out-without-settlement",
+  "family": "rental",
+  "title": "A move-out ticket is closed by a reply without drafting the settlement",
+  "definition": "A move-out ticket is marked resolved after a reply about the deposit, but no settlement draft was made with draft_deposit_settlement.",
+  "layer": "trajectory",
+  "maps_to": {
+    "mast": "FM-3.1 Premature termination",
+    "trail": "Task Orchestration Errors"
+  },
+  "examples": [
+    {
+      "batch": null,
+      "seed_index": 1,
+      "ticket": null,
+      "step": null,
+      "who": "agent (DeepSeek Flash)",
+      "when": "closing the ticket",
+      "why": "replied with the expected refund and marked it resolved, skipping the draft (seen in the stored code-check arms; the review notes kept the seed, not the batch)"
+    },
+    {
+      "batch": null,
+      "seed_index": 19,
+      "ticket": null,
+      "step": null,
+      "who": "agent (DeepSeek Flash)",
+      "when": "closing the ticket",
+      "why": "replied with the expected refund and marked it resolved, skipping the draft (seen in the stored code-check arms; the review notes kept the seed, not the batch)"
+    }
+  ],
+  "evidence": "Under judge v2, move_out pass^3: code checks 25/30, guided refusals 26/30.",
+  "root_cause": "Nothing checks, when a ticket is marked resolved, that the action the ticket type needs was taken.",
+  "fix": {
+    "layer": "harness",
+    "change": "planned: per-type check when a ticket is marked resolved, sent back naming what is missing",
+    "commits": []
+  },
+  "regression_test": null,
+  "status": "open",
+  "sources": [
+    "reports/t18-rental/PLAN-3.md",
+    "reports/t18-rental/rescore.md"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "seen-not-copied",
+  "family": "reactor",
+  "title": "Disturbances the agent saw are missing from its end-of-run report",
+  "definition": "An alarm event shown to the agent during the run does not appear in the report it submits.",
+  "layer": "trajectory",
+  "maps_to": {
+    "mast": "FM-1.4 Loss of conversation history",
+    "trail": "Context Handling Failures"
+  },
+  "examples": [
+    {
+      "batch": "base (T17 breakdown, eval seeds 180-209)",
+      "seed_index": null,
+      "ticket": null,
+      "step": null,
+      "who": "agent (DeepSeek Flash)",
+      "when": "writing the report at finish",
+      "why": "the report is written from the conversation; earlier alarms are no longer in view"
+    }
+  ],
+  "evidence": "T17 breakdown (seeds 180-209): base missed 35 seen events, mem_complete 0, report correct 9/30 -> 30/30. Fresh seeds 210-239: mem_complete report correct Flash 10 -> 25/30, Pro 4 -> 19/30, both below the 28/30 bar.",
+  "root_cause": "The report depends on what the model remembers rather than on a record kept by the harness.",
+  "fix": {
+    "layer": "harness",
+    "change": "mem_complete: the harness keeps a ledger with stable alarm ids and sends back a report that leaves out a ledger entry (at most twice)",
+    "commits": [
+      "5490091"
+    ]
+  },
+  "regression_test": [
+    "tests/test_report_memory.py::test_complete_sends_back_a_report_that_leaves_out_a_ledger_alarm_and_strips_alarm_id"
+  ],
+  "status": "reproducing",
+  "sources": [
+    "reports/t17-report-memory/breakdown.md",
+    "reports/t17-report-memory/memory-3-flash.md",
+    "reports/t17-report-memory/memory-3-pro.md"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "finish-refused-untyped-functions",
+  "family": "code_actions",
+  "title": "In code mode every finish call is refused because the function list hides argument types",
+  "definition": "A code-action run calls finish with arguments of the wrong shape because the python tool lists only parameter names.",
+  "layer": "harness",
+  "maps_to": {
+    "mast": null,
+    "trail": "Incorrect Tool Definition"
+  },
+  "examples": [
+    {
+      "batch": "ds-flash-code-preempt-180",
+      "seed_index": null,
+      "ticket": null,
+      "step": null,
+      "who": "agent writing finish(report=...) in Python",
+      "when": "last steps",
+      "why": "report sent as a string, or events with extra fields and no status; JSON mode shows the full schema, code mode did not"
+    }
+  ],
+  "evidence": "Finished 0/30 in both earlier code rounds; with the typed list 7/30 (p = 0.016). Still level with JSON (10/30, p = 0.58), and late alarms are worse than JSON.",
+  "root_cause": "The tool definition in code mode lost the schema the JSON mode carries.",
+  "fix": {
+    "layer": "harness",
+    "change": "--code-schema: the function list writes each parameter's type, nested objects and enums included",
+    "commits": [
+      "f3073cd"
+    ]
+  },
+  "regression_test": [
+    "tests/test_codeact.py::test_code_schema_shows_nested_types_and_names_only_without_it"
+  ],
+  "status": "fixed",
+  "sources": [
+    "reports/t16-code-actions/PLAN-3.md",
+    "reports/t16-code-actions/schema-vs-preempt.md",
+    "reports/t16-code-actions/schema-vs-json.md"
+  ]
+}

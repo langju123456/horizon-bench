@@ -1,0 +1,35 @@
+{
+  "id": "tickets-left-open",
+  "family": "rental",
+  "title": "Tickets are still open when the shift ends",
+  "definition": "A ticket that arrived during the shift has no action, reply or escalation by the last step.",
+  "layer": "harness",
+  "maps_to": {
+    "mast": "FM-1.5 Unaware of termination conditions",
+    "trail": "Resource Exhaustion and Timeout Issues"
+  },
+  "examples": [
+    {
+      "batch": "ds-rental-code",
+      "seed_index": null,
+      "ticket": null,
+      "step": null,
+      "who": "one session handling the whole shift",
+      "when": "last steps of the shift",
+      "why": "about eight tickets share one 60-step session, so later ones run out of steps"
+    }
+  ],
+  "evidence": "9 open tickets among the 34 of ds-rental-code not done under policy; 10/30 runs ended at the horizon (judge v1 review).",
+  "root_cause": "The task unit is a whole shift, not a ticket.",
+  "fix": {
+    "layer": "harness",
+    "change": "planned: one ticket per task (runtime v1 shape)",
+    "commits": []
+  },
+  "regression_test": null,
+  "status": "open",
+  "sources": [
+    "reports/t18-rental/PLAN-3.md",
+    "reports/t14-runtime/PLAN.md"
+  ]
+}

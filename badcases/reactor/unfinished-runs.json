@@ -1,0 +1,35 @@
+{
+  "id": "unfinished-runs",
+  "family": "reactor",
+  "title": "The run ends without a submitted report",
+  "definition": "The agent never calls finish with a valid report before the last step.",
+  "layer": "harness",
+  "maps_to": {
+    "mast": "FM-1.5 Unaware of termination conditions",
+    "trail": "Resource Exhaustion and Timeout Issues"
+  },
+  "examples": [
+    {
+      "batch": "ds-mem3-pro-base",
+      "seed_index": null,
+      "ticket": null,
+      "step": null,
+      "who": "agent (DeepSeek Pro)",
+      "when": "final steps",
+      "why": "still acting on the plant when the horizon is reached"
+    }
+  ],
+  "evidence": "Fresh seeds 210-239, DeepSeek Pro: finished 11/30 base, 20/30 with mem_complete (p = 0.078).",
+  "root_cause": "Nothing in the harness reserves the last steps for the report.",
+  "fix": {
+    "layer": "harness",
+    "change": "open: a deadline-aware finish reminder or reserved final steps (PLAN-4 tests one call per reply for Pro)",
+    "commits": []
+  },
+  "regression_test": null,
+  "status": "open",
+  "sources": [
+    "reports/t17-report-memory/memory-3-pro.md",
+    "reports/t17-report-memory/PLAN-4.md"
+  ]
+}

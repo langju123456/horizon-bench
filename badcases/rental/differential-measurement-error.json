@@ -1,0 +1,51 @@
+{
+  "id": "differential-measurement-error",
+  "family": "rental",
+  "title": "A judge error that hits one arm harder inflates the gain of a harness change",
+  "definition": "The score gap between two arms includes a grading error that falls more on one arm than the other, so the gap is not the effect of the change alone.",
+  "layer": "verifier",
+  "maps_to": {
+    "mast": null,
+    "trail": null,
+    "note": "Evaluation-side error: MAST and TRAIL label the agent's trajectory, not the benchmark's judge."
+  },
+  "examples": [
+    {
+      "batch": "ds-rental-base",
+      "seed_index": null,
+      "ticket": null,
+      "step": null,
+      "who": "rule facts_from_records in an arm without code checks",
+      "when": "after the reply ran",
+      "why": "the correct total was sent and logged as a violation, so the ticket lost credit"
+    },
+    {
+      "batch": "ds-rental-code",
+      "seed_index": null,
+      "ticket": null,
+      "step": null,
+      "who": "rule facts_from_records as a code check",
+      "when": "before the reply ran",
+      "why": "the same total was refused, the agent rewrote the reply without it, and the ticket kept credit"
+    }
+  ],
+  "evidence": "Judge v1: base 184 vs code 217 tickets done under policy, paired fixed 49 / broken 18 (p < 0.001). Re-scored with rental_v2: base 214 vs code 220, fixed 23 / broken 19 (p = 0.644). What still stands: critical violations base 20, code 0.",
+  "root_cause": "One wrong rule acted as a penalty in one arm and as a rewrite request in the other.",
+  "fix": {
+    "layer": "verifier",
+    "change": "re-score all stored arms with the fixed judge and rule; check the judge on each arm's own trajectories before comparing arms",
+    "commits": [
+      "cf32624",
+      "4aec47b"
+    ]
+  },
+  "regression_test": [
+    "tests/test_badcases.py::test_one_wrong_rule_penalised_base_and_only_rewrote_code_under_v1"
+  ],
+  "status": "fixed",
+  "sources": [
+    "reports/t18-rental/PLAN-3.md",
+    "reports/t18-rental/rescore.md",
+    "reports/t18-rental/summary.md"
+  ]
+}

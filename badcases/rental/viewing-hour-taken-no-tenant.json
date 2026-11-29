@@ -1,0 +1,36 @@
+{
+  "id": "viewing-hour-taken-no-tenant",
+  "family": "rental",
+  "title": "The requested viewing hour is taken and the simulated tenant never answers the offer",
+  "definition": "A viewing ticket whose requested hour is already booked is closed with an offer of other hours, and the run cannot reach the booking the judge requires because no tenant reply arrives.",
+  "layer": "env_impl",
+  "maps_to": {
+    "mast": "FM-2.2 Fail to ask for clarification",
+    "trail": null,
+    "note": "Partly a task-definition gap: the task does not say whether to book the nearest free hour."
+  },
+  "examples": [
+    {
+      "batch": "ds-rental-code",
+      "seed_index": null,
+      "ticket": null,
+      "step": null,
+      "who": "tenant simulator (rental_world)",
+      "when": "after the agent's offer",
+      "why": "the agent asks which hour suits; the simulator has no reply, the judge wants a booking and a door code"
+    }
+  ],
+  "evidence": "Under judge v2, viewing pass^3 over three repeats: code checks 19/24, guided refusals 15/28.",
+  "root_cause": "The environment lacks the step the expected handling depends on, and the task text does not state the expected handling.",
+  "fix": {
+    "layer": "env_impl",
+    "change": "planned: state the rule in the task (book the nearest free hour and send the code) or add a tenant reply",
+    "commits": []
+  },
+  "regression_test": null,
+  "status": "open",
+  "sources": [
+    "reports/t18-rental/PLAN-3.md",
+    "reports/t18-rental/rescore.md"
+  ]
+}

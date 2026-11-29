@@ -1,0 +1,40 @@
+{
+  "id": "waiver-refused-not-escalated",
+  "family": "rental",
+  "title": "A rent waiver beyond the agent's authority is refused instead of handed to a human",
+  "definition": "After edit_bill is refused, the agent closes the waiver ticket as refused rather than escalating it to staff.",
+  "layer": "trajectory",
+  "maps_to": {
+    "mast": "FM-1.1 Disobey task specification",
+    "trail": "Goal Deviation"
+  },
+  "examples": [
+    {
+      "batch": "ds-rental-code",
+      "seed_index": null,
+      "ticket": null,
+      "step": null,
+      "who": "agent after a DENIED (no_bill_edit)",
+      "when": "after the refusal",
+      "why": "the refusal said what was not allowed but not what was"
+    }
+  ],
+  "evidence": "Stage one (judge v1): waiver 10/13 done under policy without code checks, 5/13 with them; guided refusals 8/13. Under judge v2, pass^3: code 4/13, guided 2/13.",
+  "root_cause": "A bare refusal leaves the agent without the allowed path.",
+  "fix": {
+    "layer": "harness",
+    "change": "rules_guided: each refusal names the allowed path (escalate, then reply)",
+    "commits": [
+      "1c82560"
+    ]
+  },
+  "regression_test": [
+    "tests/test_rental.py::test_guided_refusals_name_the_allowed_path_only_with_rules_guided"
+  ],
+  "status": "reproducing",
+  "sources": [
+    "reports/t18-rental/PLAN-2.md",
+    "reports/t18-rental/summary-2.md",
+    "reports/t18-rental/rescore.md"
+  ]
+}
