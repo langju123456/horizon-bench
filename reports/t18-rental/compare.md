@@ -1,5 +1,7 @@
 # ds-rental-base vs ds-rental-prompt, ds-rental-code, ds-rental-approval, ds-rental-all
 
+> Judge v1. The overall CuP gain of rules_code over base did not survive the PLAN-3 re-score; see rescore.md.
+
 Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals; pass/fail moves judged by an exact McNemar test at alpha = 0.05; numeric metrics as the mean paired difference (arm minus base) with a 95% bootstrap interval over seeds (10000 resamples).
 
 ## ds-rental-prompt (30 paired runs)
