@@ -21,4 +21,9 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | steps_per_call | 2.927 | 3.006 | +0.07925 [-0.02646, +0.1816] |
 | late_alarm_share | 0.1467 | 0.105 | -0.04167 [-0.1017, +0.01167] |
 | todo_steps | 1.033 | 3.067 | +2.033 [+1.533, +2.467] |
+| notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
+| band_after_reset | 0.6167 | 0.6883 | +0.07167 [-0.045, +0.1917] |
+| delegations | 0 | 0 | +0 [+0, +0] |
+| messages_sent | 0 | 0 | +0 [+0, +0] |
+| sub_tokens | 0 | 0 | +0 [+0, +0] |
 
