@@ -132,6 +132,41 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_request(args: argparse.Namespace) -> int:
+    """Rebuild the model requests of a run from its session events and check each against its recorded hash."""
+    from horizon_bench.events import rebuild
+
+    store = _store(args)
+    events = store.events(args.run_id)
+    if not events:
+        print("no session events for this run: it made no model call, or it predates the event log")
+        return 1
+    requests = rebuild(events)
+    hashes = {r["step"]: r.get("request_sha256") for r in store.records(args.run_id)}
+    if args.step is None:
+        bad = [r.step for r in requests if not r.ok or hashes.get(r.step) not in (None, r.recorded_sha256)]
+        print(f"{len(requests) - len(bad)}/{len(requests)} model requests rebuilt exactly from {len(events)} events"
+              + (f"; mismatch at steps {bad}" if bad else ""))
+        return 1 if bad else 0
+    found = [r for r in requests if r.step == args.step]
+    if not found:
+        print(f"no model request at step {args.step} (steps with a request: "
+              f"{[r.step for r in requests][:20]}{' ...' if len(requests) > 20 else ''})")
+        return 1
+    for r in found:
+        roles: dict[str, int] = {}
+        for m in r.payload["messages"]:
+            roles[m["role"]] = roles.get(m["role"], 0) + 1
+        print(json.dumps({"step": r.step, "match": r.ok, "sha256_recorded": r.recorded_sha256,
+                          "sha256_rebuilt": r.rebuilt_sha256, "messages": len(r.payload["messages"]), "roles": roles,
+                          "tools": len(r.payload["tools"]),
+                          "params": {k: v for k, v in r.payload.items() if k not in ("messages", "tools")}},
+                         ensure_ascii=False, indent=2))
+        if args.dump:
+            print(json.dumps(r.payload, ensure_ascii=False, indent=2))
+    return 0 if all(r.ok for r in found) else 1
+
+
 def cmd_compare(args: argparse.Namespace) -> int:
     from horizon_bench.compare import compare
 
@@ -348,6 +383,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="stop starting new runs in this batch once the runs so far have cost this much")
     _otel_args(r)
     r.set_defaults(fn=cmd_run)
+
+    q = sub.add_parser("request", help="rebuild a run's model requests from its session events and verify them")
+    q.add_argument("run_id")
+    q.add_argument("--step", type=int, default=None, help="show the request at this step; default: verify all")
+    q.add_argument("--dump", action="store_true", help="with --step: print the whole rebuilt request")
+    q.set_defaults(fn=cmd_request)
 
     c = sub.add_parser("compare", help="a base batch against arm batches, paired by seed, with intervals")
     c.add_argument("--base", required=True)

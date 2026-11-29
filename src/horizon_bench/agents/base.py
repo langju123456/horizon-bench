@@ -44,6 +44,11 @@ class Policy(ABC):
     @abstractmethod
     def act(self, obs: Observation) -> Action: ...
 
+    def drain_events(self) -> list[dict[str, Any]]:
+        """Events that changed what the model sees since the last call (see horizon_bench.events). The runner
+        commits them with the step record and the checkpoint, in one transaction."""
+        return []
+
     @abstractmethod
     def get_state(self) -> dict[str, Any]: ...
 
