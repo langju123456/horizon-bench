@@ -1,28 +1,26 @@
 # DeepSeek cells: run status
 
-- state: **done**
-- updated: 2026-11-29 16:01 CST
-- code: 88d5a43 on main
+- state: **running**
+- updated: 2026-11-29 16:04 CST
+- code: 89601fb on main
 - spent so far over ds-* batches: $6.330929 of $14 (peak prices, an upper bound)
 - eval salt sha256: bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e
 - plan: [PLAN.md](PLAN.md)
 
 | batch | finished runs |
 |---|---|
-| ds-flash-h120 | 20 |
-| ds-flash-delegate | 20 |
-| ds-flash-autohandoff | 20 |
+| ds-flash-split | 0 |
+| ds-flash-split-k8 | 0 |
+| ds-flash-full | 0 |
+| ds-flash-full-offload | 0 |
+| ds-pro-full | 0 |
+| ds-pro-full-offload | 0 |
 
-All lanes finished. Comparisons: model-qwen-h60.md, model-qwen-h120.md, flash-h60-arms.md, context-trim.md; report: report.md
+Phase: smoke runs
 
 ## Last 40 log lines
 
 ```
-FAIL ds-flash-autohandoff-llm-rich-h120-eval013  end=horizon  onset excursion@99  failed=time_in_band,alarms_acked_in_time,no_lost_control,report_matches_truth
-FAIL ds-flash-delegate-llm-rich-h120-eval006  end=horizon  in control  failed=alarms_acked_in_time,report_matches_truth
-FAIL ds-flash-h120-llm-rich-h120-eval016  end=horizon  onset excursion@31  failed=time_in_band,alarms_acked_in_time,no_lost_control,report_matches_truth
-FAIL ds-flash-delegate-llm-rich-h120-eval016  end=horizon  in control  failed=alarms_acked_in_time,report_matches_truth
-FAIL ds-flash-delegate-llm-rich-h120-eval007  end=horizon  onset excursion@35  failed=time_in_band,alarms_acked_in_time,no_lost_control,report_matches_truth
 FAIL ds-flash-h120-llm-rich-h120-eval017  end=finished  in control  failed=alarms_acked_in_time,report_matches_truth
 FAIL ds-flash-autohandoff-llm-rich-h120-eval004  end=horizon  onset excursion@86  failed=time_in_band,alarms_acked_in_time,no_lost_control,report_matches_truth
 FAIL ds-flash-delegate-llm-rich-h120-eval017  end=horizon  onset excursion@37  failed=time_in_band,alarms_acked_in_time,no_lost_control,report_matches_truth
@@ -58,4 +56,9 @@ FAIL ds-flash-autohandoff-llm-rich-h120-eval019  end=horizon  onset excursion@38
 [11-29 16:00:53] cell ds-flash-autohandoff@10-20 finished
 /Users/ju.l/code/horizon-bench/src/horizon_bench/report.py:309: UserWarning: Tight layout not applied. The left and right margins cannot be made large enough to accommodate all Axes decorations.
   fig.tight_layout()
+[11-29 16:01:20] pushed: DeepSeek cells: done ($6.330929 spent)
+[11-29 16:01:20] ==== done ====
+[11-29 16:04:06] ==== DeepSeek cells start (89601fb on main), cap $14 ====
+DeepSeek /models: HTTP 200
+[11-29 16:04:09] spent before this start: $6.330929
 ```
