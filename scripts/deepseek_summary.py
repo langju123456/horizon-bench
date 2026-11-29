@@ -33,6 +33,7 @@ ROWS: list[tuple[str, tuple[int, int] | None]] = [
     ("ds-flash-ts-prefix", None), ("ds-flash-ts-suffix", None), ("ds-flash-tool-shuffle", None),
     ("ds-flash-h120", (0, 20)), ("ds-flash-delegate", (0, 20)), ("ds-flash-autohandoff", (0, 20)),
     ("ds-flash-split", None), ("ds-flash-split-k8", None),
+    ("ds-flash-full", None), ("ds-flash-full-offload", None), ("ds-pro-full", None), ("ds-pro-full-offload", None),
 ]
 
 
