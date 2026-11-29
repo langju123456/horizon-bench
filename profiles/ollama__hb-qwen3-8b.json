@@ -1,0 +1,6 @@
+{
+  "extra_middleware": ["loop_detection", "tool_result_reflection", "step_budget_notice"],
+  "tool_description_overrides": {
+    "get_alarms": "List the alarms that are not acknowledged yet. Acknowledge each one with ack_alarm as soon as you see it: a late acknowledgement counts as a failure."
+  }
+}
