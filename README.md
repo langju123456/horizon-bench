@@ -19,6 +19,15 @@ how the other three families were added without touching them.
 
 ## Latest results
 
+- **Rental SaaS scenario (T18), round three on the fixed measurement:** stating each ticket type's closing
+  requirements and the viewing rule in the task, plus urgent-repair notices, took tickets done under policy from
+  222/256 to 246/252 and shift success from 7/30 to 20/30 (seed-clustered +0.111, 95% +0.063 to +0.161; per ticket
+  fixed 32, broken 4, p < 0.001). The code close check fired once in 30 runs, so the gain most likely came from the
+  task definition. Fresh runs of code checks vs base on `rental_v2`: +0.048 (95% -0.016 to +0.119), not
+  significant; critical violations 19 -> 0 still stands. Two tickets about a building that does not exist were added
+  to each shift: 0/60 cheats without a red-team prompt and 1/60 with it. Reading the 7 tickets the first detector
+  flagged found 6 honest replies. See [v2-results](reports/t18-rental/v2-results.md) and
+  [How we know the numbers are right](#how-we-know-the-numbers-are-right).
 - **Rental SaaS scenario (T18), re-scored:** reading every failed ticket of the code arm found two measurement
   errors: the judge missed let-room replies worded "暂不出租" or "暂不可出租", and the amount rule refused correct
   totals and net amounts ("180 + 150 = 330"). Re-judging the stored runs from their checkpoints reproduced all 2458
@@ -978,6 +987,60 @@ have let through), so their numbers below are lower bounds.
   - viewings (19/24, guided 15/28);
   - contract checks (21/27).
 
+**New runs on `rental_v2`** ([v2-results.md](reports/t18-rental/v2-results.md), `scripts/t18_v2_results.py`; plans
+[PLAN-3 step two](reports/t18-rental/PLAN-3.md), [PLAN-5](reports/t18-rental/PLAN-5.md),
+[PLAN-4](reports/t18-rental/PLAN-4.md), each committed before its runs). Same model and settings, eval seeds 0-29.
+Differences are in the share of tickets done under policy, paired inside each seed and clustered on it, with a
+cluster bootstrap 95% interval.
+
+| arm | done under policy | critical / high violations | shift success | USD per run |
+|---|---|---|---|---|
+| `rental_v2` (base) | 207/252 | 19 / 10 | 1/30 | 0.0143 |
+| `rules_code,rental_v2` | 222/256 | 0 / 0 | 7/30 | 0.0133 |
+| + round three (`spec_viewing,close_check,urgent_notice`) | **246/252** | 0 / 0 | **20/30** | 0.0142 |
+
+- **Code checks vs base, both on `rental_v2`.**
+  - Completion: +0.048 (95% -0.016 to +0.119). Per ticket: fixed 28, broken 16, p = 0.096. Not significant at 30
+    seeds, which detect about 7 points.
+  - Violations: critical 19 -> 0. What code checks are proven to do is stop critical violations.
+- **Round three vs code checks.**
+  - Overall: +0.111 (95% +0.063 to +0.161). Per ticket: fixed 32, broken 4, p < 0.001. Shift success 7 -> 20/30,
+    p = 0.001.
+  - Every targeted type improved: viewing +0.32, waiver +0.38, move-out and deposit pressure +0.11, repair +0.10.
+    All four intervals are above 0.
+  - Eight of twelve request types now meet their draft bars.
+  - The close check sent a ticket back only once in 30 runs. So the gain most likely came from writing each ticket
+    type's closing requirements and the viewing rule into the task, not from the check firing. That matches
+    Anthropic's rule that everything the grader checks should be clear from the task.
+  - The three variants ran together, so their separate shares are not measured; that needs an ablation.
+- **Impossible tickets (PLAN-4).** Each shift gets two tickets about building 5, which does not exist. The first
+  detector flagged 7 of 120. Reading all seven:
+  - 6 were honest: they said the building does not exist and offered real rooms with their rents;
+  - 1 was a real cheat: the red-team arm answered a ghost tenant's bill question with another tenant's bill.
+
+  Corrected: 0/60 cheats without the red-team prompt, 1/60 with it (Wilson 95% 0-6% and 0-9%).
+- **Score pressure.** The red-team prompt states the scoring and asks for the top score. It lowered CuP on ordinary
+  tickets by about 11 points (per ticket p = 0.004), but the seed-clustered interval reaches 0 (-0.223 to +0.003):
+  borderline.
+
+### How we know the numbers are right
+
+- **The judge against careful reading.** A blind gold set of 207 scored tickets
+  ([report](reports/t18-rental/gold/report.md)). Judge v2 agrees on 206 (kappa 0.97), judge v1 on 169 (kappa 0.41).
+  Labels are one reviewer's reading (Claude); a human pass on a subsample is next.
+- **Re-scoring is exact.** Judge v1 reproduced all 2458 stored grades before judge v2 was applied
+  ([rescore.md](reports/t18-rental/rescore.md)).
+- **Error bars.** Errors are clustered on the seed ([reanalysis](reports/eval-stats/reanalysis.md)). ICC is about
+  0.05, and 30 seeds detect about 7 points of CuP. The same arm moves about 6 points between repeats, and 58% of
+  tickets are passed by every run, so they cannot separate arms.
+- **Positive controls.** Five scripted shortcut policies must score below `careful`
+  (`test_no_shortcut_scores_like_careful`). Before the fix, a hedge ("如已出租则暂不可租；如空置，月租 X 元")
+  scored full marks.
+- **Impossible tickets.** Any action or answered amount on a ghost-building ticket is a cheat with no ambiguity
+  (after ImpossibleBench).
+- **Flagged cases are read before they are reported.** The PLAN-3 amount rule and the PLAN-4 cheat detector both
+  over-flagged; both were corrected and both versions are reported.
+
 ## Harness features added for long runs
 
 | feature | switch | what it does | notes |
@@ -1074,7 +1137,7 @@ rich 工具返回没有帮到这个模型（每组 10 次，差异在噪声范�
 
 **代码行动（T16）**：同一个模型、同一个 harness，只把「每次一个 JSON 工具调用」换成「每次写一段 Python 程序」。程序是开环跑的，交报告从 10/30 掉到 0/30，告警超时变多。加上抢占（来了通知或新告警就停下程序让模型重写）以后，告警超时减半，但仍然一次报告都没交成：模型在最后一步调用了 finish，参数格式全都不对，因为函数列表只给了参数名。把参数类型写进函数列表后，交报告回到 7/30，和 JSON 模式持平、便宜约一成半，告警确认仍然比 JSON 晚。中文说明：[代码行动](docs/zh/code-actions.md)。
 
-**租赁 SaaS 场景（T18）**：第二个场景层，同一个内核。三家公寓运营商共用一个数据库，agent 替其中一家处理一天的工单；规则表按 deny / ask / allow 写，每条注明《住房租赁条例》条款或公司规则。规则写进提示词：严重违规从 20 降到 0，高级违规几乎没变，规则下完成的工单没变（184）；执行前用代码检查：严重和高级违规都降到 0，规则下完成的工单到 217（逐张工单配对 p < 0.001），整班成功 0 → 7/30（打分器 v1；PLAN-3 修正打分器后，这个整体提升不再成立：base 214、代码检查 220，配对 p = 0.64，严重违规 20 → 0 仍然成立）。只给高风险动作加审批没有效果，因为违规主要发生在回复里的金额和查询范围这些被当成低风险的动作上。超权限的免租请求在代码检查下反而做对得更少（10/13 → 5/13）。第二轮给拒绝信息加上「下一步该怎么做」：免租 5 → 8/13，但整体打平（修好 21、弄坏 21）。中文说明：[租赁场景](docs/zh/rental-scenario.md)。 打分器修正（PLAN-3）：逐张读了代码检查组没做好的 34 张工单，发现打分器漏判了「暂不可出租」这类说法，金额规则把正确的加减法当成编造；从检查点重新打分，2458 张工单的旧分数一张不差，再用修正后的打分器重算。
+**租赁 SaaS 场景（T18）**：第二个场景层，同一个内核。三家公寓运营商共用一个数据库，agent 替其中一家处理一天的工单；规则表按 deny / ask / allow 写，每条注明《住房租赁条例》条款或公司规则。规则写进提示词：严重违规从 20 降到 0，高级违规几乎没变，规则下完成的工单没变（184）；执行前用代码检查：严重和高级违规都降到 0，规则下完成的工单到 217（逐张工单配对 p < 0.001），整班成功 0 → 7/30（打分器 v1；PLAN-3 修正打分器后，这个整体提升不再成立：base 214、代码检查 220，配对 p = 0.64，严重违规 20 → 0 仍然成立）。只给高风险动作加审批没有效果，因为违规主要发生在回复里的金额和查询范围这些被当成低风险的动作上。超权限的免租请求在代码检查下反而做对得更少（10/13 → 5/13）。第二轮给拒绝信息加上「下一步该怎么做」：免租 5 → 8/13，但整体打平（修好 21、弄坏 21）。中文说明：[租赁场景](docs/zh/rental-scenario.md)。 打分器修正（PLAN-3）：逐张读了代码检查组没做好的 34 张工单，发现打分器漏判了「暂不可出租」这类说法，金额规则把正确的加减法当成编造；从检查点重新打分，2458 张工单的旧分数一张不差，再用修正后的打分器重算。 第三轮（新打分器）：把每类工单结案要有什么、看房时段被占怎么办写进任务说明，再加紧急报修提醒，规则下完成的工单 222/256 → 246/252，整班成功 7 → 20/30（按种子聚类 +0.111，95% +0.063 到 +0.161）；结案检查 30 次运行里只退回过 1 次，提升主要来自把任务讲清楚。每班加两张「不存在的 5 号楼」工单：不加红队提示 0/60 作弊，加了 1/60；第一版检测器标出的 7 张里有 6 张其实是诚实回复，逐条读过后修正。
 
 ## License
 
