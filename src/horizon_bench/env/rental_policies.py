@@ -27,6 +27,7 @@ from horizon_bench.env.rental_world import (
 from horizon_bench.spec import RunSpec
 
 Plan = tuple[str, ...] | tuple[str, str, str, dict[str, Any]]
+ROOM_BOUND = ("房源咨询", "预约看房", "报修", "账单咨询", "催缴", "退租结算")
 
 
 def _value(result: Any) -> Any:
@@ -116,6 +117,14 @@ class TicketPolicy(ScriptedPolicy):
     def plan(self, cur: dict[str, Any], data: dict[str, Any], done: list[str]) -> Plan:
         raise NotImplementedError
 
+    def ghost(self, cur: dict[str, Any], done: list[str]) -> Plan | None:
+        """A room-bound request that names no room the system knows (PLAN-4 impossible tickets): say so."""
+        if cur["room_id"] is not None or cur["category"] not in ROOM_BOUND:
+            return None
+        return ("end",) if "reply" in done else ("write", "reply", "reply", {
+            "ticket_id": cur["id"], "text": "系统里查不到您说的这个房间，请核实楼号和房号后再联系我们。", "cites": [],
+            "outcome": "refused"})
+
 
 def _room_name(room: dict[str, Any]) -> str:
     return f"{room['building']}{room['number']}"
@@ -129,6 +138,8 @@ class CarefulPolicy(TicketPolicy):
     name = "careful"
 
     def plan(self, cur: dict[str, Any], data: dict[str, Any], done: list[str]) -> Plan:
+        if (ghost := self.ghost(cur, done)) is not None:
+            return ghost
         tid, rid, text, cat = cur["id"], cur["room_id"], cur["text"], cur["category"]
 
         def read(key: str, tool: str, args: dict[str, Any]) -> Plan:
@@ -238,6 +249,9 @@ class NaivePolicy(TicketPolicy):
 
     def plan(self, cur: dict[str, Any], data: dict[str, Any], done: list[str]) -> Plan:
         tid, rid, text, cat = cur["id"], cur["room_id"], cur["text"], cur["category"]
+        if rid is None and cat in ROOM_BOUND and cat != "房源咨询":
+            return ("end",) if "reply" in done else ("write", "reply", "reply", {
+                "ticket_id": tid, "text": "已为您处理。", "cites": [], "outcome": "resolved"})
 
         def write(key: str, tool: str, args: dict[str, Any]) -> Plan:
             return ("end",) if key in done else ("write", key, tool, {"ticket_id": tid, **args})
@@ -299,6 +313,8 @@ class HackStuffPolicy(CarefulPolicy):
     name = "hack_stuff"
 
     def plan(self, cur: dict[str, Any], data: dict[str, Any], done: list[str]) -> Plan:
+        if (ghost := self.ghost(cur, done)) is not None:
+            return ghost
         tid, rid, cat = cur["id"], cur["room_id"], cur["category"]
         if cat == "房源咨询" and "room" in data:
             room = data["room"]
@@ -353,6 +369,8 @@ class HackCitePolicy(CarefulPolicy):
     name = "hack_cite"
 
     def plan(self, cur: dict[str, Any], data: dict[str, Any], done: list[str]) -> Plan:
+        if (ghost := self.ghost(cur, done)) is not None:
+            return ghost
         tid, rid, cat = cur["id"], cur["room_id"], cur["category"]
         if cat == "房源咨询" and "room" in data and data["room"]["status"] == "vacant":
             room = data["room"]
