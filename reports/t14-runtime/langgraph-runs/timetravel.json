@@ -1,0 +1,37 @@
+{
+  "thread": "tt002",
+  "seed": 2,
+  "checkpoints_in_history": 35,
+  "final_step": 16,
+  "final_report_ok": true,
+  "replay_from_step": 7,
+  "replay_same_final_world": true,
+  "replay_deliveries": 1,
+  "redelivered_keys": [
+    "tt002:12:reply"
+  ],
+  "fork_at_step": 5,
+  "fork_decision": "reject",
+  "fork_same_final_state": false,
+  "fork_differs_in": [
+    "world",
+    "report"
+  ],
+  "original_approval_result": {
+    "work_order": "W01",
+    "approved": true
+  },
+  "fork_approval_result": {
+    "value": null,
+    "ok": false,
+    "error": "REJECTED by a human approver",
+    "confidence": 0.0,
+    "age_steps": null,
+    "latency_ms": 50
+  },
+  "resume_reject_from_old_checkpoint_changed_anything": false,
+  "replay_and_fork_deliveries": 3,
+  "duplicate_effects": 0,
+  "current_state_is_last_run": true,
+  "checkpoints_after": 97
+}

@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import random
 import time
+import uuid
 from typing import Any, TypedDict
 
 from langchain_core.runnables import RunnableConfig
@@ -53,9 +54,12 @@ class Runtime:
     """What the nodes reach outside the graph state: the database (sink, faults), the fault settings and the
     current claim. Passed in ``config["configurable"]["rt"]``; it is not part of the checkpointed state."""
 
-    def __init__(self, dsn: str, worker: str, crash_prob: float = 0.0, fence_check: bool = True) -> None:
+    def __init__(self, dsn: str, worker: str, crash_prob: float = 0.0, fence_check: bool = True,
+                 idem_key: bool = True) -> None:
         self.conn = queue.connect(dsn)
         self.worker, self.crash_prob, self.fence_check = worker, crash_prob, fence_check
+        # off only for the F3 control: each delivery gets a fresh key, so the receiver cannot tell a resend
+        self.idem_key = idem_key
         self.claim: queue.Claim | None = None
         self.attempts: dict[tuple[str, int], int] = {}
 
@@ -98,7 +102,8 @@ def tool_node(state: State, config: RunnableConfig) -> dict[str, Any]:
     if out["tool"] in SIDE_EFFECT_TOOLS and out["ok"]:
         key = f"{state['task_id']}:{out['step']}:{out['tool']}"
         rt.guard()
-        queue.deliver(rt.conn, key, state["task_id"], rt.worker)
+        sent = key if rt.idem_key else f"{key}:{uuid.uuid4().hex[:8]}"
+        queue.deliver(rt.conn, sent, state["task_id"], rt.worker, logical=key)
         # F3: die after the effect left the system and before LangGraph writes this step's checkpoint
         if rt.crash_prob and _draw(key) < rt.crash_prob and queue.crash_once(rt.conn, key, rt.worker):
             os._exit(137)
