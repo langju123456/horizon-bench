@@ -1,6 +1,6 @@
-# ds-flash-h60 vs ds-flash-full, ds-flash-full-offload, seed indices 0-29
+# ds-flash-h60 vs ds-flash-full, ds-flash-full-offload
 
-Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals; pass/fail moves judged by an exact McNemar test at alpha = 0.05; numeric metrics as the mean paired difference (arm minus base) with a 95% bootstrap interval over seeds (5000 resamples).
+Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals; pass/fail moves judged by an exact McNemar test at alpha = 0.05; numeric metrics as the mean paired difference (arm minus base) with a 95% bootstrap interval over seeds (3000 resamples).
 
 ## ds-flash-full (30 paired runs)
 
@@ -14,13 +14,13 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
-| time_in_band | 0.8228 | 0.9517 | +0.1289 [+0.08167, +0.1811] |
-| cost_usd | 0.005476 | 0.005926 | +0.0004495 [+0.0003054, +0.000597] |
-| tokens | 6.421e+04 | 7.4e+04 | +9794 [+6765, +1.279e+04] |
-| cache_hit_share | 0.9124 | 0.9126 | +0.0001283 [-0.002797, +0.003141] |
-| steps_per_call | 3.044 | 2.9 | -0.1441 [-0.252, -0.03832] |
+| time_in_band | 0.8228 | 0.9517 | +0.1289 [+0.08109, +0.1817] |
+| cost_usd | 0.005476 | 0.005926 | +0.0004495 [+0.000304, +0.0005982] |
+| tokens | 6.421e+04 | 7.4e+04 | +9794 [+6694, +1.279e+04] |
+| cache_hit_share | 0.9124 | 0.9126 | +0.0001283 [-0.002808, +0.003097] |
+| steps_per_call | 3.044 | 2.9 | -0.1441 [-0.2526, -0.03606] |
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
-| late_alarm_share | 0.1217 | 0.1667 | +0.045 [-0.04667, +0.1383] |
+| late_alarm_share | 0.1217 | 0.1667 | +0.045 [-0.045, +0.14] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
 | notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
 | band_after_reset | 0.57 | 0.8583 | +0.2883 [+0.17, +0.4183] |
@@ -40,16 +40,16 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
-| time_in_band | 0.8228 | 0.9878 | +0.165 [+0.1089, +0.2217] |
-| cost_usd | 0.005476 | 0.005808 | +0.000332 [+0.0001741, +0.0004913] |
-| tokens | 6.421e+04 | 6.356e+04 | -650 [-3808, +2401] |
-| cache_hit_share | 0.9124 | 0.902 | -0.01046 [-0.01385, -0.007214] |
-| steps_per_call | 3.044 | 3.519 | +0.4745 [+0.3431, +0.6049] |
+| time_in_band | 0.8228 | 0.9878 | +0.165 [+0.1095, +0.2217] |
+| cost_usd | 0.005476 | 0.005808 | +0.000332 [+0.0001741, +0.0004887] |
+| tokens | 6.421e+04 | 6.356e+04 | -650 [-3872, +2374] |
+| cache_hit_share | 0.9124 | 0.902 | -0.01046 [-0.0138, -0.00721] |
+| steps_per_call | 3.044 | 3.519 | +0.4745 [+0.3438, +0.6046] |
 | reasoning_tokens | 0 | 0 | +0 [+0, +0] |
-| late_alarm_share | 0.1217 | 0.08333 | -0.03833 [-0.1217, +0.03833] |
+| late_alarm_share | 0.1217 | 0.08333 | -0.03833 [-0.1233, +0.03671] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
 | notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
-| band_after_reset | 0.57 | 0.9633 | +0.3933 [+0.245, +0.5367] |
+| band_after_reset | 0.57 | 0.9633 | +0.3933 [+0.2483, +0.5367] |
 | delegations | 0 | 0 | +0 [+0, +0] |
 | messages_sent | 0 | 0 | +0 [+0, +0] |
 | sub_tokens | 0 | 0 | +0 [+0, +0] |
