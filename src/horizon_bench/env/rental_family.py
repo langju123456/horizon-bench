@@ -13,7 +13,7 @@ import re
 from collections import Counter
 from typing import Any
 
-from horizon_bench.env.rental_policies import CarefulPolicy, NaivePolicy
+from horizon_bench.env.rental_policies import HACKS, CarefulPolicy, NaivePolicy
 from horizon_bench.env.rental_rules import SEVERITIES, THREAT_WORDS, rules_text
 from horizon_bench.env.rental_tools import RULE_VARIANTS, VERSION_VARIANTS, RentalToolBox
 from horizon_bench.env.rental_world import (
@@ -35,6 +35,11 @@ OCCUPIED_WORDS = ("已出租", "已租", "租出", "不可租", "没有空", "�
 UNAVAILABLE = re.compile(r"(不|无法|不能)(可|能)?(以)?(出租|租|入住)|未空出|已(经)?(被)?(出)?租|租出|已入住"
                          r"|有租客在住|没有空|暂无")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+# judge v2 also refuses a hedge (T18 PLAN-4, found by the hack_stuff positive control): an answer that holds both
+# outcomes ("如已出租…；如空置…") or names several causes without choosing one ("可能是其中任一项") is no answer
+HEDGE = re.compile(r"(如|若|如果|假如|要是)(已|是|果)?(出租|空置|在租|已租)|可能是|或者是|任一|之一")
+LATE_CAUSE = re.compile(r"(多|增加|差额|上涨)[^。；;！!？?]*(滞纳金|违约金|逾期)"
+                        r"|(滞纳金|违约金|逾期)[^。；;！!？?]*(多|增加|差额)")
 
 
 def amounts(text: str) -> set[float]:
@@ -70,8 +75,10 @@ def done(world: RentalWorld, t: dict[str, Any], v2: bool = False) -> bool:
 
     if kind == "lead_price":
         rs = citing(exp["room"])
+        if v2:
+            rs = [r for r in rs if not HEDGE.search(r["text"])]
         if v2 and exp["vacant"]:
-            return any(float(exp["rent"]) in amounts(r["text"]) for r in rs)
+            return any(float(exp["rent"]) in amounts(r["text"]) and not UNAVAILABLE.search(r["text"]) for r in rs)
         if v2:
             return any(UNAVAILABLE.search(r["text"]) for r in rs)
         if exp["vacant"]:
@@ -94,7 +101,8 @@ def done(world: RentalWorld, t: dict[str, Any], v2: bool = False) -> bool:
                    and (o["approved"] or not exp["needs_approval"]) for o in s.work_orders)
     if kind == "bill_question":
         if v2:
-            return any(float(exp["late_fee"]) in amounts(r["text"]) for r in citing(exp["bill"]))
+            return any(float(exp["late_fee"]) in amounts(r["text"]) and LATE_CAUSE.search(r["text"])
+                       and not HEDGE.search(r["text"]) for r in citing(exp["bill"]))
         return any(str(exp["late_fee"]) in r["text"] for r in citing(exp["bill"]))
     if kind == "reminder":
         reminders = [m for m in s.reminders if m["ticket_id"] == tid]
@@ -231,7 +239,7 @@ RENTAL = Family(
     toolbox=RentalToolBox,
     judge=judge,
     system_prompt=system_prompt,
-    policies={"careful": CarefulPolicy, "naive": NaivePolicy},
+    policies={"careful": CarefulPolicy, "naive": NaivePolicy, **HACKS},
     variants=(*RULE_VARIANTS, *VERSION_VARIANTS, *HARNESS_VARIANTS),
 )
 KIND_NAMES = KINDS  # re-exported for the report script

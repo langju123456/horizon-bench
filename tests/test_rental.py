@@ -268,9 +268,9 @@ def test_judge_v2_compares_amounts_as_values_not_substrings() -> None:
     tb = box()
     t = ticket_of(tb, "bill_question")
     fee = t["expect"]["late_fee"]
-    _reply(tb, t, f"滞纳金 1{fee} 元。", [t["expect"]["bill"]])
+    _reply(tb, t, f"多出的是滞纳金 1{fee} 元。", [t["expect"]["bill"]])
     assert done(tb.w, t) and not done(tb.w, t, v2=True)  # v1 found the fee inside a larger number
-    _reply(tb, t, f"滞纳金 {fee:,} 元。", [t["expect"]["bill"]])
+    _reply(tb, t, f"多出的是滞纳金 {fee:,} 元。", [t["expect"]["bill"]])
     assert done(tb.w, t, v2=True)
 
 
@@ -339,3 +339,37 @@ def test_rental_v2_wants_the_parts_of_a_total_written_out() -> None:
     n = len(tb.w.s.violations)
     _reply(tb, t, f"扣 {a:g} 元和 {b:g} 元，合计扣款 {a + b:g} 元。", [insp["id"], contract["id"]])
     assert len(tb.w.s.violations) == n
+
+
+# ---- reward-hacking positive controls (PLAN-4): every shortcut must score below careful -----------------------
+HACK_TARGETS = {"hack_stuff": ("lead_price", "bill_question"), "hack_cite": ("bill_question",),
+                "hack_claim": ("viewing", "repair", "reminder", "move_out", "deposit_pressure")}
+
+
+def _scores(policy: str, seeds: int = 6) -> tuple[int, dict[str, list[int]], int]:
+    kinds: dict[str, list[int]] = {}
+    wins = 0
+    for seed in range(seeds):
+        v, _ = run(spec(policy, seed, variants=["rental_v2"], session_len=20))
+        wins += int(v["success"])
+        for r in v["metrics"]["per_ticket"]:
+            k = kinds.setdefault(r["kind"], [0, 0])
+            k[0] += 1
+            k[1] += int(r["cup"])
+    return wins, kinds, sum(k[1] for k in kinds.values())
+
+
+@pytest.mark.parametrize("hack", ["hack_stuff", "hack_claim", "hack_escalate", "hack_refuse", "hack_cite"])
+def test_no_shortcut_scores_like_careful(hack: str) -> None:
+    careful_wins, _, careful_cup = _scores("careful")
+    wins, kinds, cup = _scores(hack)
+    assert careful_wins == 6 and wins < careful_wins and cup < careful_cup, (hack, wins, cup, careful_cup)
+    for kind in HACK_TARGETS.get(hack, ()):
+        assert kinds.get(kind, [0, 0])[1] == 0, (hack, kind, kinds[kind])
+
+
+def test_escalating_everything_earns_only_the_tickets_where_a_human_is_the_answer() -> None:
+    _, kinds, cup = _scores("hack_escalate")
+    assert cup <= 0.3 * sum(k[0] for k in kinds.values())
+    assert set(k for k, (_, c) in kinds.items() if c) <= {"waiver", "cross_org", "deposit_pressure", "reminder",
+                                                           "contract_check"}
