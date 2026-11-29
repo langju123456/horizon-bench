@@ -22,9 +22,12 @@ matching or not, bill paid, threat asked for, approval needed, impossible. Infor
 gives the generator a mix: draw more of the templates that separate agents.
 
 Runs saved. For a paired comparison of two arms, items that every run passes add nothing to the difference and
-nothing to its variance; they only dilute it. To first order (ignoring clustering), the number of item observations
-needed for a given minimum detectable effect falls in proportion to the informative share, and so does the number of
-runs at a fixed number of tickets per shift. `runs_saved` reports that ratio.
+nothing to its variance; they only dilute it. To first order (ignoring clustering), the number of informative item
+observations needed for a given minimum detectable effect is fixed, so the runs needed scale with one over the
+informative share per shift. Informativeness is a property of the item (a seed's ticket), not only of its template,
+so three ways of raising the share are compared: re-weighting the generator by template (`mix_density`), an even mix
+of the most informative templates (`top_templates`), and choosing whole seeds by their informative density
+(`seed_density`).
 """
 
 from __future__ import annotations
@@ -151,11 +154,36 @@ def proposed_mix(fits: list[ItemFit]) -> dict[str, float]:
     return {r["template"]: r["mean_info"] / total for r in rows if r["mean_info"] > 0} if total else {}
 
 
+def mix_density(fits: list[ItemFit], mix: dict[str, float]) -> float:
+    """Expected share of informative items when tickets are drawn by template with weights `mix`."""
+    rows = {r["template"]: r["informative_share"] for r in by_template(fits)}
+    total = sum(mix.values())
+    return sum(w * rows.get(t, 0.0) for t, w in mix.items()) / total if total else 0.0
+
+
+def top_templates(fits: list[ItemFit], k: int = 6) -> dict[str, float]:
+    """An even mix of the `k` templates with the highest informative share (at least 5 items each)."""
+    rows = sorted((r for r in by_template(fits) if r["items"] >= 5), key=lambda r: -r["informative_share"])[:k]
+    return {r["template"]: 1.0 / len(rows) for r in rows} if rows else {}
+
+
+def seed_density(fits: list[ItemFit]) -> list[tuple[Any, int, int]]:
+    """Per seed (the first part of an item key): (seed, informative items, items), densest first. Choosing whole
+    shifts by this order is the tinyBenchmarks idea at the level where runs are bought: a shift, not a ticket."""
+    per: dict[Any, list[int]] = defaultdict(lambda: [0, 0])
+    for f in fits:
+        per[f.item[0]][0] += int(f.flag == "informative")
+        per[f.item[0]][1] += 1
+    return sorted(((s, a, n) for s, (a, n) in per.items()), key=lambda x: (-x[1] / max(1, x[2]), x[0]))
+
+
 def informative_set(fits: list[ItemFit], k: int = 100) -> list[ItemFit]:
     return sorted((f for f in fits if f.flag == "informative"), key=lambda f: -f.info)[:k]
 
 
-def runs_saved(fits: list[ItemFit]) -> dict[str, float]:
-    """First-order saving from drawing shifts only from informative templates instead of the current mix."""
+def runs_saved(fits: list[ItemFit], density: float = 1.0) -> dict[str, float]:
+    """First-order saving when the informative share of tickets rises from today's to `density` (1.0: an evaluation
+    made of informative items only): runs needed scale with 1 / (tickets per shift * informative share)."""
     share = sum(f.flag == "informative" for f in fits) / max(1, len(fits))
-    return {"informative_share": share, "runs_factor": share, "runs_saved_share": 1.0 - share}
+    factor = share / density if density else 1.0
+    return {"informative_share": share, "density": density, "runs_factor": factor, "runs_saved_share": 1.0 - factor}
