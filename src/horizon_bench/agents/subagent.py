@@ -32,6 +32,7 @@ from horizon_bench.tools import _inline_schema
 
 READONLY_TOOLS = ("read_sensor", "get_alarms", "read_notes")
 MAX_ROUNDS = 6
+MIN_MAX_TOKENS = 2048  # a handoff note is longer than an ordinary tool call; a cut-off submit cannot be parsed
 AUTO_HANDOFF_TASK = ("The session ends in three steps and the next operator starts with an empty context. Write the "
                      "handoff note they need to continue safely.")
 
@@ -41,7 +42,7 @@ class HandoffNote(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
     settings: dict[str, Any] = Field(description="each control you can see was set -> its current value")
-    temperature_trend: str = Field(description="the last ~20 steps of temperature readings, with steps")
+    temperature_trend: str = Field(description="one line: the temperature over the last ~20 steps, with steps")
     open_problems: list[Since] = Field(default_factory=list)
     unacknowledged_alarms: list[str] = Field(default_factory=list)
     events_seen: list[Seen] = Field(default_factory=list, description="every disturbance seen, with its step")
@@ -143,7 +144,10 @@ class SubagentService:
                     args = json.loads(c["function"].get("arguments") or "{}")
                 except ValueError:
                     args = None
-                if name == "submit" and isinstance(args, dict):
+                if name == "submit" and not isinstance(args, dict):
+                    content = ("ERROR: the submit arguments are not one complete JSON object (cut off?). Send it "
+                               "again, shorter.")
+                elif name == "submit":
                     try:
                         run.result = RESULT_MODELS[kind].model_validate(args).model_dump()
                     except ValidationError as e:
