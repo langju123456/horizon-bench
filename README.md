@@ -1,4 +1,7 @@
-# horizon-bench
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/hero-dark.svg" />
+  <img src="docs/img/hero-light.svg" alt="horizon-bench: long-horizon, tool-using agents, judged only on hidden true state. Judge kappa 0.41 to 0.97; round three +11 points; three durable backends on one fault suite; 74% of failed tickets still finishable." width="100%" />
+</picture>
 
 A deterministic test bench for **long-horizon, tool-using LLM agents**. An agent works a whole shift through tool
 calls: it runs a simulated chemical reactor, or works a rental operator's day of tenant tickets. Every policy meets
@@ -52,6 +55,11 @@ flowchart LR
   which hits arms run side by side unevenly. Calls now wait and resend (`53ddc15`).
 
 ## 2. Harness mechanisms, measured
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/effects-dark.svg" />
+  <img src="docs/img/effects-light.svg" alt="Forest plot of eight harness changes on rental tickets done under policy, with 95% intervals: round three +11.1 points, one subagent per ticket -28.0 points, the rest not distinguishable from zero." width="100%" />
+</picture>
 
 Same models, same seeds, paired.
 
