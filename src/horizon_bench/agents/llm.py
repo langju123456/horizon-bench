@@ -45,13 +45,18 @@ class LLMConfig:
     no_think: bool = False  # thinking off: reasoning_effort none, plus Qwen3's /no_think text switch
     tool_observation: Literal["escaped", "unicode", "business"] = "escaped"
     submission: Literal["auto", "fields", "evidence", "grounded", "reminder", "task_tools"] = "auto"
+    # DeepSeek-style switch sent as {"thinking": {"type": ...}}; "auto" sends nothing (the server default applies,
+    # which for DeepSeek's current models is thinking ON, billed as such).
+    thinking: Literal["auto", "enabled", "disabled"] = "auto"
+    reasoning_effort: str | None = None  # sent as-is when set (DeepSeek: low / high / max)
 
     def to_dict(self) -> dict[str, Any]:
         settings = asdict(self)
-        if self.tool_observation == "escaped":
-            settings.pop("tool_observation")  # Existing saved runs and their default setting stay identical.
-        if self.submission == "auto":
-            settings.pop("submission")
+        # Options left at their defaults are not stored, so existing saved runs keep an identical spec.
+        for key, default in (("tool_observation", "escaped"), ("submission", "auto"), ("thinking", "auto"),
+                             ("reasoning_effort", None)):
+            if settings[key] == default:
+                settings.pop(key)
         return settings
 
 
@@ -213,6 +218,10 @@ class LLMAgent(Policy):
         if c.no_think:
             # Recent Ollama ignores the /no_think text switch; reasoning_effort "none" is its documented off switch.
             payload["reasoning_effort"] = "none"
+        if c.thinking != "auto":
+            payload["thinking"] = {"type": c.thinking}
+        if c.reasoning_effort is not None:
+            payload["reasoning_effort"] = c.reasoning_effort
         current = fingerprint(self.tools, st["messages"])
         _, shared_chars = shared_prefix(st.get("prefix"), current)
         prefix_break = classify(st.get("prefix"), current, trimmed=bool(st.get("trimmed")),
@@ -257,6 +266,11 @@ class LLMAgent(Policy):
             calls.append({"id": call_id, "tool": str(fn.get("name") or ""), "args": args, "error": err,
                           "raw": fn.get("arguments") if isinstance(fn.get("arguments"), str) else json.dumps(args)})
         assistant: dict[str, Any] = {"role": "assistant", "content": content}
+        if msg.get("reasoning_content"):
+            # DeepSeek in thinking mode with tools requires every earlier turn's reasoning_content to be sent back
+            # (a missing one is a 400); servers that do not use it ignore the field.
+            assistant["reasoning_content"] = msg["reasoning_content"]
+            meta["reasoning_chars"] = len(msg["reasoning_content"])
         if calls:
             assistant["tool_calls"] = [{"id": x["id"], "type": "function",
                                         "function": {"name": x["tool"], "arguments": x["raw"] or "{}"}} for x in calls]

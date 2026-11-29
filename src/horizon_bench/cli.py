@@ -48,6 +48,9 @@ def _store(args: argparse.Namespace) -> Store:
 
 
 def _api_key(args: argparse.Namespace) -> str | None:
+    key_file = getattr(args, "api_key_file", None)
+    if key_file:  # read at run time, never stored in the run spec, the trace or the manifest
+        return Path(key_file).expanduser().read_text().strip() or None
     return getattr(args, "api_key", None) or os.environ.get("HB_API_KEY") or os.environ.get("OPENAI_API_KEY")
 
 
@@ -85,9 +88,11 @@ def cmd_run(args: argparse.Namespace) -> int:
                         wall_time_s=args.wall_time, context_budget_tokens=args.context_budget,
                         keep_last_messages=args.keep_last_messages,
                         temperature=args.temperature, no_think=args.no_think,
-                        tool_observation=args.tool_observation, submission=args.submission).to_dict()
+                        tool_observation=args.tool_observation, submission=args.submission,
+                        thinking=args.thinking, reasoning_effort=args.reasoning_effort).to_dict()
     prices = load_prices(args.prices)
     successes = total = 0
+    spent = 0.0
     for policy in policies:
         for tools in _csv(args.tools):
             for horizon in [int(h) for h in _csv(args.horizon)]:
@@ -104,6 +109,11 @@ def cmd_run(args: argparse.Namespace) -> int:
                     if status == "done" and not args.overwrite:
                         print(f"skip {spec.run_id}: done (use --overwrite to run it again)")
                         continue
+                    if args.budget_usd is not None and spent >= args.budget_usd:
+                        print(f"budget reached: ${spent:.4f} of ${args.budget_usd:.2f}; {spec.run_id} and the "
+                              "rest of this batch were not started", flush=True)
+                        print(f"{successes}/{total} runs succeeded")
+                        return 3
                     if status == "running" and not args.overwrite:
                         print(f"resume {spec.run_id}: it was interrupted", flush=True)
                         stored = store.spec(spec.run_id)
@@ -111,13 +121,36 @@ def cmd_run(args: argparse.Namespace) -> int:
                     else:
                         v = runner.start(spec, make_policy(spec, api_key=_api_key(args)), overwrite=args.overwrite)
                     successes, total = successes + v["success"], total + 1
+                    spent += float((v.get("usage") or {}).get("cost_usd", 0.0))
                     lost = v["onset_step"] is not None
                     onset = f"onset {v['onset_cause']}@{v['onset_step']}" if lost else "in control"
                     status = "ok  " if v["success"] else "FAIL"
                     failed = ",".join(v["failed"]) or "-"
                     print(f"{status} {spec.run_id}  end={v['end_reason']}  {onset}  failed={failed}", flush=True)
     if total:
-        print(f"{successes}/{total} runs succeeded")
+        print(f"{successes}/{total} runs succeeded" + (f", ${spent:.4f} spent" if spent else ""))
+    return 0
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    from horizon_bench.compare import compare
+
+    text = compare(_store(args), args.base, args.arm, alpha=args.alpha, resamples=args.resamples)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(text + "\n")
+        print(f"wrote {args.out}")
+    else:
+        print(text)
+    return 0
+
+
+def cmd_power(args: argparse.Namespace) -> int:
+    from horizon_bench.stats import n_per_arm
+
+    n = n_per_arm(args.p_base, args.p_arm, alpha=args.alpha, power=args.power)
+    print(f"{n} seeds per arm to tell {args.p_base:.2f} from {args.p_arm:.2f} "
+          f"(two-sided alpha {args.alpha}, power {args.power}; unpaired formula, an upper bound for a paired design)")
     return 0
 
 
@@ -305,13 +338,36 @@ def build_parser() -> argparse.ArgumentParser:
                    help="how the model reads tool results; recorded tool evidence is always preserved")
     r.add_argument("--no-think", action="store_true",
                    help="Qwen3 only: add the /no_think switch (recorded in the run spec)")
-    r.add_argument("--prices", default=None, help='JSON {"model": [usd_per_1M_in, usd_per_1M_out]}')
+    r.add_argument("--thinking", choices=["auto", "enabled", "disabled"], default="auto",
+                   help='send {"thinking": {"type": ...}} (DeepSeek); auto sends nothing (server default)')
+    r.add_argument("--reasoning-effort", default=None, help="sent as-is when set (DeepSeek: low, high, max)")
+    r.add_argument("--api-key-file", default=None, help="read the key from this file at run time; never stored")
+    r.add_argument("--prices", default=None,
+                   help='JSON {"model": [usd_per_1M_in, usd_per_1M_out(, usd_per_1M_cache_hit_in)]}')
+    r.add_argument("--budget-usd", type=float, default=None,
+                   help="stop starting new runs in this batch once the runs so far have cost this much")
     _otel_args(r)
     r.set_defaults(fn=cmd_run)
+
+    c = sub.add_parser("compare", help="a base batch against arm batches, paired by seed, with intervals")
+    c.add_argument("--base", required=True)
+    c.add_argument("--arm", action="append", required=True, help="repeatable")
+    c.add_argument("--alpha", type=float, default=0.05)
+    c.add_argument("--resamples", type=int, default=10_000)
+    c.add_argument("--out", default=None, help="write markdown here instead of printing it")
+    c.set_defaults(fn=cmd_compare)
+
+    pw = sub.add_parser("power", help="seeds per arm needed to tell two success rates apart")
+    pw.add_argument("--p-base", type=float, required=True)
+    pw.add_argument("--p-arm", type=float, required=True)
+    pw.add_argument("--alpha", type=float, default=0.05)
+    pw.add_argument("--power", type=float, default=0.8)
+    pw.set_defaults(fn=cmd_power)
 
     s = sub.add_parser("resume", help="continue a killed run from its last checkpoint")
     s.add_argument("run_id")
     s.add_argument("--api-key", default=None)
+    s.add_argument("--api-key-file", default=None)
     _otel_args(s)
     s.set_defaults(fn=cmd_resume)
 

@@ -21,8 +21,9 @@ Two numbers per call, kept apart because they mean different things:
   depend on the server, so it can be compared across servers and runs. Whole messages only, so it is a lower
   bound on what a token-level cache can reuse.
 * ``cached_tokens`` is what the server says it reused, when it says it: ``usage.prompt_tokens_details.cached_tokens``
-  (OpenAI, vLLM with ``--enable-prompt-tokens-details``, recent llama.cpp server) or ``usage.cache_read_input_tokens``
-  (Anthropic-style). Ollama's OpenAI-compatible endpoint does not report it; there the effect shows in latency:
+  (OpenAI, vLLM with ``--enable-prompt-tokens-details``, recent llama.cpp server), ``usage.cache_read_input_tokens``
+  (Anthropic-style) or ``usage.prompt_cache_hit_tokens`` (DeepSeek, which also reports the miss count).
+  Ollama's OpenAI-compatible endpoint does not report it; there the effect shows in latency:
   compare calls after ``append`` with calls after a break (``hb report`` does).
 """
 
@@ -79,4 +80,6 @@ def reported_cached_tokens(usage: dict[str, Any] | None) -> int | None:
         return int(details["cached_tokens"])
     if usage.get("cache_read_input_tokens") is not None:
         return int(usage["cache_read_input_tokens"])
+    if usage.get("prompt_cache_hit_tokens") is not None:  # DeepSeek: hit + miss = prompt_tokens
+        return int(usage["prompt_cache_hit_tokens"])
     return None
