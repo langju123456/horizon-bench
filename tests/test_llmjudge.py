@@ -77,6 +77,7 @@ def test_ticket_steps_credit_lookups_to_the_next_ticket_call():
     assert [r["tool"] for r in t1] == ["get_room", "reply", "reply"]
     assert [r["tool"] for r in lj.ticket_steps(recs, "T2")] == ["find_contract", "draft_deposit_settlement"]
     assert lj.reply_chars(t1) == 7
+    assert lj.reply_chars([{"tool": "reply", "args": "not json"}]) == 0
 
 
 def test_call_retries_rate_limit_then_reads_answer():

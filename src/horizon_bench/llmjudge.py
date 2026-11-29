@@ -176,7 +176,9 @@ def reply_chars(steps: Iterable[dict[str, Any]]) -> int:
     """Length of everything the agent wrote to people on this ticket (verbosity bias)."""
     n = 0
     for r in steps:
-        a = r.get("args") or {}
+        a = r.get("args")
+        if not isinstance(a, dict):  # arguments the model sent as unparseable text
+            continue
         for k in ("text", "reason", "value"):
             if isinstance(a.get(k), str):
                 n += len(a[k])
