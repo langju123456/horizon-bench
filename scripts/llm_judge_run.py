@@ -3,6 +3,7 @@
     python scripts/llm_judge_run.py build            # items + per-ticket views, from the stored runs
     python scripts/llm_judge_run.py jury             # AgentRewardBench prompt, three judges, all items
     python scripts/llm_judge_run.py sa               # Simulated Annotators, calibration, cascade Flash > Pro
+    python scripts/llm_judge_run.py retry            # re-ask unparsed jury answers with a longer limit
 
 Keys are read from ~/.horizon-bench/{deepseek,siliconflow}.key only. Each phase caps its own DeepSeek spend
 (--budget-usd; the plan splits $3 as jury 1, sa 2) and the whole ds- spend must stay under the experiment cap
@@ -303,6 +304,25 @@ def jury(args: argparse.Namespace, store: Store) -> None:
     run_calls(tasks, cache, js, args.budget_usd, store.spend("ds-")[0], args.ds_cap)
 
 
+def retry(args: argparse.Namespace, store: Store) -> None:
+    """Re-ask, with a longer answer limit, every jury call whose answer did not parse (most ran out of tokens in
+    the reasoning). AgentRewardBench allowed 1024 completion tokens; the first pass allowed 700."""
+    items, views = load_items()
+    js, cache = judges(), Cache(WORK / "cache-jury-retry.jsonl")
+    first = Cache(WORK / "cache-jury.jsonl")
+    rules = rules_text()
+    keys = {i["key"]: i for i in items}
+    tasks = []
+    for r in first.rows.values():
+        if lj.parse_judgment(r.get("text", ""))["success"] is not None:
+            continue
+        msgs = lj.judge_messages(views[r["item"]], rules)
+        tasks.append((f"arb-long|{r['judge']}|{r['item']}|{sha(msgs)}", r["judge"], "arb", msgs, 1400,
+                      {"item": r["item"], "retry": True}))
+    print(f"{len(tasks)} unparsed answers to re-ask ({len(keys)} items)")
+    run_calls(tasks, cache, js, args.budget_usd, store.spend("ds-")[0] + first.ds_cost(), args.ds_cap)
+
+
 def demo_sets(items: list[dict[str, Any]], views: dict[str, lj.TicketView]) -> list[list[tuple[lj.TicketView, bool]]]:
     """N annotators, each with its own fixed K examples from the demo pool (Trust or Escalate, §2.2)."""
     pool = [(views[i["key"]], i["gt_success"]) for i in items if i["part"] == "demo"]
@@ -362,7 +382,7 @@ def sa(args: argparse.Namespace, store: Store) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("phase", choices=("build", "jury", "sa"))
+    ap.add_argument("phase", choices=("build", "jury", "sa", "retry"))
     ap.add_argument("--runs-dir", default="runs")
     ap.add_argument("--budget-usd", type=float, default=3.0)
     ap.add_argument("--ds-cap", type=float, default=35.0)
@@ -372,7 +392,7 @@ def main() -> None:
         if args.phase == "build":
             build(store)
         else:
-            {"jury": jury, "sa": sa}[args.phase](args, store)
+            {"jury": jury, "sa": sa, "retry": retry}[args.phase](args, store)
     except Budget:
         print("stopped at the budget; cached results are kept", flush=True)
         sys.exit(3)
