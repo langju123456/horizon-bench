@@ -261,14 +261,17 @@ def main() -> None:
     L.append("")
 
     # disagreements
-    dis = [i for i in test if (v := vote(i["key"], "success")) is not None and v != i["gt_success"]]
+    dis_all = [i for i in items if i["part"] in ("test", "other")
+               and (v := vote(i["key"], "success")) is not None and v != i["gt_success"]]
+    dis = [i for i in dis_all if i["part"] == "test"]
     read = {r["key"]: r for r in rows(R.OUT / "disagreements-read.jsonl")}
     tally = Counter(r["verdict"] for r in read.values())
     L += ["## 5. Where the jury and the code disagree on success (test)", "",
           f"{len(dis)} tickets: jury says done where the code says not done on "
           f"{sum(1 for i in dis if not i['gt_success'])}, the reverse on {sum(1 for i in dis if i['gt_success'])}. "
           f"Read and classified: {len(read)} (reader: Claude, reading the full ticket view and the system's records). "
-          f"Verdicts: {dict(tally)}. Every one is listed in [disagreements.md](disagreements.md).", ""]
+          f"Verdicts: {dict(tally)}. Every one is listed in [disagreements.md](disagreements.md), with the "
+          f"{len(dis_all) - len(dis)} disagreements on other-family agents after them.", ""]
     if read:
         cats = Counter(r.get("category", "-") for r in read.values())
         L += ["| category | tickets |", "| --- | --- |", *[f"| {c} | {n} |" for c, n in cats.most_common()], ""]
@@ -276,11 +279,11 @@ def main() -> None:
           f"annotators ${sum(v for (n, _), v in sa_cost.items() if n in ('flash', 'pro')):.3f}.", ""]
     (R.OUT / "results.md").write_text("\n".join(L) + "\n")
 
-    D = ["# Jury vs code disagreements on success (test)", "",
+    D = ["# Jury vs code disagreements on success (test, then other-family agents)", "",
          "Each entry: the reference, each jury judge's answer and reasoning, and what the judge saw.", ""]
-    for i in sorted(dis, key=lambda x: (x["kind"], x["key"])):
+    for i in sorted(dis_all, key=lambda x: (x["part"] != "test", x["kind"], x["key"])):
         v = views[i["key"]]
-        D += [f"## {i['key']} ({i['kind']})", "",
+        D += [f"## {i['key']} ({i['kind']}, {i['part']})", "",
               f"Code: {'done' if i['gt_success'] else 'not done'}. Jury: "
               + ", ".join(f"{j} {arb.get((j, i['key']), {}).get('success')}" for j in JURY), ""]
         r = read.get(i["key"])
