@@ -34,7 +34,7 @@ from horizon_bench.events import payload_sha256
 from horizon_bench.family import Family
 from horizon_bench.prefix_cache import classify, fingerprint, reported_cached_tokens, shared_prefix
 from horizon_bench.spec import RunSpec
-from horizon_bench.tools import HARNESS_VARIANTS
+from horizon_bench.tools import TODO_VARIANTS
 
 SUMMARY_KEY = "context_summary"
 
@@ -61,15 +61,23 @@ class LLMConfig:
     reasoning_effort: str | None = None  # sent as-is when set (DeepSeek: low / high / max)
     compaction: Literal["window", "micro", "summary"] = "window"  # see horizon_bench.compaction
     micro_keep_tool_results: int = 8  # micro: the newest K tool results keep their text
+    # Run at most this many of the tool calls in one reply; the rest are answered "not run" and take no step.
+    # None: run them all, one per step (a model that sends five reads spends five steps before it sees one).
+    calls_per_reply: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         settings = asdict(self)
         # Options left at their defaults are not stored, so existing saved runs keep an identical spec.
         for key, default in (("tool_observation", "escaped"), ("submission", "auto"), ("thinking", "auto"),
-                             ("reasoning_effort", None), ("compaction", "window"), ("micro_keep_tool_results", 8)):
+                             ("reasoning_effort", None), ("compaction", "window"), ("micro_keep_tool_results", 8),
+                             ("calls_per_reply", None)):
             if settings[key] == default:
                 settings.pop(key)
         return settings
+
+
+SKIPPED_CALL = ("NOT RUN: this harness runs only the first {limit} tool call(s) of a reply, so this call was not "
+                "executed and took no step. Decide the next call after reading the result above.")
 
 
 def todo_text(items: list[dict[str, Any]]) -> str:
@@ -100,7 +108,7 @@ class LLMAgent(Policy):
         self.system = family.system_prompt(spec) + (
             "\nEach tool result is JSON {\"step\": <step the call ran at>, \"result\": ...}.")
         self.tools = family.toolbox.specs(spec.variants)
-        self.todo_on = bool(set(spec.variants) & set(HARNESS_VARIANTS))
+        self.todo_on = bool(set(spec.variants) & set(TODO_VARIANTS))
         self.harness: dict[str, Any] = {}  # the harness view of the current step (Observation.harness)
         if self.cfg.submission != "auto" and family.name != "annual_handoff":
             raise ValueError("submission strategies are scoped to annual_handoff")
@@ -195,6 +203,12 @@ class LLMAgent(Policy):
                                  ensure_ascii=self.cfg.tool_observation == "escaped")
             self._append({"role": "tool", "tool_call_id": pending["id"], "name": pending["name"],
                           "content": content + (f"\n{warn}" if warn else "")})
+            if not st["queue"] and st.get("skipped"):
+                # every call of the reply needs an answer; the ones over the limit say they did not run
+                for x in st.pop("skipped"):
+                    self._append({"role": "tool", "tool_call_id": x["id"], "name": x["name"],
+                                  "content": json.dumps({"step": None, "result": SKIPPED_CALL.format(
+                                      limit=self.cfg.calls_per_reply)})})
         elif st["nudge"] or warn:
             text = f"(now step {obs.step}) "
             text += "You replied without a tool call, so a step passed with no action. " if st["nudge"] else ""
@@ -413,6 +427,11 @@ class LLMAgent(Policy):
             st["actions"] += 1
             st["nudge"] = True
             return Action(None, meta={**meta, "note": content[:200]})
+        limit = c.calls_per_reply
+        if limit and len(calls) > limit:
+            st["skipped"] = [{"id": x["id"], "name": x["tool"]} for x in calls[limit:]]
+            meta["calls_skipped"] = len(calls) - limit
+            calls = calls[:limit]
         st["queue"] = [{k: x[k] for k in ("id", "tool", "args", "error")} for x in calls[1:]]
         return self._emit(calls[0], meta)
 

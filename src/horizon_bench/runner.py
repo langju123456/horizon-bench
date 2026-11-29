@@ -28,7 +28,7 @@ KILL_ENV = "HB_FAULT_KILL_AT_STEP"  # fault injection: SIGKILL this process afte
 CACHE_FIELDS = ("prefix_reuse_tokens", "prefix_break", "cached_tokens")  # see horizon_bench.prefix_cache
 # Fields a step record has only when the model call measured them, so older records keep their exact shape.
 OPTIONAL_FIELDS = (*CACHE_FIELDS, "reasoning_chars", "reasoning_tokens", "request_sha256", "compaction",
-                   "compaction_error")
+                   "compaction_error", "calls_skipped")
 
 
 class SimulatedCrash(RuntimeError):
