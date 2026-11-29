@@ -30,7 +30,7 @@ SEEDS_SIDE="${HB_SEEDS_SIDE:-10}"
 SEEDS_LEVER="${HB_SEEDS_LEVER:-60}"  # PLAN-2: indices 0-29 were seen while designing the levers, 30-59 decide
 # every cell of reports/deepseek/PLAN.md and PLAN-2.md; a finished run is skipped, so rerunning adds only what is
 # missing. cell@LO-HI runs seed indices LO..HI-1 of a cell, so one slow cell can use two lanes.
-LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo@0-30|flash-todo@30-60 flash-todo-noremind|flash-deadline flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-one@0-30|flash-one@30-60|flash-one-deadline@0-30|flash-one-deadline@30-60|flash-think pro-h60 flash-summary flash-micro flash-nocompact|flash-ts-prefix|flash-ts-suffix|flash-tool-shuffle|flash-delegate|flash-autohandoff|flash-split|flash-split-k8|flash-full|flash-full-offload|pro-full|pro-full-offload|flash-full-90|flash-full-pf|flash-full-pq|flash-full-120|flash-full-pf2|flash-full-pq-120|flash-full-ab-budget|flash-full-ab-reflect|flash-full-ab-no-alarm-text|flash-full-180|flash-code-180|mem-base|mem-notes|mem-search|mem-check|mem-cite|mem-ledger|mem-all|mem-complete|mem-autofill|mem3-base|mem3-complete|mem3-pro-base|mem3-pro-complete}"
+LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo@0-30|flash-todo@30-60 flash-todo-noremind|flash-deadline flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-one@0-30|flash-one@30-60|flash-one-deadline@0-30|flash-one-deadline@30-60|flash-think pro-h60 flash-summary flash-micro flash-nocompact|flash-ts-prefix|flash-ts-suffix|flash-tool-shuffle|flash-delegate|flash-autohandoff|flash-split|flash-split-k8|flash-full|flash-full-offload|pro-full|pro-full-offload|flash-full-90|flash-full-pf|flash-full-pq|flash-full-120|flash-full-pf2|flash-full-pq-120|flash-full-ab-budget|flash-full-ab-reflect|flash-full-ab-no-alarm-text|flash-full-180|flash-code-180|mem-base|mem-notes|mem-search|mem-check|mem-cite|mem-ledger|mem-all|mem-complete|mem-autofill|mem3-base|mem3-complete|mem3-pro-base|mem3-pro-complete|flash-code-preempt-180}"
 # the salt of the qwen3:8b runs: only the same salt gives the same eval seeds, so a different one stops the run
 EXPECTED_SALT="bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e"
 
@@ -159,6 +159,8 @@ cell_args() {  # hb run arguments of one cell, after the common ones
     # T16 (reports/t16-code-actions/PLAN.md): JSON against code actions, eval seeds 150-179
     flash-full-180)     echo "$flash --horizon 60 --split eval --seeds 180 --seed-from 150 --variant tool_hint,deadline" ;;
     flash-code-180)     echo "$flash --horizon 60 --split eval --seeds 180 --seed-from 150 --variant tool_hint,deadline --action-mode code" ;;
+    # T16 round two (reports/t16-code-actions/PLAN-2.md): code actions with preemption, same seeds
+    flash-code-preempt-180) echo "$flash --horizon 60 --split eval --seeds 180 --seed-from 150 --variant tool_hint,deadline --action-mode code --code-preempt" ;;
     # T17 (reports/t17-report-memory/PLAN.md): report memory, eval seeds 180-209
     mem-*)              local m="${1#mem-}" v="tool_hint,deadline"
                         case "$m" in base) ;; all) v="$v,mem_notes,mem_search,mem_check,mem_cite" ;; *) v="$v,mem_$m" ;; esac
@@ -257,6 +259,8 @@ summarize() {
   CMP_SEEDS="210:240" OUT="reports/t17-report-memory" compare_if memory-3-flash.md ds-mem3-base ds-mem3-complete
   CMP_SEEDS="210:240" OUT="reports/t17-report-memory" compare_if memory-3-pro.md ds-mem3-pro-base ds-mem3-pro-complete
   CMP_SEEDS="150:180" OUT="reports/t16-code-actions" compare_if json-vs-code.md ds-flash-full-180 ds-flash-code-180
+  CMP_SEEDS="150:180" OUT="reports/t16-code-actions" compare_if preempt-vs-code.md ds-flash-code-180 ds-flash-code-preempt-180
+  CMP_SEEDS="150:180" OUT="reports/t16-code-actions" compare_if preempt-vs-json.md ds-flash-full-180 ds-flash-code-preempt-180
   CMP_SEEDS="90:120" OUT="reports/t11-profiles" compare_if ablation-vs-none.md ds-flash-full-120 ds-flash-full-ab-budget ds-flash-full-ab-reflect ds-flash-full-ab-no-alarm-text
   CMP_SEEDS="90:120" OUT="reports/t11-profiles" compare_if ablation-vs-whole.md ds-flash-full-pq-120 ds-flash-full-ab-budget ds-flash-full-ab-reflect ds-flash-full-ab-no-alarm-text
   OUT="reports/t10-harness-vs-model" compare_if pro-vs-flash-plain.md ds-flash-h60 ds-pro-h60
