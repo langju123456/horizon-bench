@@ -1,0 +1,40 @@
+{
+  "alpha": 0.1,
+  "delta": 0.1,
+  "N": 3,
+  "K": 3,
+  "order": [
+    "flash",
+    "pro"
+  ],
+  "judges": {
+    "flash": {
+      "threshold": null,
+      "covered": 0,
+      "errors": 0,
+      "n_cal": 207,
+      "trace": [
+        [
+          1.0,
+          166,
+          21,
+          0.1660535727830047
+        ]
+      ]
+    },
+    "pro": {
+      "threshold": null,
+      "covered": 0,
+      "errors": 0,
+      "n_cal": 207,
+      "trace": [
+        [
+          1.0,
+          174,
+          14,
+          0.11362769954430506
+        ]
+      ]
+    }
+  }
+}
