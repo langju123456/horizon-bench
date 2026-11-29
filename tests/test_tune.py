@@ -79,3 +79,15 @@ def test_the_proposer_sees_raw_dev_steps_and_the_registry() -> None:
     req = proposer_request(HarnessProfile(), [d], [])
     assert set(req["middleware_registry"]) >= {"pre_finish_review", "loop_detection"}
     assert req["current_profile"] == {} and req["failures"] == [d]
+
+
+def test_proposer_replies_are_parsed_with_or_without_a_fence_and_a_rerun_skips_done_seeds(tmp_path: Path) -> None:
+    from horizon_bench.tune import parse_json_object
+
+    assert parse_json_object('```json\n{"a": {"b": 1}}\n``` done') == {"a": {"b": 1}}
+    assert parse_json_object("no object here") is None
+    store, seen = Store(":memory:"), []
+    cfg = TuneConfig(name="t-again", out=tmp_path, dev_seeds=2, max_iters=0)
+    tune(cfg, store, scripted([], []), fake_runs(store, seen))
+    tune(cfg, store, scripted([], []), fake_runs(store, seen))
+    assert seen == [("t-again-it0", [0, 1])]  # the second call found both seeds done

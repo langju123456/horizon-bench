@@ -169,8 +169,19 @@ def write_profile(out: Path, it: int, prof: HarnessProfile) -> tuple[Path, str]:
     return d, key
 
 
-def tune(cfg: TuneConfig, store: Store, propose: Proposer, run_cell: RunCell) -> HarnessProfile:
+def _missing(store: Store, batch: str, seeds: list[int]) -> list[int]:
+    have = {spec.seed_index for spec, _ in store.runs([batch])}
+    return [s for s in seeds if s not in have]
+
+
+def tune(cfg: TuneConfig, store: Store, propose: Proposer, run_all: RunCell) -> HarnessProfile:
+    """Resumable: a cell runs only the seeds its batch does not have yet."""
     cfg.out.mkdir(parents=True, exist_ok=True)
+
+    def run_cell(batch: str, d: Path, key: str, seeds: list[int]) -> None:
+        if todo := _missing(store, batch, seeds):
+            run_all(batch, d, key, todo)
+
     log = cfg.out / "tune-log.jsonl"
     current = resolve(cfg.base_key, cfg.base_dir)[0] if cfg.base_key else HarnessProfile()
     dev = list(range(cfg.dev_seeds))
@@ -192,6 +203,7 @@ def tune(cfg: TuneConfig, store: Store, propose: Proposer, run_cell: RunCell) ->
         raw = propose(proposer_request(current, fails, cfg.history))
         cand, why = check_proposal(raw, current, {f["seed"] for f in fails})
         line["rationale"], line["target_check"] = raw.get("rationale"), raw.get("target_check")
+        line.update({k: raw[k] for k in ("proposer_usage", "proposer_finish_reason", "proposer_reply") if k in raw})
         if cand is None:
             line.update(outcome="rejected", reason=why)
         else:
@@ -240,7 +252,21 @@ def subprocess_runner(run_args: list[str], lanes: int = 4, runs_dir: str = "runs
     return run
 
 
-def chat_proposer(base_url: str, model: str, api_key: str, max_tokens: int = 4096) -> Proposer:
+def parse_json_object(text: str) -> dict[str, Any] | None:
+    """The first JSON object in a reply, with or without a ```json fence around it."""
+    start = text.find("{")
+    while start != -1:
+        try:
+            out, _ = json.JSONDecoder().raw_decode(text[start:])
+        except json.JSONDecodeError:
+            start = text.find("{", start + 1)
+            continue
+        return out if isinstance(out, dict) else None
+    return None
+
+
+def chat_proposer(base_url: str, model: str, api_key: str, max_tokens: int = 16384) -> Proposer:
+    """One chat call per iteration. A reasoning model spends part of max_tokens thinking, hence the large default."""
     import httpx
 
     def propose(request: dict[str, Any]) -> dict[str, Any]:
@@ -248,14 +274,16 @@ def chat_proposer(base_url: str, model: str, api_key: str, max_tokens: int = 409
                 "response_format": {"type": "json_object"},
                 "messages": [{"role": "system", "content": "You tune agent harness profiles. Reply with JSON only."},
                              {"role": "user", "content": json.dumps(request, ensure_ascii=False)}]}
-        r = httpx.post(base_url.rstrip("/") + "/chat/completions", json=body, timeout=180,
+        r = httpx.post(base_url.rstrip("/") + "/chat/completions", json=body, timeout=600,
                        headers={"Authorization": f"Bearer {api_key}"})
         r.raise_for_status()
-        text = r.json()["choices"][0]["message"]["content"]
-        try:
-            out = json.loads(text)
-        except json.JSONDecodeError:
-            return {"rationale": "the proposer did not return JSON", "raw": text[:500]}
-        return out if isinstance(out, dict) else {"rationale": "the proposer did not return an object"}
+        data = r.json()
+        choice = data["choices"][0]
+        text = choice["message"].get("content") or ""
+        meta = {"proposer_usage": data.get("usage"), "proposer_finish_reason": choice.get("finish_reason")}
+        out = parse_json_object(text)
+        if out is None:
+            return {"rationale": "the proposer did not return a JSON object", "proposer_reply": text[:800], **meta}
+        return {**out, **meta}
 
     return propose
