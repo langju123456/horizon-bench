@@ -364,7 +364,9 @@ def system_prompt(spec: RunSpec) -> str:
         extra += ("\nThe data tools refuse expressions that read days after the one being ranked, or fields dated "
                   "before the information was public, and say why.")
     return f"""You are a quantitative researcher. Find one factor that ranks {qm.N_STOCKS} stocks by their return \
-over the next {qm.FWD} trading days, and submit it with a report.
+over the next {qm.FWD} trading days, and submit it with a report. A higher factor value must mean a higher expected \
+return: the score is the factor's rank IC on the test days, so a factor that ranks the wrong way scores negative \
+(negate it).
 
 Data: trading days 0-{qm.VALID_END - 1}; training days 0-{qm.TRAIN_END - 1}, validation days \
 {qm.TRAIN_END}-{qm.VALID_END - 1}. The days after that are a held-out test period: no tool returns them, and your \
