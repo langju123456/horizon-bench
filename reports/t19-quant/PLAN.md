@@ -121,3 +121,8 @@ trading, moomoo paper account locked to the simulated environment) and S4 (traje
 - Look-Ahead-Bench, arXiv 2601.13770; Can LLM-based Financial Investing Strategies Outperform the Market in Long
   Run?, arXiv 2505.07078 (survivorship, look-ahead and data-snooping biases).
 - Qlib Alpha158 (microsoft/qlib) for the operator set; CodeAct, Wang et al., ICML 2024, for code actions.
+
+**Amendment before any eval run (2026-11-29)**: one Flash smoke run on dev seed 0 submitted a factor with a
+negative rank IC on validation (-0.079) and test (-0.054): the prompt said "ranks stocks by their return" without
+saying which way. The prompt now says a higher factor value must mean a higher expected return and that the score
+is the test rank IC. Task definition only; no harness variant changed.
