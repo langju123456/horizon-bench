@@ -73,13 +73,14 @@ class Activities:
     async def send_effect(self, inp: dict[str, Any]) -> dict[str, Any]:
         task_id, step, key = inp["task_id"], int(inp["step"]), inp["key"]
         await self._progress(task_id, step, "effect_start")
-        seen = (await self.http.get(self.sink + "/delivered", params={"key": key})).json()
+        fault = await self._faults()
+        seen = {"delivered": False} if fault.get("skip_check") else (
+            await self.http.get(self.sink + "/delivered", params={"key": key})).json()
         if seen["delivered"]:  # an earlier attempt sent it and died before Temporal heard back
             await self._progress(task_id, step, "effect_end")
             return {"applied": False, "already": True}
         out = await self._post("/deliver", {"key": key, "task_id": task_id, "tool": inp["tool"],
                                             "worker": self.worker})
-        fault = await self._faults()
         every = int(fault.get("crash_after_send_every", 0))
         if every and activity.info().attempt == 1 and hash_key(key) % every == 0:
             os._exit(137)  # F3: the effect is out, the completion never reaches Temporal

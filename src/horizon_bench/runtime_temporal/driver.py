@@ -42,6 +42,7 @@ SCENARIOS = {
     "F1": "kill -9 a worker mid-run, three times, each replaced 1 s later",
     "F2": "pause a worker (SIGSTOP) past its activity timeouts, then resume it; three times",
     "F3": "crash a worker right after a side effect is sent, before Temporal records the completion",
+    "F3n": "F3 with the side effect sent blindly on retry (no check with the receiver first): Temporal alone",
     "F4": "model returns 429 for 30 s",
     "F5": "kill -9 the Temporal server, restart it 5 s later on the same database",
     "F6": "approvals arrive 20 s later; every worker is replaced while the tickets wait",
@@ -197,7 +198,7 @@ async def run(scenario: str, n_tasks: int, workers: int, slots: int, deadline_s:
 
     async def supervise() -> None:  # a process manager: restart crashed workers (F3), keep the count
         while not stop.is_set():
-            if scenario == "F3":
+            if scenario in ("F3", "F3n"):
                 for wid in list(cluster.workers):
                     if cluster.workers[wid].poll() is not None:
                         del cluster.workers[wid]
@@ -206,7 +207,7 @@ async def run(scenario: str, n_tasks: int, workers: int, slots: int, deadline_s:
             await asyncio.sleep(0.5)
 
     async def inject() -> None:
-        if scenario in ("F0", "F3"):
+        if scenario in ("F0", "F3", "F3n"):
             return
         if scenario in ("F1", "F2"):
             for at in FAULT_AT_S:
@@ -244,21 +245,25 @@ async def run(scenario: str, n_tasks: int, workers: int, slots: int, deadline_s:
             for _ in range(workers):
                 cluster.start_worker()
 
-    if scenario == "F3":
-        await http.post(cluster.sink_url + "/fault", json={"crash_after_send_every": 10})
+    if scenario in ("F3", "F3n"):
+        await http.post(cluster.sink_url + "/fault", json={"crash_after_send_every": 10,
+                                                           "skip_check": scenario == "F3n"})
     side = [asyncio.create_task(c()) for c in (approvals, supervise, inject)]
     with contextlib.suppress(TimeoutError):
         await asyncio.wait_for(asyncio.gather(start_all(), *(wait_one(t) for t in tasks)), timeout=deadline_s)
     stop.set()
     for s in side:
         s.cancel()
+    history = await history_size(client, [f"{run_id}-{t}" for t in list(finished)[:30]])
     stats = (await http.get(cluster.sink_url + "/stats")).json()
     events = (await http.get(cluster.sink_url + "/events", params={"since": 0})).json()
     applied = set((await http.get(cluster.sink_url + "/applied")).json())
     await http.aclose()
     cluster.stop()
-    return measure(scenario, tasks, started, finished, results, failed, fault, stats, events, applied, t0, workdir,
-                   signalled)
+    out = measure(scenario, tasks, started, finished, results, failed, fault, stats, events, applied, t0, workdir,
+                  signalled)
+    out["history"] = history
+    return out
 
 
 def measure(scenario: str, tasks: list[workload.Task], started: dict[str, float], finished: dict[str, float],
@@ -296,7 +301,7 @@ def measure(scenario: str, tasks: list[workload.Task], started: dict[str, float]
                     "late_completions_from_faulted_worker": late})
     elif scenario == "F5":
         out.update({k: v for k, v in resume_times(events, float(fault["at"]), None).items() if k != "_times"})
-    elif scenario == "F3":
+    elif scenario in ("F3", "F3n"):
         crashes = fault.get("crashes", [])
         for c in crashes:  # the crash happened at most 0.5 s before the supervisor saw it
             r = resume_times(events, float(c["seen"]) - 0.5, str(c["worker"]))
@@ -308,6 +313,22 @@ def measure(scenario: str, tasks: list[workload.Task], started: dict[str, float]
         out.update({"tickets_waiting_on_approval": len(signalled), "approval_to_finish_p50_s": pct(waits, 50, 2),
                     "approval_to_finish_p95_s": pct(waits, 95, 2)})
     return out
+
+
+async def history_size(client: Client, workflow_ids: list[str]) -> dict[str, Any]:
+    """Events and bytes of finished tickets' histories: what Temporal stores per ticket (limits: 51,200 events and
+    50 MB per history, 2 MB per payload)."""
+    events, sizes = [], []
+    for wid in workflow_ids:
+        try:
+            h = await client.get_workflow_handle(wid).fetch_history()
+        except Exception:
+            continue
+        events.append(len(h.events))
+        sizes.append(len(h.to_json()))
+    return {"sampled": len(events), "events_p50": pct([float(e) for e in events], 50, 0),
+            "events_max": max(events) if events else None, "json_bytes_p50": pct([float(x) for x in sizes], 50, 0),
+            "json_bytes_max": max(sizes) if sizes else None}
 
 
 async def events_since(http: httpx.AsyncClient, sink: str, since: float) -> list[dict[str, Any]]:
