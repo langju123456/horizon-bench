@@ -15,7 +15,7 @@ APP_GRANTS = """
 GRANT USAGE ON SCHEMA public TO hb_app;
 GRANT SELECT, INSERT, UPDATE ON tasks, task_steps, task_events, task_snapshots, approvals, outbox, quotas TO hb_app;
 GRANT SELECT, INSERT ON stale_writes, audit_log TO hb_app;
-GRANT SELECT ON rooms, bills TO hb_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON rooms, bills TO hb_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO hb_app;
 """
 SESSION = ("SET idle_in_transaction_session_timeout = '2s'; "  # a paused worker cannot hold row locks forever

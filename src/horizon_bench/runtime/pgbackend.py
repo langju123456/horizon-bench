@@ -95,5 +95,71 @@ class PgBackend:
             conn.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = %s",
                          (db.APP_ROLE,))
 
+    def rls_check(self, per_tenant: int = 10) -> dict[str, Any]:
+        """F7: seed rooms and bills for three tenants, then run the query a careless handler would write, with no
+        tenant filter, as the app role. Postgres adds the tenant condition itself (row-level security)."""
+        with self._admin() as conn:
+            for t in TENANTS:
+                for i in range(per_tenant):
+                    conn.execute("INSERT INTO rooms VALUES (%s, %s, %s)", (t, f"r{i}", Jsonb({"rent": 3000 + i})))
+                    conn.execute("INSERT INTO bills VALUES (%s, %s, %s)", (t, f"b{i}", Jsonb({"due": 100 + i})))
+        total = per_tenant * len(TENANTS)
+        seen: dict[str, Any] = {}
+        checks: dict[str, bool] = {}
+        with db.connect(self.dsn) as app:  # hb_app: NOSUPERUSER NOBYPASSRLS
+            for t in TENANTS:
+                with app.transaction():
+                    app.execute("SELECT set_config('app.tenant', %s, true)", (t,))  # local to this transaction
+                    rows = app.execute("SELECT tenant_id FROM rooms").fetchall()        # the forgotten filter
+                    bills = app.execute("SELECT tenant_id FROM bills").fetchall()
+                seen[t] = {"rooms": len(rows), "bills": len(bills)}
+                checks[f"{t} sees only its own rows"] = (
+                    len(rows) == per_tenant and len(bills) == per_tenant and {r[0] for r in rows} == {t})
+            n = app.execute("SELECT count(*) FROM rooms").fetchone()
+            seen["after the transaction (tenant cleared)"] = int(n[0]) if n else -1
+            checks["no tenant set: no rows"] = seen["after the transaction (tenant cleared)"] == 0
+            app.commit()
+            with app.transaction():
+                app.execute("SELECT set_config('app.tenant', 'org_a', true)")
+                cur = app.execute("UPDATE bills SET data = '{}'::jsonb WHERE tenant_id = 'org_b'")
+                seen["org_a updates org_b bills"] = cur.rowcount
+            checks["cross-tenant update touches nothing"] = seen["org_a updates org_b bills"] == 0
+            refused = False
+            try:
+                with app.transaction():
+                    app.execute("SELECT set_config('app.tenant', 'org_a', true)")
+                    app.execute("INSERT INTO bills VALUES ('org_b', 'planted', '{}')")
+            except psycopg.errors.InsufficientPrivilege:  # new row violates row-level security policy
+                refused = True
+            checks["cross-tenant insert refused"] = refused
+        with self._admin() as conn:
+            n = conn.execute("SELECT count(*) FROM rooms").fetchone()
+            seen["superuser (bypasses RLS)"] = int(n[0]) if n else -1
+        checks["the superuser still sees all, so the app must never connect as one"] = (
+            seen["superuser (bypasses RLS)"] == total)
+        note = (f"{per_tenant} rooms and {per_tenant} bills per tenant, {len(TENANTS)} tenants; "
+                f"SELECT * FROM rooms as hb_app returns {seen['org_a']['rooms']} for org_a, "
+                f"{seen['after the transaction (tenant cleared)']} with no tenant set, "
+                f"{seen['superuser (bypasses RLS)']} as the superuser")
+        return {"checks": checks, "detail": seen, "note": note}
+
+    def reactor_report(self, deadline_s: float = 1.0) -> dict[str, Any]:
+        """R1: degraded steps, retries, the longest gap between two saved steps of one task, and per verdict check
+        the number of tasks that passed it."""
+        with self._admin() as conn:
+            steps, degraded = conn.execute("SELECT count(*), count(*) FILTER (WHERE record->>'note' LIKE "
+                                           "'degraded%') FROM task_steps").fetchone() or (0, 0)
+            retries = conn.execute("SELECT coalesce(sum(retries), 0) FROM tasks").fetchone()
+            gap = conn.execute("SELECT max(g) FROM (SELECT extract(epoch FROM saved_at - lag(saved_at) OVER "
+                               "(PARTITION BY task_id ORDER BY step)) AS g FROM task_steps) x").fetchone()
+            verdicts = [r[0] for r in conn.execute("SELECT verdict FROM tasks WHERE status = 'done'").fetchall()]
+        checks: dict[str, int] = {}
+        for v in verdicts:
+            for k, ok in (v or {}).get("checks", {}).items():
+                checks[k] = checks.get(k, 0) + int(bool(ok))
+        return {"steps": int(steps), "degraded_steps": int(degraded), "retries": int(retries[0]) if retries else 0,
+                "max_step_gap_s": round(float(gap[0] or 0.0), 2) if gap else 0.0, "deadline_s": deadline_s,
+                "checks": checks, "tasks_done": len(verdicts)}
+
     def teardown(self) -> None:
         pass

@@ -1,16 +1,21 @@
 """A worker process: claim a task, run it step by step through the kernel's Runner, repeat.
 
-Claim: ``SELECT ... FOR UPDATE SKIP LOCKED`` over tasks that are queued, due for a retry, or running with an expired
-lease (their holder died). The claim raises the fencing token. A heartbeat thread renews the lease every third of
-it on its own connection; if the renewal finds a newer token, this worker has lost the task and its next write will
-be refused by the store anyway. Outcomes of a claim:
+Claim: ``SELECT ... FOR UPDATE SKIP LOCKED`` over tasks that are queued, due for a retry, running with an expired
+lease (their holder died), or waiting for an approval that has been decided (so a decision that lands while the
+worker is still parking the task is not lost). Order: abandoned tasks first, then tasks already started (back from an
+approval or a retry) in the order they started, then new ones: work in progress finishes before new work begins.
+
+The claim raises the fencing token. A heartbeat thread renews the lease every third of it on its own connection; if
+the renewal finds a newer token, this worker has lost the task and its next write will be refused by the store
+anyway. Outcomes of a claim:
 
 * the run ends -> ``done`` (written by the fenced ``finish_run``);
 * ``ParkForApproval`` -> ``waiting_approval`` with an approvals row; no worker is held while a human decides;
 * ``ModelUnavailable`` -> ``waiting_retry`` with exponential backoff and full jitter (AWS architecture blog's
   recommendation), ``retries`` counts them;
 * ``StaleWriter`` -> nothing: the task belongs to someone else now;
-* a database error -> reconnect; the task is picked up again when its lease expires;
+* a lost connection (``OperationalError``, ``InterfaceError``) -> reconnect; the task is picked up again when its
+  lease expires;
 * anything else -> ``failures`` + 1; past ``MAX_FAILURES`` the task is ``failed`` (dead letter, for a human).
 """
 
@@ -36,12 +41,15 @@ from horizon_bench.runtime.store import J, PgTaskStore, StaleWriter, TaskCancell
 from horizon_bench.spec import RunSpec
 
 MAX_FAILURES = 5
+LOST_CONNECTION = (psycopg.OperationalError, psycopg.InterfaceError)
 CLAIM = """
 WITH c AS (
     SELECT task_id, status AS was, lease_expires_at FROM tasks
     WHERE (status IN ('queued', 'waiting_retry') AND next_run_at <= clock_timestamp())
        OR (status = 'running' AND lease_expires_at < clock_timestamp())
-    ORDER BY priority DESC, next_run_at
+       OR (status = 'waiting_approval' AND NOT EXISTS (
+               SELECT 1 FROM approvals a WHERE a.task_id = tasks.task_id AND a.status = 'pending'))
+    ORDER BY (status = 'running') DESC, priority DESC, started_at NULLS LAST, next_run_at
     LIMIT 1
     FOR UPDATE SKIP LOCKED
 )
@@ -175,11 +183,11 @@ class Worker:
                 idle_since = time.monotonic()
                 try:
                     self.run_task(conn, task)
-                except psycopg.OperationalError:
+                except LOST_CONNECTION:
                     raise
                 except Exception:
                     self.fail(conn, task, traceback.format_exc())
-            except psycopg.OperationalError:
+            except LOST_CONNECTION:
                 if conn is not None:
                     with contextlib.suppress(psycopg.Error):
                         conn.close()
