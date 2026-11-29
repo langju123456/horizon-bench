@@ -17,6 +17,10 @@ how the second family was added without touching them.
 
 ## Latest results
 
+- **Prompt cache (T1):** a time line at the top of the system prompt takes DeepSeek's cache hit share from 0.93 to
+  0.03 and makes the same run 4.7 times as expensive; at the end of the last message it costs 18 %. qwen3:8b's KV
+  cache computed from its architecture matches the server's log to the MiB (1,224 MiB at 16K tokens, q8_0).
+  See [Prompt cache and KV cache](#prompt-cache-and-kv-cache-t1).
 - **Reactor, DeepSeek (hosted, 524 runs, $4.27):** same harness and seeds, three models fail in different places.
   Flash with thinking off never submits its report (0/60) and sends about three tool calls per reply, each costing
   a step; Pro keeps control in 0/10 where Flash keeps 7/10 on the same seeds. A task list did not make Flash submit
@@ -524,6 +528,39 @@ failed`), so nothing was corrupted, but a step without events would have been ov
 `Store.save_step` now opens with a compare-and-set on the checkpoint step (the transaction's first write) and raises
 `StaleWriter` when another process has moved the run on.
 
+## Prompt cache and KV cache (T1)
+
+What breaks DeepSeek's prefix cache, on the same 10 eval seeds (Flash, thinking off, horizon 120). Each arm changes
+one thing in the request only; the kept conversation, tool results and trace are untouched, and the change is logged
+with the request so the event log still rebuilds it (`--cache-probe`, `src/horizon_bench/probes.py`).
+
+| arm | change | cache hit share (tokens) | USD per run | vs base |
+|---|---|---|---|---|
+| base | never compacts (context budget 1,000,000) | 0.93 | 0.0121 | - |
+| `ts-prefix` | the current time as the first line of the system prompt | 0.03 | 0.0572 | +373 % |
+| `ts-suffix` | the same line at the end of the last message | 0.88 | 0.0143 | +18 % |
+| `tool-shuffle` | the tool list reordered every call | 0.15 | 0.0516 | +326 % |
+| trim-tight | context budget 4000: the window trims 7.7 times per run | 0.80 | 0.0157 | +30 % |
+
+- A time line at the top of the system prompt makes the same run 4.7 times as expensive. The 18 `ts-prefix` calls
+  that still hit more than half their prompt all repeated the previous call's time line (two calls in one second).
+- Reordering tools keeps exactly the system prompt cached: the first call hits 384 of 1,358 prompt tokens instead of
+  1,152, and the system prompt is 1,424 characters. DeepSeek therefore places the system message before the tool
+  definitions, and a tool change throws away the whole conversation after it.
+- 17,951 of the 17,962 DeepSeek calls reported cached-token counts that are multiples of 64.
+- None of the probes changed control, alarms or reports detectably at n = 10; they change the bill, not the run.
+  Median latency stayed between 1.0 and 1.4 s in every arm, but the arms ran at different hours, so latency is not
+  compared. Per-step hit share, with session resets and trims marked:
+  [`reports/t1-cache/hit_rate_by_step.png`](reports/t1-cache/hit_rate_by_step.png).
+
+KV cache of qwen3:8b, computed from its architecture (`scripts/kv_cache_calc.py`: 36 layers, 8 KV heads shared by
+32 query heads, key and value length 128) and read back from `llama-server`'s log: 147,456 bytes per token in f16,
+so 2,304 MiB at the 16,384-token context the qwen runs used, and 1,224 MiB with the `q8_0` cache this Mac's Ollama
+is configured for. Both match the logged `llama_kv_cache: size` lines exactly. Without grouped-query attention the
+f16 cache would be 9,216 MiB, more than the 5.2 GiB of weights. `ollama ps` is not a KV reading: from 16K to 32K
+tokens its SIZE grows by 906 MiB while the logged cache grows by 1,224 MiB. Details:
+[`reports/t1-cache/kv_cache.md`](reports/t1-cache/kv_cache.md); Chinese notes: [docs/zh/kv-cache.md](docs/zh/kv-cache.md).
+
 ## Harness features added for long runs
 
 | feature | switch | what it does | notes |
@@ -534,6 +571,7 @@ failed`), so nothing was corrupted, but a step without events would have been ov
 | compaction | `--compaction window\|micro\|summary` | rolling window (default); placeholders for old tool results; a validated model-written summary that falls back to the window | [docs/zh/compaction.md](docs/zh/compaction.md) |
 | thinking | `--thinking enabled\|disabled`, `--reasoning-effort` | DeepSeek's switch; `reasoning_content` is sent back with tool calls; reported reasoning tokens are recorded per call | |
 | shared store | `--budget-prefix`, `--seed-from`, `hb spend` | one cap over parallel cells, a cell split over processes, money spent so far; step writes are fenced | |
+| cache probes | `--cache-probe ts-prefix\|ts-suffix\|tool-shuffle` | one deliberate request change per call, logged for rebuild | T1 above |
 | compare | `hb compare --seeds LO:HI` | held-out halves; adds finished, report correct, no invented events, late alarms, steps per call, reasoning tokens, `todo` steps | |
 
 All of them are off by default, and with them off three fixed runs hash the same (requests, records, checkpoints,
@@ -578,11 +616,12 @@ src/horizon_bench/
   report.py, cli.py                    hb report; the hb command
   compaction.py, events.py             compaction modes (window, micro, summary); session event log and rebuild
   stats.py, compare.py                 Wilson, exact McNemar, paired bootstrap; hb compare
-tests/                                 159 pytest tests
+tests/                                 166 pytest tests
 docs/decisions/, docs/experiments/     decision records and pre-registered experiment protocols
 reports/baseline/                      committed baseline report, charts and manifest
 reports/deepseek/                      DeepSeek plans, paired comparisons, summary table, status
-docs/zh/                               Chinese notes: task list (planning.md), compaction (compaction.md)
+reports/t1-cache/                      cache probe costs, comparisons, hit-share chart, KV cache sizes
+docs/zh/                               Chinese notes: task list, compaction, KV and prompt cache
 scripts/mac_deepseek_run.sh            the unattended DeepSeek pipeline on the Mac
 ```
 
