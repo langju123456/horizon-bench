@@ -20,9 +20,9 @@ import argparse
 import asyncio
 import contextlib
 import json
+import math
 import os
 import signal
-import statistics
 import subprocess
 import sys
 import tempfile
@@ -148,6 +148,7 @@ async def run(scenario: str, n_tasks: int, workers: int, slots: int, deadline_s:
     approval_delay = 20.0 if scenario == "F6" else 0.3
     t0 = time.time()
     stop = asyncio.Event()
+    signalled: dict[str, float] = {}
 
     async def call(fn: Any, *args: Any) -> Any:  # retry through a server restart
         while True:
@@ -191,6 +192,7 @@ async def run(scenario: str, n_tasks: int, workers: int, slots: int, deadline_s:
                 due.remove((when, tid))
                 h = client.get_workflow_handle(f"{run_id}-{tid}")
                 await call(h.signal, "approve", "approve")
+                signalled[tid] = time.time()
             await asyncio.sleep(0.25)
 
     async def supervise() -> None:  # a process manager: restart crashed workers (F3), keep the count
@@ -199,12 +201,14 @@ async def run(scenario: str, n_tasks: int, workers: int, slots: int, deadline_s:
                 for wid in list(cluster.workers):
                     if cluster.workers[wid].poll() is not None:
                         del cluster.workers[wid]
-                        fault.setdefault("crashes", []).append({"worker": wid, "at": time.time() - t0})
+                        fault.setdefault("crashes", []).append({"worker": wid, "seen": time.time()})
                         cluster.start_worker()
             await asyncio.sleep(0.5)
 
     async def inject() -> None:
         await asyncio.sleep(FAULT_AT_S)
+        if scenario in ("F0", "F3"):
+            return
         fault["at"] = time.time()
         if scenario in ("F1", "F2"):
             victim = cluster.live_workers()[0]
@@ -248,12 +252,14 @@ async def run(scenario: str, n_tasks: int, workers: int, slots: int, deadline_s:
     applied = set((await http.get(cluster.sink_url + "/applied")).json())
     await http.aclose()
     cluster.stop()
-    return measure(scenario, tasks, started, finished, results, failed, fault, stats, events, applied, t0, workdir)
+    return measure(scenario, tasks, started, finished, results, failed, fault, stats, events, applied, t0, workdir,
+                   signalled)
 
 
 def measure(scenario: str, tasks: list[workload.Task], started: dict[str, float], finished: dict[str, float],
             results: dict[str, Any], failed: dict[str, str], fault: dict[str, Any], stats: dict[str, Any],
-            events: list[dict[str, Any]], applied: set[str], t0: float, workdir: Path) -> dict[str, Any]:
+            events: list[dict[str, Any]], applied: set[str], t0: float, workdir: Path,
+            signalled: dict[str, float]) -> dict[str, Any]:
     expected = {f"{t.task_id}:{e.split(':')[0]}:0" for t in tasks for e in workload.expected_effects(t.to_dict())}
     lat = [finished[k] - started[k] for k in finished]
     out: dict[str, Any] = {
@@ -265,21 +271,44 @@ def measure(scenario: str, tasks: list[workload.Task], started: dict[str, float]
         "missing_effects": len(expected - applied), "unexpected_effects": len(applied - expected),
         "expected_effects": len(expected),
         "throughput_tasks_per_s": round(len(finished) / (max(finished.values()) - t0), 3) if finished else 0.0,
-        "latency_p50_s": round(statistics.median(lat), 3) if lat else None,
-        "latency_p95_s": round(sorted(lat)[int(0.95 * (len(lat) - 1))], 3) if lat else None,
+        "latency_p50_s": pct(lat, 50, 3), "latency_p95_s": pct(lat, 95, 3),
+        "activity_retries": len({(e["task_id"], e["step"], e["kind"]) for e in events if (e["attempt"] or 1) > 1}),
         "duration_s": round(max(finished.values()) - t0, 1) if finished else None,
-        "fault": {k: (round(v - t0, 2) if k.endswith("at") and isinstance(v, float) else v) for k, v in fault.items()},
+        "fault": {k: (round(v - t0, 2) if k.endswith("at") and isinstance(v, float) else v) for k, v in fault.items()
+                  if k != "crashes"},
         "workdir": str(workdir),
     }
-    if "at" in fault:
-        out.update(resume_times(events, fault))
+    if scenario in ("F1", "F2"):
+        out.update({k: v for k, v in resume_times(events, float(fault["at"]), str(fault["worker"])).items()
+                    if k != "_times"})
+    elif scenario == "F5":
+        out.update({k: v for k, v in resume_times(events, float(fault["at"]), None).items() if k != "_times"})
+    elif scenario == "F3":
+        crashes = fault.get("crashes", [])
+        times: list[float] = []
+        for c in crashes:  # the crash happened at most 0.5 s before the supervisor saw it
+            r = resume_times(events, float(c["seen"]) - 0.5, str(c["worker"]))
+            times += r.pop("_times")
+        out.update({"worker_crashes": len(crashes), "steps_resumed": len(times), "resume_p50_s": pct(times, 50, 2),
+                    "resume_p95_s": pct(times, 95, 2)})
+    elif scenario == "F6":
+        waits = [finished[t] - signalled[t] for t in signalled if t in finished]
+        out.update({"tickets_waiting_on_approval": len(signalled), "approval_to_finish_p50_s": pct(waits, 50, 2),
+                    "approval_to_finish_p95_s": pct(waits, 95, 2)})
     return out
 
 
-def resume_times(events: list[dict[str, Any]], fault: dict[str, Any]) -> dict[str, Any]:
+def pct(xs: list[float], q: float, nd: int) -> float | None:
+    """Nearest-rank percentile."""
+    if not xs:
+        return None
+    ys = sorted(xs)
+    return round(ys[max(0, math.ceil(q / 100 * len(ys)) - 1)], nd)
+
+
+def resume_times(events: list[dict[str, Any]], at: float, victim: str | None) -> dict[str, Any]:
     """For each step in flight at the fault, seconds until it finished; a step on the faulted worker must finish
-    on another worker (F1, F2), any step counts for a server outage (F5)."""
-    at, victim = float(fault["at"]), fault.get("worker")
+    on another worker (F1, F2, F3), any step counts for a server outage (F5)."""
     open_steps: dict[tuple[str, int, str], str] = {}
     for e in events:
         if e["ts"] >= at:
@@ -302,11 +331,9 @@ def resume_times(events: list[dict[str, Any]], fault: dict[str, Any]) -> dict[st
         pick = others or ends
         if pick:
             times.append(pick[0]["ts"] - at)
-    times.sort()
-    return {"steps_interrupted": len(interrupted), "steps_resumed": len(times),
-            "resume_p50_s": round(statistics.median(times), 2) if times else None,
-            "resume_p95_s": round(times[int(0.95 * (len(times) - 1))], 2) if times else None,
-            "late_completions_from_faulted_worker": late_from_victim}
+    return {"steps_interrupted": len(interrupted), "steps_resumed": len(times), "resume_p50_s": pct(times, 50, 2),
+            "resume_p95_s": pct(times, 95, 2), "late_completions_from_faulted_worker": late_from_victim,
+            "_times": times}
 
 
 def main() -> None:
@@ -322,7 +349,7 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     res = asyncio.run(run(args.scenario, args.tasks, args.workers, args.slots, args.deadline))
     (out_dir / f"{args.scenario}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
-    print(json.dumps({k: v for k, v in res.items() if k not in ("failures",)}, ensure_ascii=False))
+    print(json.dumps({k: v for k, v in res.items() if k not in ("failures",)}, ensure_ascii=False), flush=True)
     os._exit(0)
 
 
