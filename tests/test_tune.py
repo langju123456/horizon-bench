@@ -43,7 +43,7 @@ def test_rejects_without_runs_keeps_a_fix_and_stops_when_nothing_fails(tmp_path:
         {"profile": {"extra_middleware": ["step_budget_notice"]}, "target_check": "no_lost_control",
          "target_seeds": [0, 1], "rationale": "notes about the steps left"},
     ]
-    cfg = TuneConfig(name="t-tune", out=tmp_path, dev_seeds=3, verify_runs=3, max_iters=4)
+    cfg = TuneConfig(name="t-tune", out=tmp_path, dev_seeds=3, verify_runs=3, max_iters=4, rule="targets")
     final = tune(cfg, store, scripted(answers, asked), fake_runs(store, seen))
     lines = [json.loads(x) for x in (tmp_path / "tune-log.jsonl").read_text().splitlines()]
     assert [x["outcome"] for x in lines] == ["rejected", "kept", "stopped"]
@@ -63,7 +63,7 @@ def test_a_change_that_fixes_nothing_is_rolled_back(tmp_path: Path) -> None:
     store, seen, asked = Store(":memory:"), [], []
     answers = [{"profile": {"extra_middleware": ["tool_result_reflection"]}, "target_check": "no_lost_control",
                 "target_seeds": [1], "rationale": "think first"}]
-    cfg = TuneConfig(name="t-roll", out=tmp_path, dev_seeds=2, verify_runs=2, max_iters=1)
+    cfg = TuneConfig(name="t-roll", out=tmp_path, dev_seeds=2, verify_runs=2, max_iters=1, rule="targets")
     final = tune(cfg, store, scripted(answers, asked), fake_runs(store, seen))
     line = json.loads((tmp_path / "tune-log.jsonl").read_text().splitlines()[0])
     assert line["outcome"] == "rolled back" and line["fixed_targets"] == [] and not line["keep"]
@@ -91,3 +91,31 @@ def test_proposer_replies_are_parsed_with_or_without_a_fence_and_a_rerun_skips_d
     tune(cfg, store, scripted([], []), fake_runs(store, seen))
     tune(cfg, store, scripted([], []), fake_runs(store, seen))
     assert seen == [("t-again-it0", [0, 1])]  # the second call found both seeds done
+
+
+def test_rule_dev_keeps_a_change_significantly_better_on_dev_even_if_a_target_fails_a_repeat(tmp_path: Path) -> None:
+    store, seen, asked = Store(":memory:"), [], []
+    answers = [{"profile": {"extra_middleware": ["step_budget_notice"]}, "target_check": "report_matches_truth",
+                "target_seeds": [0, 1], "rationale": "notes about the steps left"}]
+
+    def flaky(batch: str, profile_dir: Path, key: str, seeds: list[int]) -> None:
+        if batch.endswith("-rep1"):  # the repeat fails the target on seed 0: rule targets would roll back
+            seeds = [s for s in seeds if s != 0]
+            run(make_spec("watch", seed=0, batch=batch), store=store)
+        fake_runs(store, seen)(batch, profile_dir, key, seeds)
+
+    cfg = TuneConfig(name="t-dev", out=tmp_path, dev_seeds=8, verify_runs=2, max_iters=1)
+    final = tune(cfg, store, scripted(answers, asked), flaky)
+    line = json.loads((tmp_path / "tune-log.jsonl").read_text().splitlines()[0])
+    assert line["rule"] == "dev" and line["outcome"] == "kept" and line["significantly_better"]
+    assert line["target_passes"] == {"0": "1/2", "1": "2/2"}
+    assert final.extra_middleware == ["step_budget_notice"]
+
+
+def test_an_existing_dev_run_can_be_iteration_zero(tmp_path: Path) -> None:
+    store, seen = Store(":memory:"), []
+    for s in (0, 1):
+        run(make_spec("watch", seed=s, batch="old-base"), store=store)
+    cfg = TuneConfig(name="t-reuse", out=tmp_path, dev_seeds=2, max_iters=0, base_batch="old-base")
+    tune(cfg, store, scripted([], []), fake_runs(store, seen))
+    assert seen == []  # nothing to run: the base batch has both seeds

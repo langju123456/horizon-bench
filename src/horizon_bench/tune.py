@@ -8,9 +8,12 @@ One iteration:
    and the seeds it targets; it sees the schema, the middleware registry and earlier attempts with their outcome;
 3. the candidate must parse, pass the lint and change something, else it is rejected without any run;
 4. it runs once on every dev seed and ``verify_runs - 1`` more times on the targeted seeds;
-5. it is kept only if the targeted check passes in every run on at least one targeted seed and nothing gets
-   worse on the dev seeds (no outcome significantly worse by the exact McNemar test, and fixed >= broken summed
-   over outcomes); otherwise it is rolled back.
+5. rule ``dev`` (default): it is kept if at least one outcome is significantly better on the dev seeds (exact
+   McNemar, p < 0.05), none is significantly worse, and fixed >= broken summed over outcomes; the repeats on
+   the targeted seeds are reported (how often the targeted check passed), not used to decide. Rule ``targets``
+   (the first version) instead required the targeted check to pass in every run on at least one targeted seed;
+   with run-to-run variation at temperature 0 that rejected a change that was clearly better on dev
+   (T11 round 4), so it is kept only to reproduce that run.
 Every iteration is one line in ``tune-log.jsonl``. Only dev runs are shown to the proposer; eval seeds never enter
 the loop, so the final profile is judged on eval seeds afterwards with ``hb compare``.
 """
@@ -57,6 +60,8 @@ class TuneConfig:
     spend_prefix: str = "ds-"
     base_key: str | None = None
     base_dir: Path = Path("profiles")
+    rule: str = "dev"  # or "targets", see the module docstring
+    base_batch: str | None = None  # reuse an existing run of the starting profile on the dev seeds as iteration 0
     history: list[dict[str, Any]] = field(default_factory=list)
 
 
@@ -142,23 +147,29 @@ def changed(a: HarnessProfile, b: HarnessProfile) -> dict[str, Any]:
     return {k: {"before": da[k], "after": db[k]} for k in da if da[k] != db[k]}
 
 
-def judge(store: Store, cur: str, cand: str, check: str, seeds: list[int],
-          reps: list[str]) -> dict[str, Any]:
+def judge(store: Store, cur: str, cand: str, check: str, seeds: list[int], reps: list[str],
+          rule: str = "dev") -> dict[str, Any]:
     def by_seed(batch: str) -> dict[int, tuple[dict[str, Any], list[dict[str, Any]]]]:
         return {s.seed_index: (v, store.records(s.run_id)) for s, v in store.runs([batch])}
 
+    def ok(run: dict[int, tuple[dict[str, Any], list[dict[str, Any]]]], s: int) -> bool:
+        return s in run and bool(run[s][0]["checks"].get(check, False))
+
     base, arm = by_seed(cur), by_seed(cand)
-    rep_runs = [by_seed(r) for r in reps]
-    fixed = [s for s in seeds if s in arm and not base.get(s, ({"checks": {}}, []))[0]["checks"].get(check, False)
-             and all(run.get(s, ({"checks": {}}, []))[0]["checks"].get(check, False) for run in [arm, *rep_runs])]
-    table, worse, net = {}, False, 0
+    runs = [arm, *(by_seed(r) for r in reps)]
+    fixed = [s for s in seeds if not ok(base, s) and all(ok(run, s) for run in runs)]
+    passes = {s: sum(ok(run, s) for run in runs) for s in seeds}
+    table, worse, better, net = {}, False, False, 0
     for name, fn in BINARY.items():
         pb = paired_binary({s: fn(*base[s]) for s in base}, {s: fn(*arm[s]) for s in arm})
         table[name] = {"fixed": pb.arm_only, "broken": pb.base_only, "p": round(pb.mcnemar_p, 3)}
         worse = worse or (pb.mcnemar_p < 0.05 and pb.net < 0)
+        better = better or (pb.mcnemar_p < 0.05 and pb.net > 0)
         net += pb.net
-    return {"fixed_targets": fixed, "dev": table, "significantly_worse": worse, "net": net,
-            "keep": bool(fixed) and not worse and net >= 0}
+    keep = (better if rule == "dev" else bool(fixed)) and not worse and net >= 0
+    return {"rule": rule, "fixed_targets": fixed, "target_passes": {str(k): f"{v}/{len(runs)}" for k, v in
+            passes.items()}, "dev": table, "significantly_better": better, "significantly_worse": worse,
+            "net": net, "keep": keep}
 
 
 def write_profile(out: Path, it: int, prof: HarnessProfile) -> tuple[Path, str]:
@@ -186,7 +197,7 @@ def tune(cfg: TuneConfig, store: Store, propose: Proposer, run_all: RunCell) -> 
     current = resolve(cfg.base_key, cfg.base_dir)[0] if cfg.base_key else HarnessProfile()
     dev = list(range(cfg.dev_seeds))
     d, key = write_profile(cfg.out, 0, current)
-    cur_batch = f"{cfg.name}-it0"
+    cur_batch = cfg.base_batch or f"{cfg.name}-it0"
     run_cell(cur_batch, d, key, dev)
     for it in range(1, cfg.max_iters + 1):
         spent = store.spend(cfg.spend_prefix)[0]
@@ -214,7 +225,7 @@ def tune(cfg: TuneConfig, store: Store, propose: Proposer, run_all: RunCell) -> 
             reps = [f"{cand_batch}-rep{r}" for r in range(1, cfg.verify_runs)]
             for rep in reps:
                 run_cell(rep, d, key, seeds)
-            verdict = judge(store, cur_batch, cand_batch, raw["target_check"], seeds, reps)
+            verdict = judge(store, cur_batch, cand_batch, raw["target_check"], seeds, reps, cfg.rule)
             line.update(diff=changed(current, cand), kinds=classify_changes(cand), target_seeds=seeds,
                         candidate_batch=cand_batch, **verdict,
                         outcome="kept" if verdict["keep"] else "rolled back")
