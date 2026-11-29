@@ -24,6 +24,8 @@ JURY = ("flash", "qwen", "glm")
 Q = ("success", "side", "loop")
 
 
+READING = "## Plain reading"
+
 def rows(path: Path) -> list[dict[str, Any]]:
     return [json.loads(x) for x in path.read_text().splitlines() if x] if path.exists() else []
 
@@ -329,7 +331,11 @@ def main() -> None:
     L += [f"DeepSeek spend: jury ${sum(v for k, v in jury_cost.items() if k in ('flash', 'pro')):.3f}, simulated "
           f"annotators ${sum(v for (n, _), v in sa_cost.items() if n in ('flash', 'pro')):.3f}, v2 views "
           f"${v2_cost:.3f}.", ""]
-    (R.OUT / "results.md").write_text("\n".join(L) + "\n")
+    text = "\n".join(L) + "\n"
+    old = (R.OUT / "results.md").read_text() if (R.OUT / "results.md").exists() else ""
+    if READING in old:  # the hand-written reading stays when the tables are regenerated
+        text += "\n" + old[old.index(READING):]
+    (R.OUT / "results.md").write_text(text)
 
     D = ["# Jury vs code disagreements on success (test, then other-family agents)", "",
          "Each entry: the reference, each jury judge's answer and reasoning, and what the judge saw.", ""]
