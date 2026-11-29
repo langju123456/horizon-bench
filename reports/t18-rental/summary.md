@@ -1,5 +1,7 @@
 # T18 rental: completion under policy against the draft bars
 
+> Judge v1. The overall CuP gain of rules_code over base did not survive the PLAN-3 re-score; see rescore.md.
+
 Written by scripts/t18_report.py from the stored runs. Bars are drafts (reports/t18-rental/PLAN.md).
 
 ## ds-rental-base (30 runs)
