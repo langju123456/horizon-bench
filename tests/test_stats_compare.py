@@ -78,6 +78,7 @@ def test_thinking_switch_is_sent_and_reasoning_content_is_sent_back() -> None:
         out = completion(call("read_sensor", {"name": "temp"}, cid=f"c{n}"))
         out["choices"][0]["message"]["reasoning_content"] = f"thought {n}"
         out["usage"]["prompt_cache_hit_tokens"] = 60
+        out["usage"]["completion_tokens_details"] = {"reasoning_tokens": 0 if n == 2 else 7}
         return out
 
     spec = make_spec("llm", horizon=4, llm=LLMConfig(model="ds", thinking="disabled", reasoning_effort="high")
@@ -90,6 +91,8 @@ def test_thinking_switch_is_sent_and_reasoning_content_is_sent_back() -> None:
     assert earlier and earlier[0]["reasoning_content"] == "thought 1"
     recs = [r for r in store.records(spec.run_id) if r["llm_call"]]
     assert recs[0]["cached_tokens"] == 60 and recs[0]["reasoning_chars"] == len("thought 1")
+    # thinking on still lets a call spend no reasoning tokens; the reported count is kept per call, 0 included
+    assert [r["reasoning_tokens"] for r in recs[:2]] == [7, 0]
     assert abs(recs[0]["cost_usd"] - (60 * 0.1 + 40 * 1.0 + 20 * 2.0) / 1e6) < 1e-12
 
 

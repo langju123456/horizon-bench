@@ -29,7 +29,13 @@ NUMERIC: dict[str, Callable[[dict[str, Any], list[dict[str, Any]]], float]] = {
     # environment steps driven by one model reply: above 1 means the model sent several tool calls at once and the
     # later ones were chosen before the model saw what the earlier ones did
     "steps_per_call": lambda v, recs: _steps_per_call(v),
+    "reasoning_tokens": lambda v, recs: _reasoning_tokens(recs),
 }
+
+
+def _reasoning_tokens(recs: list[dict[str, Any]]) -> float:
+    shown = [int(r["reasoning_tokens"]) for r in recs if r.get("reasoning_tokens") is not None]
+    return float(sum(shown)) if shown else float("nan")
 
 
 def _steps_per_call(v: dict[str, Any]) -> float:
