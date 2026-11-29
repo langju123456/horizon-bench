@@ -74,14 +74,14 @@ def compare(store: Store, base: str, arms: list[str], alpha: float = 0.05, resam
                          f"| {verdict} |")
         lines += ["", "| metric | base mean | arm mean | paired difference [95% CI] |", "|---|---|---|---|"]
         for name, num in NUMERIC.items():
-            bv = {i: num(b[k][1], b[k][2]) for i, k in enumerate(keys)}
-            av = {i: num(a[k][1], a[k][2]) for i, k in enumerate(keys)}
-            ok = [i for i in bv if bv[i] == bv[i] and av[i] == av[i]]  # drop NaN (metric not measured)
+            nb = {i: num(b[k][1], b[k][2]) for i, k in enumerate(keys)}
+            na = {i: num(a[k][1], a[k][2]) for i, k in enumerate(keys)}
+            ok = [i for i in nb if nb[i] == nb[i] and na[i] == na[i]]  # drop NaN (metric not measured)
             if not ok:
                 continue
-            diff, lo, hi = paired_bootstrap({i: bv[i] for i in ok}, {i: av[i] for i in ok}, resamples)
-            mb = sum(bv[i] for i in ok) / len(ok)
-            ma = sum(av[i] for i in ok) / len(ok)
+            diff, lo, hi = paired_bootstrap({i: nb[i] for i in ok}, {i: na[i] for i in ok}, resamples)
+            mb = sum(nb[i] for i in ok) / len(ok)
+            ma = sum(na[i] for i in ok) / len(ok)
             lines.append(f"| {name} | {mb:.4g} | {ma:.4g} | {diff:+.4g} [{lo:+.4g}, {hi:+.4g}] |")
         lines.append("")
     return "\n".join(lines)
