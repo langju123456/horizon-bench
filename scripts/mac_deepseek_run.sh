@@ -204,6 +204,7 @@ summarize() {
     CMP_SEEDS="$range" compare_if "calls-per-reply-deadline-$half.md" ds-flash-deadline ds-flash-one-deadline
   done
   compare_if compaction.md ds-flash-keep24 ds-flash-micro ds-flash-summary ds-flash-nocompact
+  "$PY" scripts/deepseek_summary.py --out "$OUT/summary.md" >/dev/null || log "WARN: summary table failed"
   for b in retest-base qwen3-8b-nothink ds-flash-h60 ds-flash-guard ds-flash-tool ds-flash-ctx ds-flash-h120 \
            ds-flash-keep24 ds-flash-keep8 ds-flash-think ds-pro-h60 ds-flash-todo ds-flash-todo-noremind \
            ds-flash-deadline ds-flash-one ds-flash-one-deadline ds-flash-micro ds-flash-summary ds-flash-nocompact; do
