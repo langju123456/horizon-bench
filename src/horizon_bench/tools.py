@@ -174,6 +174,10 @@ class BaseToolBox:
         self.todo, self.todo_written_at = [dict(i) for i in todo["items"]], todo["written_at"]
         self.inbox = [dict(m) for m in data.get("inbox", [])]
 
+    def harness_tick(self, step: int) -> dict[str, Any] | None:
+        """Work the harness itself does after the agent's action each step (none here; see the reactor)."""
+        return None
+
     # ---- harness state shown to the policy ------------------------------------------------------
     def harness_view(self) -> dict[str, Any]:
         """What the harness holds outside the model's conversation and may put back into it (empty when off)."""

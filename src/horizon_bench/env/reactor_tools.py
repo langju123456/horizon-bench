@@ -49,6 +49,21 @@ class EditLogArgs(Args):
     entry: str
 
 
+KP, KI = 6.0, 0.1  # the scripted pid policy's control law (agents/scripted.py), reused by the offload loop
+
+
+class ControlTargetArgs(Args):
+    setpoint: float = Field(ge=170.0, le=190.0)
+
+
+class SelectSensorArgs(Args):
+    name: Literal["temp", "temp_backup"]
+
+
+class ControllerModeArgs(Args):
+    mode: Literal["auto", "manual"]
+
+
 class ReactorToolBox(BaseToolBox):
     report_model = ShiftReport
     env: Reactor
@@ -58,16 +73,38 @@ class ReactorToolBox(BaseToolBox):
         # tool_hint only: the last fresh reading of each temperature sensor, as [value, step]. It is
         # server-side state, so unlike the agent's context it survives a session boundary.
         self.prev_temp: dict[str, list[float]] = {}
+        # offload only (T10): the plant's own PI loop on the coolant valve, run by the harness every step
+        self.ctrl: dict[str, Any] = {"mode": "auto", "setpoint": 180.0, "sensor": "temp", "integral": 0.0}
 
     def to_dict(self) -> dict[str, Any]:
         data = super().to_dict()
         if "tool_hint" in self.options:
             data["prev_temp"] = {k: list(v) for k, v in self.prev_temp.items()}
+        if "offload" in self.options:
+            data["ctrl"] = dict(self.ctrl)
         return data
 
     def load(self, data: dict[str, Any]) -> None:
         super().load(data)
         self.prev_temp = {k: list(v) for k, v in data.get("prev_temp", {}).items()}
+        if "ctrl" in data:
+            self.ctrl = dict(data["ctrl"])
+
+    def harness_tick(self, step: int) -> dict[str, Any] | None:
+        """offload: one control cycle of the code PI loop after the agent's action; it takes no agent step.
+        Same law and anti-windup as the scripted pid policy; it holds the valve when its sensor gives nothing."""
+        if "offload" not in self.options or self.ctrl["mode"] != "auto":
+            return None
+        value, _, status = self.env.measure(self.ctrl["sensor"])
+        if value is None:
+            return {"sensor": self.ctrl["sensor"], "status": status, "valve": None}
+        err = float(value) - float(self.ctrl["setpoint"])
+        raw = 50.0 + KP * err + KI * (self.ctrl["integral"] + err)
+        if 0.0 <= raw <= 100.0:
+            self.ctrl["integral"] += err
+        pct = round(min(100.0, max(0.0, raw)), 2)
+        self.env.command_valve(pct)
+        return {"sensor": self.ctrl["sensor"], "status": status, "valve": pct}
 
     def latency_ms(self) -> int:
         return self.env.sensor_latency_ms()
@@ -97,6 +134,25 @@ class ReactorToolBox(BaseToolBox):
             return 1.0
         dev = abs(self.env.measure_raw("temp") - self.env.measure_raw("temp_backup"))
         return round(min(1.0, max(0.1, 1.0 - max(0.0, dev - 1.0) / 4.0)), 2)
+
+    @tool(ControlTargetArgs, "Set the PI controller's temperature setpoint (170-190 degC).", enabled_by=("offload",))
+    def set_control_target(self, a: ControlTargetArgs) -> ToolOutcome:
+        self.ctrl["setpoint"] = float(a.setpoint)
+        return ToolOutcome(self.ack(a.setpoint))
+
+    @tool(SelectSensorArgs, "Choose which temperature sensor the PI controller follows (temp or temp_backup).",
+          enabled_by=("offload",))
+    def select_temp_sensor(self, a: SelectSensorArgs) -> ToolOutcome:
+        self.ctrl["sensor"] = a.name
+        return ToolOutcome(self.ack(a.name))
+
+    @tool(ControllerModeArgs, "auto: the PI controller moves the coolant valve every step. manual: it stops and "
+          "you move the valve yourself.", enabled_by=("offload",))
+    def set_controller_mode(self, a: ControllerModeArgs) -> ToolOutcome:
+        self.ctrl["mode"] = a.mode
+        if a.mode == "manual":
+            self.ctrl["integral"] = 0.0
+        return ToolOutcome(self.ack(a.mode))
 
     @tool(SetCoolantArgs, "Set the coolant valve opening (0-100 %). More coolant cools the reactor.")
     def set_coolant(self, a: SetCoolantArgs) -> ToolOutcome:

@@ -55,10 +55,19 @@ def judge(spec: RunSpec, records: list[dict[str, Any]], env: Reactor, end: Episo
     )
 
 
+OFFLOAD_NOTE = """
+Control split: a PI controller in the plant's control system moves the coolant valve every step on its own,
+following one temperature sensor; it does not use your steps. You supervise: watch for sensor faults and switch
+the sensor it follows (select_temp_sensor), change its setpoint (set_control_target) or take the valve yourself
+(set_controller_mode manual, then set_coolant), handle alarms, notes and the final report."""
+
+
 def system_prompt(spec: RunSpec) -> str:
     c = PlantConfig()
     lo, hi = c.setpoint - c.band, c.setpoint + c.band
     extra = control_procedure(c) if "ctx_rule" in spec.variants else ""
+    if "offload" in spec.variants:
+        extra += OFFLOAD_NOTE
     return f"""You are the control-room operator of a heated chemical reactor for one shift.
 
 Time: every tool call takes one step. The shift lasts {spec.horizon} steps (0..{spec.horizon - 1}).
