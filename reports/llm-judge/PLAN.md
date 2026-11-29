@@ -71,3 +71,17 @@ script stops at either limit and keeps what it cached. SiliconFlow calls use fre
   would have taken about an hour and a half.
 - **Cost:** Flash becomes the cheap first stage, as GPT-3.5 was in the paper's cascade. The paper's three-stage
   shape, with a free open model first, is not tested here.
+
+## Amendment 2 (23:55, after reading the disagreements, before any new judge call): exploratory, not pre-registered
+
+- **Problem found by reading:** most jury-versus-code disagreements on contract checks were tickets where the agent
+  did read the draft and the room before sending. The v1 trajectory slicer credited each lookup to the next call
+  that names a ticket, so those reads landed on other tickets. The judges were then shown a "send without
+  checking".
+- **Change:** v2 slicing credits a lookup to a ticket when its arguments name a record that ticket can see: its
+  room, an id in its text, or an id returned by its own earlier steps. Lookups that name no record keep the v1 rule.
+- **What is re-asked:** the same three judges, with the same prompt and a 1400-token limit, on every ticket whose
+  view changes. The answers go to their own cache.
+- **What stays on v1 views:** the pre-registered tables and the cascade. The v2 results are reported separately as
+  exploratory.
+- **Budget:** the DeepSeek budget left for this study is $0.38, so the study total stays within $3.

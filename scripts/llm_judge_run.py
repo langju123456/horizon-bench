@@ -4,6 +4,7 @@
     python scripts/llm_judge_run.py jury             # AgentRewardBench prompt, three judges, all items
     python scripts/llm_judge_run.py sa               # Simulated Annotators, calibration, cascade Flash > Pro
     python scripts/llm_judge_run.py retry            # re-ask unparsed jury answers with a longer limit
+    python scripts/llm_judge_run.py jury2            # amendment 2: entity-sliced views, re-ask where they changed
 
 Keys are read from ~/.horizon-bench/{deepseek,siliconflow}.key only. Each phase caps its own DeepSeek spend
 (--budget-usd; the plan splits $3 as jury 1, sa 2) and the whole ds- spend must stay under the experiment cap
@@ -323,6 +324,47 @@ def retry(args: argparse.Namespace, store: Store) -> None:
     run_calls(tasks, cache, js, args.budget_usd, store.spend("ds-")[0] + first.ds_cost(), args.ds_cap)
 
 
+def jury2(args: argparse.Namespace, store: Store) -> None:
+    """Exploratory (PLAN amendment 2): rebuild every evaluated ticket's view with entity slicing and re-ask the jury
+    where the view changed. Unchanged tickets keep their first answers."""
+    items, views = load_items()
+    js, cache = judges(), Cache(WORK / "cache-jury-v2.jsonl")
+    spent_before = Cache(WORK / "cache-jury.jsonl").ds_cost() + Cache(WORK / "cache-jury-retry.jsonl").ds_cost() \
+        + Cache(WORK / "cache-sa.jsonl").ds_cost()
+    rules = rules_text()
+    changed, out_views = [], {}
+    worlds: dict[str, Any] = {}
+    for it in items:
+        if it["part"] == "demo":
+            continue
+        if it["run_id"] not in worlds:
+            worlds[it["run_id"]] = (RENTAL.load_env((store.checkpoint(it["run_id"]) or {})["env"]),
+                                    store.records(it["run_id"]))
+        world, recs = worlds[it["run_id"]]
+        t = world.ticket(it["ticket"])
+        vis = Ticket(**t).visible()
+        seed = {x for x in (vis.get("room_id"),) if x} | lj._ids(vis.get("text", ""))
+        steps = lj.ticket_steps_by_entity(recs, it["ticket"], seed)
+        old = views[it["key"]]
+        v = lj.TicketView(it["key"], old.kind, old.goal, steps, old.status)
+        out_views[it["key"]] = {"key": v.key, "kind": v.kind, "goal": v.goal, "steps": v.steps, "status": v.status}
+        if [r["step"] for r in steps] != [r["step"] for r in old.steps]:
+            changed.append(it["key"])
+    (WORK / "views-v2.jsonl").write_text("".join(json.dumps(v, ensure_ascii=False, default=str) + "\n"
+                                                 for v in out_views.values()))
+    (OUT / "views-v2-changed.json").write_text(json.dumps(sorted(changed), indent=0))
+    print(f"{len(changed)} of {len(out_views)} views change under entity slicing")
+    by_part = {"test": 0, "other": 1, "cal": 2}
+    order = sorted(changed, key=lambda k: by_part[next(i["part"] for i in items if i["key"] == k)])
+    tasks = []
+    for key in order:
+        d = out_views[key]
+        msgs = lj.judge_messages(lj.TicketView(d["key"], d["kind"], d["goal"], d["steps"], d["status"]), rules)
+        for name in ("flash", "qwen", "glm"):
+            tasks.append((f"arb2|{name}|{key}|{sha(msgs)}", name, "arb", msgs, 1400, {"item": key, "view": 2}))
+    run_calls(tasks, cache, js, args.budget_usd, store.spend("ds-")[0] + spent_before, args.ds_cap)
+
+
 def demo_sets(items: list[dict[str, Any]], views: dict[str, lj.TicketView]) -> list[list[tuple[lj.TicketView, bool]]]:
     """N annotators, each with its own fixed K examples from the demo pool (Trust or Escalate, §2.2)."""
     pool = [(views[i["key"]], i["gt_success"]) for i in items if i["part"] == "demo"]
@@ -382,7 +424,7 @@ def sa(args: argparse.Namespace, store: Store) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("phase", choices=("build", "jury", "sa", "retry"))
+    ap.add_argument("phase", choices=("build", "jury", "sa", "retry", "jury2"))
     ap.add_argument("--runs-dir", default="runs")
     ap.add_argument("--budget-usd", type=float, default=3.0)
     ap.add_argument("--ds-cap", type=float, default=35.0)
@@ -392,7 +434,7 @@ def main() -> None:
         if args.phase == "build":
             build(store)
         else:
-            {"jury": jury, "sa": sa, "retry": retry}[args.phase](args, store)
+            {"jury": jury, "sa": sa, "retry": retry, "jury2": jury2}[args.phase](args, store)
     except Budget:
         print("stopped at the budget; cached results are kept", flush=True)
         sys.exit(3)

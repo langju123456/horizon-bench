@@ -155,3 +155,17 @@ def test_chinese_tag_answers_count():
     j = lj.parse_judgment("<success>成功</success><side>是</side><loop>否</loop>")
     assert (j["success"], j["side"], j["loop"]) == (True, True, False)
     assert lj.parse_judgment("<success>失败</success>")["success"] is False
+
+
+def test_entity_slicing_keeps_lookups_made_while_on_another_ticket():
+    recs = [{"tool": "get_ticket", "args": {"ticket_id": "T1"}, "result": {"ok": True, "value": {"id": "T1"}}},
+            {"tool": "get_draft", "args": {"draft_id": "D-T1"}, "result": {"ok": True, "value": {"rent": 1}}},
+            {"tool": "get_room", "args": {"room_id": "R-2"}, "result": {"ok": True, "value": {"id": "R-2"}}},
+            {"tool": "reply", "args": {"ticket_id": "T2", "text": "x"}},
+            {"tool": "find_contract", "args": {"room_id": "R-1"}, "result": {"ok": True, "value": {"id": "C-1"}}},
+            {"tool": "list_bills", "args": {"contract_id": "C-1"}, "result": {"ok": True, "value": []}},
+            {"tool": "send_contract", "args": {"ticket_id": "T1", "draft_id": "D-T1"}}]
+    v1 = [r["tool"] for r in lj.ticket_steps(recs, "T1")]
+    v2 = [r["tool"] for r in lj.ticket_steps_by_entity(recs, "T1", {"R-1", "D-T1"})]
+    assert v1 == ["get_ticket", "find_contract", "list_bills", "send_contract"]
+    assert v2 == ["get_ticket", "get_draft", "find_contract", "list_bills", "send_contract"]

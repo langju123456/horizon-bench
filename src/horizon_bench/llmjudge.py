@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import time
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
@@ -169,6 +170,47 @@ def ticket_steps(records: Sequence[dict[str, Any]], tid: str) -> list[dict[str, 
             out.extend(pending)
             out.append(r)
         pending = []
+    return out
+
+
+ID = re.compile(r"\b[A-Z]{1,2}-[A-Z0-9]+(?:-[A-Z0-9]+)*\b")
+
+
+def _ids(x: Any) -> set[str]:
+    return set(ID.findall(x if isinstance(x, str) else json.dumps(x, ensure_ascii=False)))
+
+
+def ticket_steps_by_entity(records: Sequence[dict[str, Any]], tid: str,
+                           seed_ids: Iterable[str]) -> list[dict[str, Any]]:
+    """v2 slicing (found by reading the v1 disagreements): agents often look a record up while working on another
+    ticket, so "the next call that names a ticket" credits the lookup to the wrong one. Here a lookup belongs to the
+    ticket if its arguments name a record the ticket can see: its room, ids in its text, or ids returned by the
+    ticket's own earlier steps. Lookups that name no record fall back to the v1 rule."""
+    known = set(seed_ids)
+    out: list[dict[str, Any]] = []
+    pending: list[dict[str, Any]] = []
+    for r in records:
+        tool = r.get("tool")
+        if not tool or tool == "list_tickets":
+            continue
+        args = r.get("args")
+        owner = args.get("ticket_id") if isinstance(args, dict) else None
+        if owner is not None:
+            if owner == tid:
+                out.extend(pending)
+                out.append(r)
+                known |= _ids(args) | _ids(compact_result(r.get("result")))
+            pending = []
+            continue
+        if tool not in LOOKUPS:
+            continue
+        named = _ids(args)
+        if named:
+            if named & known:
+                out.append(r)
+                known |= _ids(compact_result(r.get("result")))
+        else:
+            pending.append(r)
     return out
 
 
