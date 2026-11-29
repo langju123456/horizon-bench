@@ -27,8 +27,11 @@ ToolMode = Literal["bare", "rich"]
 MAX_NOTES = 20
 MAX_TODOS = 20
 TODO_REMIND_AFTER = 15  # steps without todo_write, with unfinished items, before the harness reminds the model
-# Variants any family accepts. Both put the task list tools in the tool list; only "todo" adds the reminder.
-HARNESS_VARIANTS = ("todo", "todo_noremind")
+DEADLINE_STEPS_LEFT = 5  # variant deadline: the harness says so when this many steps of the run are left
+# Variants any family accepts. Both todo variants put the task list tools in the tool list; only "todo" adds the
+# reminder. "deadline" adds one notice near the end of the run, through the same channel.
+TODO_VARIANTS = ("todo", "todo_noremind")
+HARNESS_VARIANTS = (*TODO_VARIANTS, "deadline")
 
 
 class Args(BaseModel):
@@ -113,7 +116,7 @@ class BaseToolBox:
         self.mode = mode
         self.options = frozenset(options)  # RunSpec.variants; a family decides what each one changes
         self.notes: dict[str, str] = {}
-        self.todo_on = bool(self.options & set(HARNESS_VARIANTS))
+        self.todo_on = bool(self.options & set(TODO_VARIANTS))
         self.todo: list[dict[str, Any]] = []
         self.todo_written_at: int | None = None  # step of the last valid todo_write
 
@@ -157,6 +160,14 @@ class BaseToolBox:
 
     def notices(self, step: int) -> list[str]:
         """Harness messages for the next observation, sent through the same channel as loop warnings."""
+        out = []
+        horizon = getattr(self.env, "horizon", None)
+        if "deadline" in self.options and horizon is not None and horizon - 1 - step == DEADLINE_STEPS_LEFT:
+            out.append(f"DEADLINE: the run ends after step {horizon - 1}; {DEADLINE_STEPS_LEFT} steps are left. "
+                       "If you have not called finish yet, finish the open work and call it before then.")
+        return out + self._todo_reminder(step)
+
+    def _todo_reminder(self, step: int) -> list[str]:
         if "todo" not in self.options or self.todo_written_at is None:
             return []
         open_items = [i for i in self.todo if i["status"] != "completed"]
@@ -217,14 +228,14 @@ class BaseToolBox:
     @tool(TodoWriteArgs, "Replace your whole task list. Each item: id, content, status (pending, in_progress, "
           "completed); at most one in_progress, at most 20 items. The harness keeps the list outside your "
           "conversation and shows it to you again after a session reset or a context trim.",
-          enabled_by=HARNESS_VARIANTS)
+          enabled_by=TODO_VARIANTS)
     def todo_write(self, a: TodoWriteArgs) -> ToolOutcome:
         self.todo = [i.model_dump() for i in a.items]
         self.todo_written_at = int(getattr(self.env, "step", 0))
         done = sum(1 for i in self.todo if i["status"] == "completed")
         return ToolOutcome(self.ack(f"{len(self.todo)} items, {done} completed"))
 
-    @tool(Args, "Read your current task list.", enabled_by=HARNESS_VARIANTS)
+    @tool(Args, "Read your current task list.", enabled_by=TODO_VARIANTS)
     def todo_read(self, a: Args) -> ToolOutcome:
         return ToolOutcome(self.wrap([dict(i) for i in self.todo]))
 

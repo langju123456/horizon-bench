@@ -49,6 +49,8 @@ def policy_label(spec: RunSpec) -> str:
         submission = llm.get("submission", "auto")
         if submission != "auto":
             label += f"+{submission}"
+        if llm.get("calls_per_reply"):
+            label += f"+calls{llm['calls_per_reply']}"
         if llm.get("compaction", "window") != "window":
             label += f"+{llm['compaction']}"
         thinking = llm.get("thinking", "auto")
