@@ -42,7 +42,7 @@ def main() -> None:
     by_key = {i["key"]: i for i in items}
     arb: dict[tuple[str, str], dict[str, Any]] = {}
     jury_cost: dict[str, float] = defaultdict(float)
-    for r in rows(R.WORK / "cache-jury.jsonl"):
+    for r in rows(R.WORK / "cache-jury.jsonl") + rows(R.WORK / "cache-jury-retry.jsonl"):  # retries win
         if "error" in r:
             continue
         arb[(r["judge"], r["item"])] = {**lj.parse_judgment(r.get("text", "")), "text": r.get("text", "")}
