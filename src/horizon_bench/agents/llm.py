@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from horizon_bench import otel
+from horizon_bench import otel, probes
 from horizon_bench.agents.base import AUTO_SUMMARY_NOTE, Action, Observation, Policy
 from horizon_bench.agents.citation_support import bind_support
 from horizon_bench.compaction import (
@@ -33,6 +33,7 @@ from horizon_bench.compaction import (
 from horizon_bench.events import payload_sha256
 from horizon_bench.family import Family
 from horizon_bench.prefix_cache import classify, fingerprint, reported_cached_tokens, shared_prefix
+from horizon_bench.probes import Probe
 from horizon_bench.spec import RunSpec
 from horizon_bench.tools import TODO_VARIANTS
 
@@ -64,13 +65,14 @@ class LLMConfig:
     # Run at most this many of the tool calls in one reply; the rest are answered "not run" and take no step.
     # None: run them all, one per step (a model that sends five reads spends five steps before it sees one).
     calls_per_reply: int | None = None
+    cache_probe: Probe = "none"  # T1: a request change that measures the provider's prefix cache (probes.py)
 
     def to_dict(self) -> dict[str, Any]:
         settings = asdict(self)
         # Options left at their defaults are not stored, so existing saved runs keep an identical spec.
         for key, default in (("tool_observation", "escaped"), ("submission", "auto"), ("thinking", "auto"),
                              ("reasoning_effort", None), ("compaction", "window"), ("micro_keep_tool_results", 8),
-                             ("calls_per_reply", None)):
+                             ("calls_per_reply", None), ("cache_probe", "none")):
             if settings[key] == default:
                 settings.pop(key)
         return settings
@@ -346,7 +348,9 @@ class LLMAgent(Policy):
     def _call_model(self) -> Action:
         st, c = self.st, self.cfg
         context = self._context_tokens()
-        payload = {"model": c.model, "messages": st["messages"], "tools": self.tools, "tool_choice": "auto",
+        probe = probes.draw(c.cache_probe, self.tools, f"{self.spec.run_id}:{st['calls']}")
+        messages, tools = probes.apply(probe, st["messages"], self.tools)
+        payload = {"model": c.model, "messages": messages, "tools": tools, "tool_choice": "auto",
                    "max_tokens": c.max_tokens_per_call, "temperature": c.temperature}
         if c.no_think:
             # Recent Ollama ignores the /no_think text switch; reasoning_effort "none" is its documented off switch.
@@ -359,9 +363,12 @@ class LLMAgent(Policy):
             self._log("tools", tools=self.tools)
             st["tools_logged"] = True
         request_sha = payload_sha256(payload)
-        self._log("request", sha256=request_sha,
-                  params={k: v for k, v in payload.items() if k not in ("messages", "tools")})
-        current = fingerprint(self.tools, st["messages"])
+        params = {k: v for k, v in payload.items() if k not in ("messages", "tools")}
+        if probe is None:
+            self._log("request", sha256=request_sha, params=params)
+        else:
+            self._log("request", sha256=request_sha, params=params, probe=probe)
+        current = fingerprint(tools, messages)  # what was sent, probe included
         _, shared_chars = shared_prefix(st.get("prefix"), current)
         prefix_break = classify(st.get("prefix"), current, trimmed=bool(st.get("trimmed")),
                                 reset=bool(st.get("reset")))

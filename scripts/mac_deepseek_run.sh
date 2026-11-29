@@ -30,7 +30,7 @@ SEEDS_SIDE="${HB_SEEDS_SIDE:-10}"
 SEEDS_LEVER="${HB_SEEDS_LEVER:-60}"  # PLAN-2: indices 0-29 were seen while designing the levers, 30-59 decide
 # every cell of reports/deepseek/PLAN.md and PLAN-2.md; a finished run is skipped, so rerunning adds only what is
 # missing. cell@LO-HI runs seed indices LO..HI-1 of a cell, so one slow cell can use two lanes.
-LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo@0-30|flash-todo@30-60 flash-todo-noremind|flash-deadline flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-one@0-30|flash-one@30-60|flash-one-deadline@0-30|flash-one-deadline@30-60|flash-think pro-h60 flash-summary flash-micro flash-nocompact}"
+LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo@0-30|flash-todo@30-60 flash-todo-noremind|flash-deadline flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-one@0-30|flash-one@30-60|flash-one-deadline@0-30|flash-one-deadline@30-60|flash-think pro-h60 flash-summary flash-micro flash-nocompact|flash-ts-prefix|flash-ts-suffix|flash-tool-shuffle}"
 # the salt of the qwen3:8b runs: only the same salt gives the same eval seeds, so a different one stops the run
 EXPECTED_SALT="bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e"
 
@@ -105,7 +105,7 @@ status_file() {
 publish() {
   local msg="$1"
   cd "$DIR" || return 1
-  git add "$OUT" >/dev/null 2>&1
+  git add "$OUT" reports/t1-cache >/dev/null 2>&1
   if git diff --cached --quiet; then return 0; fi
   git -c user.name="Lang Ju" -c user.email="langju123456@gmail.com" commit -q -m "$msg"
   git pull --rebase -q origin "$BRANCH" || log "WARN: git pull --rebase failed"
@@ -143,6 +143,10 @@ cell_args() {  # hb run arguments of one cell, after the common ones
     flash-micro)     echo "$flash --horizon 120 --split eval --seeds $SEEDS_SIDE --context-budget 4000 --keep-last-messages 24 --compaction micro" ;;
     flash-summary)   echo "$flash --horizon 120 --split eval --seeds $SEEDS_SIDE --context-budget 4000 --keep-last-messages 24 --compaction summary" ;;
     flash-nocompact) echo "$flash --horizon 120 --split eval --seeds $SEEDS_SIDE --context-budget 1000000" ;;
+    # T1 (docs/specs T1): one request change each, against flash-nocompact; flash-keep24 is the trim-tight arm
+    flash-ts-prefix)    echo "$flash --horizon 120 --split eval --seeds $SEEDS_SIDE --context-budget 1000000 --cache-probe ts-prefix" ;;
+    flash-ts-suffix)    echo "$flash --horizon 120 --split eval --seeds $SEEDS_SIDE --context-budget 1000000 --cache-probe ts-suffix" ;;
+    flash-tool-shuffle) echo "$flash --horizon 120 --split eval --seeds $SEEDS_SIDE --context-budget 1000000 --cache-probe tool-shuffle" ;;
     *) return 1 ;;
   esac
 }
@@ -205,6 +209,11 @@ summarize() {
   done
   compare_if compaction.md ds-flash-keep24 ds-flash-micro ds-flash-summary ds-flash-nocompact
   "$PY" scripts/deepseek_summary.py --out "$OUT/summary.md" >/dev/null || log "WARN: summary table failed"
+  OUT="reports/t1-cache" compare_if compare.md ds-flash-nocompact ds-flash-ts-prefix ds-flash-ts-suffix \
+    ds-flash-tool-shuffle ds-flash-keep24
+  if [ "$(done_runs ds-flash-ts-prefix)" -gt 0 ] 2>/dev/null; then
+    "$PY" scripts/t1_cache_report.py --out reports/t1-cache --prices "$PRICES" >/dev/null || log "WARN: t1 report failed"
+  fi
   for b in retest-base qwen3-8b-nothink ds-flash-h60 ds-flash-guard ds-flash-tool ds-flash-ctx ds-flash-h120 \
            ds-flash-keep24 ds-flash-keep8 ds-flash-think ds-pro-h60 ds-flash-todo ds-flash-todo-noremind \
            ds-flash-deadline ds-flash-one ds-flash-one-deadline ds-flash-micro ds-flash-summary ds-flash-nocompact; do
