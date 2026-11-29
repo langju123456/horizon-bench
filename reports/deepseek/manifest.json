@@ -15,18 +15,20 @@
     "ds-flash-deadline",
     "ds-flash-one",
     "ds-flash-one-deadline",
-    "ds-flash-summary"
+    "ds-flash-micro",
+    "ds-flash-summary",
+    "ds-flash-nocompact"
   ],
-  "runs": 429,
+  "runs": 510,
   "splits": [
     "eval"
   ],
   "eval_salt_sha256": [
     "bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e"
   ],
-  "seeds_sha256": "77f6e9bb5a9d31fcbb489645f4832645eab57d46f8f535b1dd0a4448a5d54570",
+  "seeds_sha256": "99e3f246102e0d87ba788c8947eac718b6f5f8e7c19bd0d872d5715c199547de",
   "dev_seeds": [],
-  "eval_seed_count": 57,
+  "eval_seed_count": 60,
   "policies": [
     "llm:deepseek-flash+calls1+think:disabled",
     "llm:deepseek-flash+calls1+think:disabled+deadline",
@@ -37,6 +39,8 @@
     "llm:deepseek-flash+think:disabled+todo_noremind",
     "llm:deepseek-flash+think:disabled+tool_hint",
     "llm:deepseek-flash+think:enabled",
+    "llm:deepseek-flash[ctx1000000]+think:disabled",
+    "llm:deepseek-flash[ctx4000]+micro+think:disabled",
     "llm:deepseek-flash[ctx4000]+summary+think:disabled",
     "llm:deepseek-flash[ctx4000]+think:disabled",
     "llm:deepseek-flash[keep8,ctx4000]+think:disabled",
@@ -50,5 +54,5 @@
   "session_len": [
     40
   ],
-  "git_commit": "eb8c6c479a670a504fb5783308f53f54118d8fc8"
+  "git_commit": "195901297744c19622bde4557e5608b0cd58d457"
 }
