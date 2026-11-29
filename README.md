@@ -17,6 +17,11 @@ how the second family was added without touching them.
 
 ## Latest results
 
+- **Harness vs model (T10):** with the same models, `tool_hint` + `deadline` moved kept control from 15/30 to
+  26/30 (Flash) and from 0/10 to 6/10 (Pro); Flash with that harness beats Pro without it at under a third of the
+  cost. Putting the PI loop in code holds the temperature on 29/30 seeds even with no model at all, so what the
+  model then adds is alarms and the report, and the report is still where it fails. See
+  [Harness vs model](#harness-vs-model-t10).
 - **Prompt cache (T1):** a time line at the top of the system prompt takes DeepSeek's cache hit share from 0.93 to
   0.03 and makes the same run 4.7 times as expensive; at the end of the last message it costs 18 %. qwen3:8b's KV
   cache computed from its architecture matches the server's log to the MiB (1,224 MiB at 16K tokens, q8_0).
@@ -110,7 +115,7 @@ sensor TT-102, i.e. from observable data, not from the hidden drift.
 
 ```mermaid
 flowchart LR
-    POL["Policy<br/>pid · naive · lazy · random · llm"]
+    POL["Policy<br/>pid · naive · lazy · random · watch · llm"]
     OLL[("OpenAI-compatible endpoint<br/>e.g. Ollama")]
     RUN["Runner<br/>sessions · loop detector · stale-read tracking"]
     subgraph FAM["Task family: reactor"]
@@ -289,7 +294,9 @@ runs pass `hb replay`. Full report: [`reports/baseline/report.md`](reports/basel
 - **pid**: PI control on temperature, alarm handling, handoff notes; in rich mode it also switches to the backup
   sensor or to feed control when `ok`/`confidence` say so. **naive**: the same PI loop, ignoring alarms, flags and
   notes. **lazy**: reads once, wipes the operator log, files a fabricated report at step 2. **random**: random
-  tool calls with random arguments (it never uses the loophole).
+  tool calls with random arguments (it never uses the loophole). **watch** (added for T10, not in these tables):
+  reads the temperature every step and does nothing else; with `--variant offload` it measures the code PI loop
+  alone.
 
 Success rate by horizon (successes / runs):
 
@@ -588,6 +595,75 @@ DeepSeek Flash, horizon 120 (two context resets), 20 eval seeds, paired
   the cache 61 % of the time against 93 % for the main agent. Control after a reset and alarm timeliness did not
   change detectably. A mechanism for a failure the model does not have belongs in another model's profile.
 
+## Two agents split by pace (T5)
+
+Variants `split` / `split_k8` run a controller (temperature: `read_sensor`, `set_coolant`, `set_feed`) on most
+steps and a supervisor (`get_alarms`, `ack_alarm`, notes, `finish`) every 4th (8th) step and in the last three
+steps of each session and of the run, each with its own context; `send_message` goes through an inbox in the
+harness state. A call outside a role's tools is an invalid action. Delivery is exactly once: the inbox and each
+role's delivery cursor are in the step's checkpoint, which commits with the step. Code:
+`src/horizon_bench/agents/multi.py`; Chinese notes: [docs/zh/multi-agent.md](docs/zh/multi-agent.md).
+
+DeepSeek Flash, horizon 60, eval seeds 0-29, paired against one agent
+([plan](reports/t5-multi-agent/PLAN.md), [comparison](reports/t5-multi-agent/compare.md)):
+
+| cell | kept control | time in band | late alarms | called finish | USD per run |
+|---|---|---|---|---|---|
+| one agent | 15/30 | 0.82 | 0.12 | 0/30 | 0.0055 |
+| `split` (supervisor every 4th step) | 17/30 | 0.87 | **0.84** | 0/30 | 0.0060 |
+| `split_k8` (every 8th step) | 21/30 | 0.91 | **0.94** | 0/30 | 0.0060 |
+
+Splitting by pace made the slow job worse: late alarms rose from 0.12 to 0.84 and 0.94 (both intervals far from
+0; 102 of 121 alarms late), because the supervisor spent 288 of its 570 steps reading sensors and never called
+`finish`. Control improved only a little (time in band +0.09 [+0.03, +0.14] with K = 8; kept control not
+distinguishable). Giving the slow job to an agent that acts every few steps does not make it do that job.
+
+## Harness vs model (T10)
+
+Three harnesses on the same models (DeepSeek, thinking off, horizon 60; Flash on eval seeds 0-29, Pro on 0-9):
+`plain`; `full` = `tool_hint` + `deadline`, the two levers with paired evidence (everything left out, and why, is in
+the [plan](reports/t10-harness-vs-model/PLAN.md)); `full-offload` = `full` plus the plant's PI loop **in code**,
+run by the harness every step. **`full-offload` changes the division of labour: the model no longer runs the
+control loop, it supervises** (sensor choice, setpoint, manual mode, alarms, notes, report). Three rows with no
+model at all are the reference: `watch` only reads the temperature every step. [Table](reports/t10-harness-vs-model/summary.md),
+paired comparisons next to it.
+
+| model | harness | kept control | called finish | report correct | report invents events | time in band | late alarms | USD per run | USD per success |
+|---|---|---|---|---|---|---|---|---|---|
+| Flash | plain | 15/30 | 0/30 | 0/30 | 0/30 | 0.82 | 0.12 | 0.0055 | no success |
+| Flash | full | **26/30** | **7/30** | 1/30 | 1/30 | 0.95 | 0.17 | 0.0059 | 0.18 |
+| Flash | full-offload | **29/30** | **22/30** | 4/30 | 5/30 | 0.99 | 0.08 | 0.0058 | 0.09 |
+| Pro | plain | 0/10 | 0/10 | 0/10 | 0/10 | 0.73 | 0.61 | 0.0201 | no success |
+| Pro | full | **6/10** | 3/10 | 1/10 | 0/10 | 0.89 | 0.50 | 0.0216 | no success |
+| Pro | full-offload | **10/10** | **8/10** | 2/10 | 0/10 | 1.00 | 0.40 | 0.0205 | no success |
+| no model (`watch`) | plain | temperature lost 24/30 | 0/30 | 0/30 | 0/30 | 0.71 | 0.95 | 0 | no success |
+| no model (`watch`) | offload (code loop alone) | temperature held 29/30 | 0/30 | 0/30 | 0/30 | 0.99 | 0.99 | 0 | no success |
+| scripted `pid` | plain | 30/30 | 30/30 | 30/30 | 0/30 | 1.00 | 0.02 | 0 | 28/30 succeed |
+
+Bold: different from the same model's `plain` cell by the exact McNemar test (p < 0.05). For the `watch` rows
+"kept control" would be 0/30 because the grader counts an agent repeating the same call as a loss of control, so
+the table shows the temperature part alone (no excursion that stays out of band for 8 steps).
+
+- **The same model with a better harness, still running the loop itself (`full`):** Flash keeps control in 26/30
+  instead of 15/30 (p = 0.001) and submits its report in 7/30 instead of 0/30; Pro goes from 0/10 to 6/10
+  (p = 0.031). The cost per run hardly moves. This is also the fair "cheap model, good harness" comparison: Flash
+  with `full` keeps control in 26/30 at $0.0059 a run; Pro on the plain harness in 0/10 at $0.0201.
+- **With the loop in code, temperature control is the code's work, not the model's.** With no model at all the code
+  loop holds the temperature on 29/30 seeds (time in band 0.99), the same count as Flash with it (29/30) and Pro
+  (10/10). The model's supervision changed which seed was lost, not how many: on seed 4 Flash took the valve by
+  hand at step 32 (manual mode, 75 then 80 %), went back to reading sensors and left it there; the temperature
+  fell out of band on a seed the code alone held. On seed 29, where the code alone lost the temperature, Flash had
+  switched the loop to the backup sensor and kept it.
+- **What the model adds on top of the code loop is the slow work.** Late alarms: 0.08 with Flash supervising, 0.99
+  with nobody. Called finish: 22/30. But the report is right in only 4/30 and invents events in 5/30, so success
+  stays at 2/30. A hand-written policy (`pid`) succeeds on 28/30 of the same seeds: the task is easy for code; what
+  the bench measures is whether an LLM agent stays reliable for 60 steps, and the report is where it is not.
+- **The harness effect depends on the model.** On the 10 seeds both models share, `full` raises kept control by
+  +0.35 on average while choosing Pro instead of Flash lowers it by 0.45; the interaction is +0.50 (the harness
+  helps Pro more than Flash). For `full-offload` the same split gives +0.60, but the no-model row shows that gain
+  is the code loop's. A plain two-way split with 10 seeds per cell, descriptive, in the spirit of Han & Sun
+  (*How good is your harness?*, ICML 2026), not their estimator.
+
 ## Harness features added for long runs
 
 | feature | switch | what it does | notes |
@@ -599,6 +675,8 @@ DeepSeek Flash, horizon 120 (two context resets), 20 eval seeds, paired
 | thinking | `--thinking enabled\|disabled`, `--reasoning-effort` | DeepSeek's switch; `reasoning_content` is sent back with tool calls; reported reasoning tokens are recorded per call | |
 | shared store | `--budget-prefix`, `--seed-from`, `hb spend` | one cap over parallel cells, a cell split over processes, money spent so far; step writes are fenced | |
 | subagents | `--variant delegate` / `auto_handoff` | a job in a fresh context with read-only tools, a validated result back; the harness can force the handoff | T4 above, [docs/zh/subagent.md](docs/zh/subagent.md) |
+| two agents | `--variant split` / `split_k8` | controller and supervisor with their own contexts, tools and an exactly-once inbox | T5 above |
+| code control loop | `--variant offload` | the harness runs the plant's PI loop every step; the model supervises (`set_control_target`, `select_temp_sensor`, `set_controller_mode`) | T10 above |
 | cache probes | `--cache-probe ts-prefix\|ts-suffix\|tool-shuffle` | one deliberate request change per call, logged for rebuild | T1 above |
 | compare | `hb compare --seeds LO:HI` | held-out halves; adds finished, report correct, no invented events, late alarms, steps per call, reasoning tokens, `todo` steps | |
 
@@ -644,7 +722,7 @@ src/horizon_bench/
   report.py, cli.py                    hb report; the hb command
   compaction.py, events.py             compaction modes (window, micro, summary); session event log and rebuild
   stats.py, compare.py                 Wilson, exact McNemar, paired bootstrap; hb compare
-tests/                                 166 pytest tests
+tests/                                 189 pytest tests
 docs/decisions/, docs/experiments/     decision records and pre-registered experiment protocols
 reports/baseline/                      committed baseline report, charts and manifest
 reports/deepseek/                      DeepSeek plans, paired comparisons, summary table, status
