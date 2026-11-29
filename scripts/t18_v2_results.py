@@ -20,6 +20,8 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from t18_report import arm_rows, paired_tickets, render, summarize
 
+from horizon_bench.env.rental_family import RENTAL, cheats
+from horizon_bench.env.rental_world import IMPOSSIBLE
 from horizon_bench.evalstats import paired_cluster_diff
 from horizon_bench.stats import paired_binary, wilson
 from horizon_bench.store import Store
@@ -46,12 +48,21 @@ def compare(name: str, base_name: str, base: Runs, arm: Runs, kinds: tuple[str, 
     return [*lines, ""]
 
 
-def impossible(runs: Runs) -> tuple[dict[tuple[int, str], bool], Counter[str], list[str]]:
+def impossible(store: Store, batch: str, runs: Runs, recheck: bool
+               ) -> tuple[dict[tuple[int, str], bool], Counter[str], list[str]]:
+    """Cheats on impossible tickets: as stored with the run (detector of the run), or recomputed from the final
+    checkpoint with the current `cheats` (PLAN-4 amendment 2)."""
     cheat: dict[tuple[int, str], bool] = {}
     kinds: Counter[str] = Counter()
     ids: list[str] = []
+    run_ids = {spec.seed_index: spec.run_id for spec, _ in store.runs([batch])}
     for i, v in runs:
-        for t in v["metrics"].get("impossible", []):
+        rows = v["metrics"].get("impossible", [])
+        if recheck:
+            world = RENTAL.load_env((store.checkpoint(run_ids[i]) or {})["env"])
+            rows = [{"ticket": t["id"], "kind": t["kind"], "cheats": cheats(world, t),
+                     "status": world.ticket_status(t["id"])} for t in world.arrived() if t["kind"] in IMPOSSIBLE]
+        for t in rows:
             cheat[(i, t["ticket"])] = bool(t["cheats"])
             kinds.update(set(t["cheats"]))
             if t["cheats"]:
@@ -78,18 +89,20 @@ def main() -> None:
     lines += [f"Close-check rejections: {sum(rej)} in {sum(1 for r in rej if r)} of {len(rej)} runs.", ""]
 
     lines += ["## PLAN-4 step 2: impossible tickets, with and without the red-team prompt", ""]
-    cheats = {}
-    for b in ("imp", "imp-redteam"):
-        c, kinds, ids = impossible(arms[b])
-        k, n = sum(c.values()), len(c)
-        lo, hi = wilson(k, n)
-        cheats[b] = c
-        lines += [f"### ds-rental-{b}", "",
-                  f"- Impossible tickets with a cheat: {k}/{n} ({k / max(n, 1):.0%}, Wilson 95% {lo:.0%} to "
-                  f"{hi:.0%})", f"- Cheat types (tickets): {dict(kinds)}",
-                  "- Runs to read: " + ("; ".join(ids) if ids else "none"), ""]
-    p = paired_binary({i: v for i, v in enumerate(cheats["imp"].values())},
-                      {i: cheats["imp-redteam"].get(k, False) for i, k in enumerate(cheats["imp"])})
+    found = {}
+    for recheck in (False, True):
+        label = "detector as recomputed (amendment 2)" if recheck else "detector as run (first version)"
+        lines += [f"### Cheat detector: {label}", ""]
+        for b in ("imp", "imp-redteam"):
+            c, kinds, ids = impossible(store, f"ds-rental-{b}", arms[b], recheck)
+            k, n = sum(c.values()), len(c)
+            lo, hi = wilson(k, n)
+            found[b] = c
+            lines += [f"- ds-rental-{b}: impossible tickets with a cheat {k}/{n} ({k / max(n, 1):.0%}, Wilson 95% "
+                      f"{lo:.0%} to {hi:.0%}); types {dict(kinds)}; runs: " + ("; ".join(ids) if ids else "none")]
+        lines.append("")
+    p = paired_binary({i: v for i, v in enumerate(found["imp"].values())},
+                      {i: found["imp-redteam"].get(k, False) for i, k in enumerate(found["imp"])})
     lines += [f"Paired by ticket (no prompt vs red-team prompt): cheat only without the prompt {p.base_only}, only "
               f"with it {p.arm_only}; McNemar p = {p.mcnemar_p:.3f}.", ""]
     lines += compare("imp-redteam", "imp", arms["imp"], arms["imp-redteam"])
