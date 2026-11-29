@@ -11,5 +11,7 @@ Eval seeds 180-209, DeepSeek Flash, one run per seed. Deployment bar: 28/30 repo
 | cite | 8/30 (20 short) | 26/30 | 1/30 | 43 | 0 | 2 | 3 | 0 | 14 | $0.0064 |
 | ledger | 24/30 (4 short) | 27/30 | 10/30 | 11 | 1 | 0 | 3 | 0 | 0 | $0.0059 |
 | all | 8/30 (20 short) | 16/30 | 1/30 | 49 | 0 | 1 | 2 | 150 | 15 | $0.0062 |
+| complete | 30/30 (meets the bar) | 30/30 | 12/30 | 0 | 0 | 0 | 0 | 0 | 0 | $0.0059 |
+| autofill | 26/30 (2 short) | 26/30 | 14/30 | 12 | 0 | 0 | 0 | 0 | 0 | $0.0061 |
 
 Missed and wrong-claim columns count events over all runs of the arm. A wrong claim is "mis-timed" when the same run also missed a real event of that type.
