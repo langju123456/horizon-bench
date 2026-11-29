@@ -21,6 +21,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from horizon_bench import otel, probes
+from horizon_bench.agents import codeact
 from horizon_bench.agents.base import AUTO_SUMMARY_NOTE, Action, Observation, Policy
 from horizon_bench.agents.citation_support import bind_support
 from horizon_bench.agents.subagent import MIN_MAX_TOKENS, SubagentService
@@ -71,6 +72,7 @@ class LLMConfig:
     cache_probe: Probe = "none"  # T1: a request change that measures the provider's prefix cache (probes.py)
     profile: dict[str, Any] | None = None  # T11: the resolved HarnessProfile (profiles/schema.py)
     profile_sha: str | None = None
+    action_mode: Literal["json", "code"] = "json"  # code: the model writes Python programs (agents/codeact.py)
 
     def to_dict(self) -> dict[str, Any]:
         settings = asdict(self)
@@ -78,7 +80,7 @@ class LLMConfig:
         for key, default in (("tool_observation", "escaped"), ("submission", "auto"), ("thinking", "auto"),
                              ("reasoning_effort", None), ("compaction", "window"), ("micro_keep_tool_results", 8),
                              ("calls_per_reply", None), ("cache_probe", "none"), ("profile", None),
-                             ("profile_sha", None)):
+                             ("profile_sha", None), ("action_mode", "json")):
             if settings[key] == default:
                 settings.pop(key)
         return settings
@@ -153,6 +155,11 @@ class LLMAgent(Policy):
         self.cur_step = 0
         if self.cfg.profile:
             self._apply_profile(HarnessProfile.model_validate(self.cfg.profile))
+        self.code_params: dict[str, list[str]] = {}
+        if self.cfg.action_mode == "code":
+            spec_tool, self.code_params = codeact.code_tool(self.tools)
+            self.tools = [spec_tool]
+            self.system += codeact.CODE_NOTE
 
     def _apply_profile(self, prof: HarnessProfile) -> None:
         """T11: everything a profile may change, applied once; with no profile none of this runs."""
@@ -240,9 +247,14 @@ class LLMAgent(Policy):
         if st.pop("todo_inject", False) and self.harness.get("todo"):  # right after the new session's intro
             self._append({"role": "user", "content": "Your task list, kept by the harness across the reset:\n"
                                                      + todo_text(self.harness["todo"])})
-        self._absorb(obs)
-        if st["queue"]:
-            return self._emit(st["queue"].pop(0), {})
+        if st.get("program"):
+            action = self._continue_program(obs)
+            if action is not None:
+                return action  # the program's next call; no model call this step
+        else:
+            self._absorb(obs)
+            if st["queue"]:
+                return self._emit(st["queue"].pop(0), {})
         reason = self._budget_exhausted()
         if reason:
             return Action(None, abort=reason)
@@ -352,6 +364,53 @@ class LLMAgent(Policy):
         self.st["actions"] += 1
         self.st["pending"] = {"id": call["id"], "name": call["tool"]}
         return Action(call["tool"], call["args"], error=call["error"], call_id=call["id"], meta=meta)
+
+    # ---- code actions (agents/codeact.py) ---------------------------------------------------------
+    def _start_program(self, call: dict[str, Any], meta: dict[str, Any]) -> Action:
+        code = call["args"].get("code") if isinstance(call["args"], dict) else None
+        self.st["program"] = {"id": call["id"], "code": code if isinstance(code, str) else "", "results": [],
+                              "steps": [], "warnings": []}
+        return self._program_action(meta) or self._end_program_step(meta)
+
+    def _continue_program(self, obs: Observation) -> Action | None:
+        prog = self.st["program"]
+        prog["results"].append(obs.result)
+        prog["steps"].append(obs.step - 1)
+        prog["warnings"].extend(obs.warnings)
+        action = self._program_action({"llm_call": False})
+        if action is None:
+            self._finish_program()
+        return action
+
+    def _program_action(self, meta: dict[str, Any]) -> Action | None:
+        """The program's next call as this step's action, or None when the program has ended."""
+        prog = self.st["program"]
+        out = codeact.run(prog["code"], self.code_params, prog["results"])
+        if out.tool is None:
+            prog["end"] = {"printed": out.printed, "error": out.error}
+            return None
+        self.st["actions"] += 1
+        return Action(out.tool, out.args, meta={**meta, "program": prog["id"], "program_call": len(prog["results"])})
+
+    def _finish_program(self) -> None:
+        """The program ended: one tool message answers the python call with every call's result and the output."""
+        st = self.st
+        prog = st.pop("program")
+        made = [{"step": step, "result": r} for step, r in zip(prog["steps"], prog["results"], strict=True)]
+        end = prog.get("end") or {}
+        body = {"calls": made, "printed": end.get("printed", "")[-2000:], "error": end.get("error")}
+        warn = "\n".join(prog["warnings"])
+        content = json.dumps({"program_result": body}, ensure_ascii=True) + (f"\n{warn}" if warn else "")
+        self._append({"role": "tool", "tool_call_id": prog["id"], "name": codeact.CODE_TOOL, "content": content})
+        for x in st.pop("skipped", []) or []:
+            self._append({"role": "tool", "tool_call_id": x["id"], "name": x["name"],
+                          "content": json.dumps({"step": None, "result": "NOT RUN: one program per reply."})})
+
+    def _end_program_step(self, meta: dict[str, Any]) -> Action:
+        """A program that ended before its first call (no call, a syntax error): a step passes with no action."""
+        self._finish_program()
+        self.st["actions"] += 1
+        return Action(None, meta={**meta, "note": "program made no tool call"})
 
     def _budget_exhausted(self) -> str | None:
         st, c = self.st, self.cfg
@@ -575,6 +634,11 @@ class LLMAgent(Policy):
             st["actions"] += 1
             st["nudge"] = True
             return Action(None, meta={**meta, "note": content[:200]})
+        if self.cfg.action_mode == "code" and calls[0]["tool"] == codeact.CODE_TOOL and not calls[0]["error"]:
+            if len(calls) > 1:  # one program per reply; the others are answered without running
+                st["skipped"] = [{"id": x["id"], "name": x["tool"]} for x in calls[1:]]
+                meta["calls_skipped"] = len(calls) - 1
+            return self._start_program(calls[0], meta)
         limit = c.calls_per_reply
         if limit and len(calls) > limit:
             st["skipped"] = [{"id": x["id"], "name": x["tool"]} for x in calls[limit:]]
