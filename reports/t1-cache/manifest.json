@@ -1,0 +1,39 @@
+{
+  "model": "deepseek-flash (thinking disabled)",
+  "prices_per_1M_tokens": {
+    "deepseek-flash": [
+      0.3,
+      1.2,
+      0.006
+    ],
+    "deepseek-v4-pro": [
+      1.32,
+      3.96,
+      0.044
+    ]
+  },
+  "price_note": "DeepSeek peak list prices as of 2026-11-28 [input miss, output, input cache hit]; an upper bound",
+  "runs": {
+    "ds-flash-nocompact": {
+      "runs": 10,
+      "usd_total": 0.121008
+    },
+    "ds-flash-ts-prefix": {
+      "runs": 10,
+      "usd_total": 0.57186
+    },
+    "ds-flash-ts-suffix": {
+      "runs": 10,
+      "usd_total": 0.143093
+    },
+    "ds-flash-tool-shuffle": {
+      "runs": 10,
+      "usd_total": 0.5158
+    },
+    "ds-flash-keep24": {
+      "runs": 10,
+      "usd_total": 0.15687
+    }
+  },
+  "usd_total": 1.508631
+}
