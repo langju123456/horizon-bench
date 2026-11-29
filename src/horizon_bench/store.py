@@ -19,6 +19,12 @@ CREATE TABLE IF NOT EXISTS steps (
     run_id TEXT NOT NULL, step INTEGER NOT NULL, record TEXT NOT NULL, PRIMARY KEY (run_id, step)
 );
 CREATE TABLE IF NOT EXISTS checkpoints (run_id TEXT PRIMARY KEY, step INTEGER NOT NULL, state TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS session_events (
+    run_id TEXT NOT NULL, step INTEGER NOT NULL, idx INTEGER NOT NULL, event TEXT NOT NULL,
+    PRIMARY KEY (run_id, step, idx)
+);
+CREATE TRIGGER IF NOT EXISTS session_events_append_only BEFORE UPDATE ON session_events
+BEGIN SELECT RAISE(ABORT, 'session_events is append-only'); END;
 """
 
 
@@ -34,17 +40,33 @@ class Store:
     def create_run(self, spec: RunSpec, overwrite: bool = False) -> None:
         with self.db:
             if overwrite:
-                for table in ("runs", "steps", "checkpoints"):
+                for table in ("runs", "steps", "checkpoints", "session_events"):
                     self.db.execute(f"DELETE FROM {table} WHERE run_id = ?", (spec.run_id,))
             self.db.execute("INSERT INTO runs (run_id, batch, spec, status) VALUES (?, ?, ?, 'running')",
                             (spec.run_id, spec.batch, spec.model_dump_json()))
 
-    def save_step(self, run_id: str, record: dict[str, Any], checkpoint: dict[str, Any]) -> None:
+    def save_step(self, run_id: str, record: dict[str, Any], checkpoint: dict[str, Any],
+                  events: list[dict[str, Any]] | None = None) -> None:
+        """One transaction: the step record, the session events of that step and the checkpoint. A process killed
+        anywhere leaves either all three or none, so a resumed run never re-logs or skips an event."""
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO steps VALUES (?, ?, ?)",
                             (run_id, record["step"], json.dumps(record)))
+            # plain INSERT: an event logged twice is a bug, and the primary key turns it into an error
+            self.db.executemany("INSERT INTO session_events VALUES (?, ?, ?, ?)",
+                                [(run_id, record["step"], i, json.dumps(e, ensure_ascii=False))
+                                 for i, e in enumerate(events or [])])
             self.db.execute("INSERT OR REPLACE INTO checkpoints VALUES (?, ?, ?)",
                             (run_id, record["step"], json.dumps(checkpoint)))
+
+    def events(self, run_id: str, upto_step: int | None = None) -> list[tuple[int, dict[str, Any]]]:
+        sql = "SELECT step, event FROM session_events WHERE run_id = ?"
+        params: tuple[Any, ...] = (run_id,)
+        if upto_step is not None:
+            sql += " AND step <= ?"
+            params += (upto_step,)
+        rows = self.db.execute(sql + " ORDER BY step, idx", params)
+        return [(int(step), json.loads(e)) for step, e in rows]
 
     def finish_run(self, run_id: str, verdict: dict[str, Any]) -> None:
         with self.db:

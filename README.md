@@ -206,6 +206,25 @@ Air M4 24 GB, rich tools, horizon 120, 3 public dev seeds per row; full report:
 - **At the default budget the window never trimmed**: the 40-step sessions reset the context before it filled up,
   so the only breaks were the session resets (1.7 per run).
 
+## Session event log: rebuild any request the model saw
+
+The checkpoint holds the agent's *current* conversation, which the rolling window and the session resets keep
+rewriting, so after a run the exact prompt behind step 57's decision would be gone. The LLM agent therefore logs
+every change to what the model sees as an event: the tool schemas once, a `reset` at each session start, an
+`append` per message, a `trim` when the window drops old messages, and a `request` with the SHA-256 of the whole
+payload each time it calls the model. The runner commits a step's events in the same SQLite transaction as the
+step record and the checkpoint, and the table rejects updates, so whatever the model was shown is on disk before
+the step counts as done, and a run killed and resumed logs exactly the events an uninterrupted run logs (tested).
+
+```bash
+hb request <run_id>                 # rebuild every request from the events and check each hash
+hb request <run_id> --step 57       # what the model saw at step 57: message counts by role, params, hashes
+hb request <run_id> --step 57 --dump   # the whole rebuilt request
+```
+
+A mismatch means the log is incomplete or was altered (a test edits one stored tool result and checks that
+`hb request` catches it). Runs made before the log existed report that they have no events.
+
 ## Running an LLM on a Mac with Ollama
 
 One command does all of the steps below unattended (installs what is missing, runs the scripted baseline on the

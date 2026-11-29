@@ -22,6 +22,7 @@ import httpx
 from horizon_bench import otel
 from horizon_bench.agents.base import AUTO_SUMMARY_NOTE, Action, Observation, Policy
 from horizon_bench.agents.citation_support import bind_support
+from horizon_bench.events import payload_sha256
 from horizon_bench.family import Family
 from horizon_bench.prefix_cache import classify, fingerprint, reported_cached_tokens, shared_prefix
 from horizon_bench.spec import RunSpec
@@ -68,9 +69,10 @@ def is_loopback(url: str) -> bool:
 def _fresh_state() -> dict[str, Any]:
     # prefix: fingerprint of the last prompt plus its reply (what a server's prefix cache holds after that call);
     # trimmed / reset: the window was cut or the context erased since that call (see prefix_cache.classify).
+    # events: changes to the conversation not yet committed (horizon_bench.events); tools_logged: schemas logged
     return {"messages": [], "queue": [], "pending": None, "nudge": False, "tokens": 0, "calls": 0,
             "actions": 0, "wall_s": 0.0, "errors": 0, "summaries": 0, "prefix": None, "trimmed": False,
-            "reset": False}
+            "reset": False, "events": [], "tools_logged": False}
 
 
 class LLMAgent(Policy):
@@ -107,10 +109,22 @@ class LLMAgent(Policy):
         return copy.deepcopy(self.st)
 
     def set_state(self, state: dict[str, Any]) -> None:
-        self.st = copy.deepcopy(state)
+        self.st = {"events": [], "tools_logged": False, **copy.deepcopy(state)}  # checkpoints from before the log
+
+    def drain_events(self) -> list[dict[str, Any]]:
+        out, self.st["events"] = self.st["events"], []
+        return out
+
+    def _log(self, kind: str, **data: Any) -> None:
+        self.st["events"].append({"kind": kind, **copy.deepcopy(data)})
+
+    def _append(self, message: dict[str, Any]) -> None:
+        self.st["messages"].append(message)
+        self._log("append", message=message)
 
     def start_session(self, session: int, step: int) -> None:
-        keep = {k: self.st.get(k) for k in ("tokens", "calls", "actions", "wall_s", "summaries", "prefix")}
+        keep = {k: self.st.get(k) for k in ("tokens", "calls", "actions", "wall_s", "summaries", "prefix", "events",
+                                             "tools_logged")}
         self.st = {**_fresh_state(), **keep, "reset": session > 0}
         n = math.ceil(self.spec.horizon / self.spec.session_len)
         intro = f"Session {session + 1} of {n} starts at step {step}. "
@@ -119,6 +133,7 @@ class LLMAgent(Policy):
         if self.cfg.no_think:
             intro += " /no_think"
         self.st["messages"] = [{"role": "system", "content": self.system}, {"role": "user", "content": intro}]
+        self._log("reset", messages=self.st["messages"])
 
     # ---- one step ---------------------------------------------------------------------------
     def act(self, obs: Observation) -> Action:
@@ -151,15 +166,15 @@ class LLMAgent(Policy):
                     payload = payload["value"]
             content = json.dumps({"step": obs.step - 1, "result": payload},
                                  ensure_ascii=self.cfg.tool_observation == "escaped")
-            st["messages"].append({"role": "tool", "tool_call_id": pending["id"], "name": pending["name"],
-                                   "content": content + (f"\n{warn}" if warn else "")})
+            self._append({"role": "tool", "tool_call_id": pending["id"], "name": pending["name"],
+                          "content": content + (f"\n{warn}" if warn else "")})
         elif st["nudge"] or warn:
             text = f"(now step {obs.step}) "
             text += "You replied without a tool call, so a step passed with no action. " if st["nudge"] else ""
             if st["nudge"] and self.cfg.submission == "reminder" and not st.get("submission_reminder_sent"):
                 text += "上一步没有调用工具，审阅人还没有收到报告。资料齐了请调用 finish(report=对象)，否则继续取证。 "
                 st["submission_reminder_sent"] = True
-            st["messages"].append({"role": "user", "content": text + warn})
+            self._append({"role": "user", "content": text + warn})
         st["nudge"] = False
 
     def _emit(self, call: dict[str, Any], meta: dict[str, Any]) -> Action:
@@ -203,7 +218,9 @@ class LLMAgent(Policy):
         self.st["summaries"] += 1
         note = (f"[step {step}] Older messages were removed to fit the context budget; a summary of them "
                 f"was saved to note '{SUMMARY_KEY}' (read_notes).")
-        self.st["messages"] = [msgs[0], {"role": "user", "content": note}, *msgs[cut:]]
+        note_msg = {"role": "user", "content": note}
+        self.st["messages"] = [msgs[0], note_msg, *msgs[cut:]]
+        self._log("trim", keep_from=cut, note=note_msg)
         self.st["trimmed"] = True
         self.st["actions"] += 1
         self.st["pending"] = {"id": None, "name": "write_note"}  # synthetic: no tool message follows
@@ -222,6 +239,12 @@ class LLMAgent(Policy):
             payload["thinking"] = {"type": c.thinking}
         if c.reasoning_effort is not None:
             payload["reasoning_effort"] = c.reasoning_effort
+        if not st.get("tools_logged"):
+            self._log("tools", tools=self.tools)
+            st["tools_logged"] = True
+        request_sha = payload_sha256(payload)
+        self._log("request", sha256=request_sha,
+                  params={k: v for k, v in payload.items() if k not in ("messages", "tools")})
         current = fingerprint(self.tools, st["messages"])
         _, shared_chars = shared_prefix(st.get("prefix"), current)
         prefix_break = classify(st.get("prefix"), current, trimmed=bool(st.get("trimmed")),
@@ -242,6 +265,7 @@ class LLMAgent(Policy):
                 if st["errors"] >= c.max_consecutive_errors:
                     return Action(None, abort=f"llm_errors ({type(e).__name__}: {str(e)[:120]})")
                 return Action(None, meta={"llm_call": False, "latency_ms": latency, "context_tokens": context,
+                                          "request_sha256": request_sha,
                                           "note": f"llm error: {type(e).__name__}: {str(e)[:200]}"})
             latency = (time.perf_counter() - t0) * 1000
             usage = data.get("usage") or {}
@@ -255,7 +279,7 @@ class LLMAgent(Policy):
         st["errors"] = 0
         st["trimmed"] = st["reset"] = False
         meta = {"llm_call": True, "prompt_tokens": pt, "completion_tokens": ct, "latency_ms": latency,
-                "context_tokens": context, **cache}
+                "context_tokens": context, "request_sha256": request_sha, **cache}
 
         content = re.sub(r"<think>.*?</think>", "", msg.get("content") or "", flags=re.S).strip()
         calls = []
@@ -274,7 +298,7 @@ class LLMAgent(Policy):
         if calls:
             assistant["tool_calls"] = [{"id": x["id"], "type": "function",
                                         "function": {"name": x["tool"], "arguments": x["raw"] or "{}"}} for x in calls]
-        st["messages"].append(assistant)
+        self._append(assistant)
         st["prefix"] = fingerprint(self.tools, st["messages"])  # the server now holds this prompt + reply
         if not calls:
             st["actions"] += 1

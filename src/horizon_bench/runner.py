@@ -26,6 +26,8 @@ from horizon_bench.verifier import verify
 
 KILL_ENV = "HB_FAULT_KILL_AT_STEP"  # fault injection: SIGKILL this process after saving step N
 CACHE_FIELDS = ("prefix_reuse_tokens", "prefix_break", "cached_tokens")  # see horizon_bench.prefix_cache
+# Fields a step record has only when the model call measured them, so older records keep their exact shape.
+OPTIONAL_FIELDS = (*CACHE_FIELDS, "reasoning_chars", "request_sha256")
 
 
 class SimulatedCrash(RuntimeError):
@@ -144,9 +146,10 @@ class Runner:
                 otel.step_done(span, record)
             env.advance()
             st.loop = loop.state
+            events = policy.drain_events()  # before get_state, so the checkpoint holds an empty event buffer
             checkpoint = {"env": env.to_dict(), "tools": toolbox.to_dict(), "policy": policy.get_state(),
                           "run": asdict(st)}
-            self.store.save_step(spec.run_id, record, checkpoint)
+            self.store.save_step(spec.run_id, record, checkpoint, events)
             if trace:
                 trace.write(record)
             if kill_at is not None and record["step"] == kill_at:
@@ -189,7 +192,7 @@ class Runner:
                    note=meta.get("note"))
         # Prefix-cache fields exist only on model calls that measured them, so records of scripted runs and of
         # runs made before this measurement keep their exact shape (and old runs still replay identically).
-        for key in (*CACHE_FIELDS, "reasoning_chars"):
+        for key in OPTIONAL_FIELDS:
             if key in meta:
                 rec[key] = meta[key]
         model = (spec.llm or {}).get("model")
@@ -259,7 +262,7 @@ class RecordedPolicy(Policy):
         meta = {"llm_call": r["llm_call"], "prompt_tokens": r["prompt_tokens"],
                 "completion_tokens": r["completion_tokens"], "latency_ms": r["llm_latency_ms"],
                 "context_tokens": r["context_tokens"], "note": r["note"],
-                **{k: r[k] for k in CACHE_FIELDS if k in r}}
+                **{k: r[k] for k in OPTIONAL_FIELDS if k in r}}
         return Action(r["tool"], r["args"], error=r["error"], abort=r["abort"], meta=meta)
 
     def get_state(self) -> dict[str, Any]:
