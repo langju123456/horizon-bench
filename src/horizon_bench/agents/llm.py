@@ -46,6 +46,10 @@ SUMMARY_KEY = "context_summary"
 MAX_CALLS_PER_STEP = 4  # T20: model calls chained in one step (subagent switches); past it, the step passes
 
 
+RETRY_STATUS = (429, 503)  # rate limit / overload: wait and resend instead of spending a step
+RATE_RETRIES = 5
+RATE_WAIT_MAX = 30.0
+
 @dataclass
 class LLMConfig:
     base_url: str = "http://localhost:11434/v1"
@@ -240,7 +244,7 @@ class LLMAgent(Policy):
                   params={k: v for k, v in payload.items() if k not in ("messages", "tools")}, _role=role)
         t0 = time.perf_counter()
         try:
-            resp = self.client.post("/chat/completions", json=payload)
+            resp = self._post(payload)
             resp.raise_for_status()
             data = resp.json()
             msg = data["choices"][0]["message"]
@@ -460,6 +464,26 @@ class LLMAgent(Policy):
     def drain_events(self) -> list[dict[str, Any]]:
         out, self.st["events"] = self.st["events"], []
         return out
+
+    def _post(self, payload: dict[str, Any]) -> httpx.Response:
+        """POST a chat request; wait and retry when the provider says it is rate-limited or overloaded.
+
+        Without this, a 429 from a free tier used up an agent step, so arms run side by side lost steps to load
+        rather than to their own behaviour. The waits are logged so a run shows how much it was throttled.
+        """
+        resp = self.client.post("/chat/completions", json=payload)
+        for attempt in range(RATE_RETRIES):
+            if resp.status_code not in RETRY_STATUS:
+                break
+            try:
+                wait = float(resp.headers.get("retry-after", ""))
+            except ValueError:
+                wait = 2.0 * 2**attempt
+            wait = min(max(wait, 1.0), RATE_WAIT_MAX)
+            self._log("rate_limited", status=resp.status_code, attempt=attempt + 1, wait_s=wait)
+            time.sleep(wait)
+            resp = self.client.post("/chat/completions", json=payload)
+        return resp
 
     def _log(self, kind: str, **data: Any) -> None:
         role = data.pop("_role", None) or (self.st.get("sub") or {}).get("role")
@@ -773,7 +797,7 @@ class LLMAgent(Policy):
             params.update(c.extra_body)
 
         def chat(payload: dict[str, Any]) -> dict[str, Any]:
-            resp = self.client.post("/chat/completions", json=payload)
+            resp = self._post(payload)
             resp.raise_for_status()
             data: dict[str, Any] = resp.json()
             return data
@@ -846,7 +870,7 @@ class LLMAgent(Policy):
         meta: dict[str, Any] = {"compaction": "summary", "request_sha256": request_sha}
         t0 = time.perf_counter()
         try:
-            resp = self.client.post("/chat/completions", json=payload)
+            resp = self._post(payload)
             resp.raise_for_status()
             data = resp.json()
             text = data["choices"][0]["message"].get("content") or ""
@@ -927,7 +951,7 @@ class LLMAgent(Policy):
         with otel.chat_span(c.model, c.base_url, payload, context, cache) as span:
             t0 = time.perf_counter()
             try:
-                resp = self.client.post("/chat/completions", json=payload)
+                resp = self._post(payload)
                 resp.raise_for_status()
                 data = resp.json()
                 msg = data["choices"][0]["message"]
