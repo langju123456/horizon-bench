@@ -171,3 +171,20 @@ def test_compare_metrics_for_handoffs() -> None:
     assert NUMERIC["notes_found_after_reset"](verdict, recs) == 1.0
     assert 0.0 <= NUMERIC["band_after_reset"](verdict, recs) <= 1.0
     assert NUMERIC["sub_tokens"](verdict, recs) > 0
+
+
+def test_a_cut_off_submit_gets_a_clear_error_and_another_round() -> None:
+    def cut_then_ok(body: dict[str, Any], n: int = 0) -> dict[str, Any]:
+        if is_sub(body):
+            k = sum(1 for m in body["messages"] if m["role"] == "tool")
+            if k == 0:
+                bad = call("submit", {}, cid="c0")
+                bad["function"]["arguments"] = '{"settings": {"coolant": 5'  # cut off mid-object
+                return completion(bad)
+            return completion(call("submit", NOTE, cid="c1"))
+        return script(body)
+
+    spec, store, _ = go(reply=cut_then_ok)
+    sub = delegation(store, spec)["subagent"]
+    assert sub["error"] is None and sub["result"]["settings"] == {"coolant": 55}
+    assert "not one complete JSON object" in sub["messages"][3]["content"]

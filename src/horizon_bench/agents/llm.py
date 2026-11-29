@@ -23,7 +23,7 @@ import httpx
 from horizon_bench import otel, probes
 from horizon_bench.agents.base import AUTO_SUMMARY_NOTE, Action, Observation, Policy
 from horizon_bench.agents.citation_support import bind_support
-from horizon_bench.agents.subagent import SubagentService
+from horizon_bench.agents.subagent import MIN_MAX_TOKENS, SubagentService
 from horizon_bench.compaction import (
     PLACEHOLDER,
     PLACEHOLDER_MARK,
@@ -253,7 +253,8 @@ class LLMAgent(Policy):
     def subagent_service(self, history: Callable[[int, int], list[dict[str, Any]]]) -> SubagentService:
         """Subagents use this agent's model, endpoint and settings, each with its own message list."""
         c = self.cfg
-        params: dict[str, Any] = {"model": c.model, "max_tokens": c.max_tokens_per_call, "temperature": c.temperature}
+        params: dict[str, Any] = {"model": c.model, "max_tokens": max(c.max_tokens_per_call, MIN_MAX_TOKENS),
+                                  "temperature": c.temperature}
         if c.thinking != "auto":
             params["thinking"] = {"type": c.thinking}
 
