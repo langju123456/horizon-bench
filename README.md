@@ -15,7 +15,7 @@ transaction, so a killed run resumes and replays byte for byte.
 | `quant_factor` | Mines one stock-ranking factor on a seeded synthetic market (train and validation visible, test hidden) with an expression language and a backtest tool, and reports it. | Rank IC on the hidden test period, a deflated Sharpe ratio that discounts by the number of backtests tried, a truncation test for look-ahead, and report numbers that match the backtest ledger. |
 
 The runner, store, replay, telemetry and report talk only to a generic `Family` interface (`family.py`), which is
-how the second family was added without touching them.
+how the other three families were added without touching them.
 
 ## Latest results
 
