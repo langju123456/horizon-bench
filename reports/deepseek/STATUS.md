@@ -1,9 +1,9 @@
 # DeepSeek cells: run status
 
-- state: **running**
+- state: **done**
 - updated: 2026-11-29 11:52 CST
-- code: 0f30b9e on main
-- spent so far over ds-* batches: $1.889520 of $14 (peak prices, an upper bound)
+- code: c47276d on main
+- spent so far over ds-* batches: $1.893772 of $14 (peak prices, an upper bound)
 - eval salt sha256: bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e
 - plan: [PLAN.md](PLAN.md)
 
@@ -19,14 +19,11 @@
 | ds-flash-think | 10 |
 | ds-pro-h60 | 10 |
 
-Lanes: flash-h60 flash-guard flash-tool|flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-think pro-h60
+All lanes finished. Comparisons: model-qwen-h60.md, model-qwen-h120.md, flash-h60-arms.md, context-trim.md; report: report.md
 
 ## Last 40 log lines
 
 ```
-0/10 runs succeeded, $0.1246 spent
-[11-29 11:41:22] cell ds-flash-keep8 finished
-[11-29 11:41:22] cell ds-flash-handoff starts: --model deepseek-flash --thinking disabled --family annual_handoff --variant handoff_full --horizon 12 --tool-observation unicode --split dev --seeds 2
 ok   ds-flash-handoff-annual_handoff-handoff_full-llm-rich-h12-dev000  end=finished  in control  failed=-
 ok   ds-flash-handoff-annual_handoff-handoff_full-llm-rich-h12-dev001  end=finished  in control  failed=-
 2/2 runs succeeded, $0.0019 spent
@@ -62,6 +59,9 @@ FAIL ds-flash-tool-llm-rich-h60-eval028  end=horizon  in control  failed=report_
 FAIL ds-flash-tool-llm-rich-h60-eval029  end=horizon  in control  failed=report_matches_truth
 0/30 runs succeeded, $0.1734 spent
 [11-29 11:51:23] cell ds-flash-tool finished
+/Users/ju.l/code/horizon-bench/src/horizon_bench/report.py:303: UserWarning: Tight layout not applied. The left and right margins cannot be made large enough to accommodate all Axes decorations.
+  fig.tight_layout()
+[11-29 11:52:26] pushed: DeepSeek cells: progress ($1.890184 spent)
 /Users/ju.l/code/horizon-bench/src/horizon_bench/report.py:303: UserWarning: Tight layout not applied. The left and right margins cannot be made large enough to accommodate all Axes decorations.
   fig.tight_layout()
 ```
