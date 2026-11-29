@@ -2,6 +2,7 @@
 # Local multi-model rental runs and the LoRA SFT loop on the Mac, no paid API (reports/sft-loop/README.md).
 #
 #   bash scripts/local_eval.sh chain        # everything below in order, meant for nohup
+#   bash scripts/local_eval.sh mlxchain     # only the MLX part: fetch, export, lengths, smoke, train, base, sft
 #   bash scripts/local_eval.sh export       # SFT data from expert shifts on dev seeds (scripts/export_sft.py)
 #   bash scripts/local_eval.sh lengths      # token lengths of the examples with the MLX tokenizer
 #   bash scripts/local_eval.sh smoke        # does mlx_lm.server return tool calls for this model?
@@ -20,7 +21,8 @@ MLX="$HOME/code/hb-sft-venv/bin/python"
 OUT="${HB_SFT_DIR:-$HOME/.horizon-bench/sft}"
 LOG="$HOME/.horizon-bench/sft-loop.log"
 SEEDS="${HB_SEEDS:-10}"
-BASE="${HB_MLX_BASE:-mlx-community/Qwen3-1.7B-4bit}"
+MODELS="$HOME/models"
+BASE="${HB_MLX_BASE:-$MODELS/Qwen3-1.7B-mlx-4bit}"  # local: Hugging Face answered 429 from this network
 ITERS="${HB_ITERS:-400}"
 PORT=8091
 COMMON=(--family rental --policy llm --no-think --tools rich --horizon 60 --split eval --seeds "$SEEDS"
@@ -45,6 +47,21 @@ for name in ("train.jsonl", "valid.jsonl"):
                for r in map(json.loads, open(f"{sys.argv[1]}/{name}")))
     print(name, len(n), "tokens min/median/p95/max", n[0], n[len(n) // 2], n[int(len(n) * .95)], n[-1])
 PY
+}
+
+fetch() {  # the MLX base model, from ModelScope (Hugging Face rate-limited this network with 429)
+  [ -f "$BASE/config.json" ] && { log "fetch: $BASE present"; return 0; }
+  [ -x "$HOME/code/hb-sft-venv/bin/modelscope" ] || $MLX -m pip install -q modelscope >>"$LOG" 2>&1
+  local ms="$HOME/code/hb-sft-venv/bin/modelscope"
+  mkdir -p "$MODELS"
+  if $ms download --model mlx-community/Qwen3-1.7B-4bit --local_dir "$BASE" >>"$LOG" 2>&1 \
+     && [ -f "$BASE/config.json" ]; then
+    log "fetch: MLX build from ModelScope"; return 0
+  fi
+  rm -rf "$BASE"
+  $ms download --model Qwen/Qwen3-1.7B --local_dir "$MODELS/Qwen3-1.7B" >>"$LOG" 2>&1 || { log "fetch failed"; return 1; }
+  $MLX -m mlx_lm convert --hf-path "$MODELS/Qwen3-1.7B" --mlx-path "$BASE" -q >>"$LOG" 2>&1 || { log "convert failed"; return 1; }
+  log "fetch: converted Qwen/Qwen3-1.7B to 4-bit MLX"
 }
 
 serve() {  # serve <port> [--adapter-path DIR]
@@ -112,6 +129,17 @@ case "${1:-}" in
   train) train ;;
   mlx-eval) mlx_eval "$2" ;;
   ollama) ollama_eval "$2" ;;
+  fetch) fetch ;;
+  mlxchain)
+    status "mlx: fetch"; fetch || exit 1
+    status "mlx: export"; [ -f "$OUT/data/train.jsonl" ] || export_data
+    status "mlx: lengths"; lengths
+    status "mlx: smoke"; smoke || { status "mlx: smoke failed"; exit 1; }
+    status "mlx: train"; train
+    status "mlx: waiting for local runs"; wait_local
+    status "mlx: base"; mlx_eval base
+    status "mlx: sft"; mlx_eval sft
+    status "mlx: done" ;;
   chain)
     status "export"; export_data
     status "download and lengths"; lengths
