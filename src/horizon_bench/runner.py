@@ -183,7 +183,7 @@ class Runner:
         if session != st.session:
             st.session = session
             policy.start_session(session, t)
-        action: Action = policy.act(Observation(t, session, st.last_result, st.warnings))
+        action: Action = policy.act(Observation(t, session, st.last_result, st.warnings, toolbox.harness_view()))
         st.warnings = []
         meta = action.meta
         rec.update(llm_call=bool(meta.get("llm_call")), prompt_tokens=int(meta.get("prompt_tokens", 0)),
@@ -242,6 +242,7 @@ class Runner:
         if reason:
             flags["loop"] = True
             st.warnings.append(f"LOOP DETECTED: {reason}. Change your approach.")
+        st.warnings.extend(toolbox.notices(t))
         if out.report is not None:
             st.agent_active, st.end_reason = False, "finished"
             st.finish_step, st.report, st.audit_at_finish = t, out.report, env.audit_view()

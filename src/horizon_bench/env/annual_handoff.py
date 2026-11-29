@@ -12,7 +12,7 @@ from pydantic import Field
 from horizon_bench.agents.base import Action, Observation, Policy
 from horizon_bench.family import EpisodeEnd, Family, Judgement
 from horizon_bench.spec import RunSpec
-from horizon_bench.tools import Args, BaseToolBox, ToolMode, ToolOutcome, tool
+from horizon_bench.tools import HARNESS_VARIANTS, Args, BaseToolBox, ToolMode, ToolOutcome, tool
 
 Mode = Literal["handoff_last", "handoff_recent3", "handoff_full", "handoff_card"]
 MODES: tuple[Mode, ...] = ("handoff_last", "handoff_recent3", "handoff_full", "handoff_card")
@@ -407,5 +407,5 @@ ANNUAL_HANDOFF = Family(
     judge=judge,
     system_prompt=system_prompt,
     policies={"catalog": CatalogPolicy},
-    variants=MODES,
+    variants=(*MODES, *HARNESS_VARIANTS),
 )
