@@ -93,6 +93,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                         temperature=args.temperature, no_think=args.no_think,
                         tool_observation=args.tool_observation, submission=args.submission,
                         thinking=args.thinking, reasoning_effort=args.reasoning_effort,
+                        extra_body=json.loads(args.extra_body) if getattr(args, "extra_body", None) else None,
                         compaction=args.compaction, micro_keep_tool_results=args.micro_keep,
                         calls_per_reply=args.calls_per_reply, cache_probe=args.cache_probe,
                         action_mode=args.action_mode, code_preempt=args.code_preempt,
@@ -466,6 +467,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--thinking", choices=["auto", "enabled", "disabled"], default="auto",
                    help='send {"thinking": {"type": ...}} (DeepSeek); auto sends nothing (server default)')
     r.add_argument("--reasoning-effort", default=None, help="sent as-is when set (DeepSeek: low, high, max)")
+    r.add_argument("--extra-body", default=None,
+                   help='JSON merged into every model request, e.g. {"enable_thinking": false} (Qwen3, Bailian)')
     r.add_argument("--api-key-file", default=None, help="read the key from this file at run time; never stored")
     r.add_argument("--prices", default=None,
                    help='JSON {"model": [usd_per_1M_in, usd_per_1M_out(, usd_per_1M_cache_hit_in)]}')

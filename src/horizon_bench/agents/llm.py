@@ -83,6 +83,9 @@ class LLMConfig:
     route_model: str | None = None
     route_calls: int = 3
     route_budget: int = 20
+    # provider-specific request fields merged into every request, e.g. {"enable_thinking": false} for Qwen3 models on
+    # Alibaba Cloud Bailian's OpenAI-compatible endpoint, which does not read the DeepSeek-style thinking switch
+    extra_body: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         settings = asdict(self)
@@ -91,7 +94,8 @@ class LLMConfig:
                              ("reasoning_effort", None), ("compaction", "window"), ("micro_keep_tool_results", 8),
                              ("calls_per_reply", None), ("cache_probe", "none"), ("profile", None),
                              ("profile_sha", None), ("action_mode", "json"), ("code_preempt", False),
-                             ("code_schema", False), ("route_model", None), ("route_calls", 3), ("route_budget", 20)):
+                             ("code_schema", False), ("route_model", None), ("route_calls", 3), ("route_budget", 20),
+                             ("extra_body", None)):
             if settings[key] == default:
                 settings.pop(key)
         return settings
@@ -225,6 +229,8 @@ class LLMAgent(Policy):
                                    "max_tokens": max_tokens, "temperature": c.temperature}
         if c.thinking != "auto":
             payload["thinking"] = {"type": c.thinking}
+        if c.extra_body:
+            payload.update(c.extra_body)
         self._log("tools", tools=[tool], _role=role)
         self._log("reset", messages=messages, _role=role)
         self._log("request", sha256=payload_sha256(payload),
@@ -760,6 +766,8 @@ class LLMAgent(Policy):
                                   "temperature": c.temperature}
         if c.thinking != "auto":
             params["thinking"] = {"type": c.thinking}
+        if c.extra_body:
+            params.update(c.extra_body)
 
         def chat(payload: dict[str, Any]) -> dict[str, Any]:
             resp = self.client.post("/chat/completions", json=payload)
@@ -827,6 +835,8 @@ class LLMAgent(Policy):
         params: dict[str, Any] = {"model": c.model, "max_tokens": SUMMARY_MAX_TOKENS, "temperature": c.temperature}
         if c.thinking != "auto":
             params["thinking"] = {"type": c.thinking}
+        if c.extra_body:
+            params.update(c.extra_body)
         payload = summary_payload(msgs, cut, params)
         request_sha = payload_sha256(payload)
         self._log("summary_request", cut=cut, sha256=request_sha, params=params)
@@ -887,6 +897,8 @@ class LLMAgent(Policy):
             payload["thinking"] = {"type": c.thinking}
         if c.reasoning_effort is not None:
             payload["reasoning_effort"] = c.reasoning_effort
+        if c.extra_body:
+            payload.update(c.extra_body)
         if self.profile is not None:
             phase = self.profile.reasoning.get(self._phase(self.cur_step))
             if phase is not None:
