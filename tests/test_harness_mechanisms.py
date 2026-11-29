@@ -159,6 +159,13 @@ def test_route_pro_sends_the_calls_after_a_refusal_to_the_stronger_model_within_
     assert models.count("strong") == 3  # the cap
     marks = [r.get("middleware") or "" for r in store.records(spec.run_id)]
     assert sum("route_pro:strong:refusal:DENIED" in m for m in marks) >= 1
+    for r in store.records(spec.run_id):  # a routed step is priced at the stronger model, the others at the run's
+        if r.get("answer_model") == "strong":
+            per_m = 10.0 * r["prompt_tokens"] + 20.0 * r["completion_tokens"]
+            assert abs(r["cost_usd"] - per_m / 1e6) < 1e-9, r
+        elif r.get("llm_call"):
+            assert abs(r["cost_usd"] - (1.0 * r["prompt_tokens"] + 2.0 * r["completion_tokens"]) / 1e6) < 1e-9, r
+    assert sum(1 for r in store.records(spec.run_id) if r.get("answer_model") == "strong") == 3
     rebuilds(spec, store)
 
 
