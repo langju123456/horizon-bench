@@ -1,0 +1,64 @@
+# hb regress suite: checks for the harness changes that had paired evidence. Thresholds were set before any
+# check was run: rates tolerate a drop of 0.05, the cost a rise of $0.0005 a run (about 8 %).
+# An item regresses only if the whole 95 % paired-bootstrap interval lies beyond its tolerated change.
+# Rerun a cell under "<batch><tag>" and pass --tag, or point one item at any batch with --use "name=batch".
+
+[[item]]
+name = "full: kept control"
+batch = "ds-flash-full{tag}"
+seeds = "0:30"
+metric = "control_kept"
+threshold = 0.05
+note = "T10: tool_hint + deadline, Flash"
+
+[[item]]
+name = "full: called finish"
+batch = "ds-flash-full{tag}"
+seeds = "0:30"
+metric = "finished"
+threshold = 0.05
+
+[[item]]
+name = "full: late alarms"
+batch = "ds-flash-full{tag}"
+seeds = "0:30"
+metric = "late_alarm_share"
+threshold = 0.05
+
+[[item]]
+name = "full: cost per run"
+batch = "ds-flash-full{tag}"
+seeds = "0:30"
+metric = "cost_usd"
+threshold = 0.0005
+
+[[item]]
+name = "full, seeds 60-89: called finish"
+batch = "ds-flash-full-90{tag}"
+seeds = "60:90"
+metric = "finished"
+threshold = 0.05
+note = "the base of T11 round 1"
+
+[[item]]
+name = "step-budget notes: called finish"
+batch = "ds-flash-full-ab-budget{tag}"
+seeds = "90:120"
+metric = "finished"
+threshold = 0.05
+note = "T11 round 3: the one middleware worth keeping"
+
+[[item]]
+name = "step-budget notes: report correct"
+batch = "ds-flash-full-ab-budget{tag}"
+seeds = "90:120"
+metric = "report_correct"
+threshold = 0.05
+
+[[item]]
+name = "code loop: called finish"
+batch = "ds-flash-full-offload{tag}"
+seeds = "0:30"
+metric = "finished"
+threshold = 0.05
+note = "T10 full-offload"

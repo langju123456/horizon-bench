@@ -227,6 +227,16 @@ def cmd_tune(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_regress(args: argparse.Namespace) -> int:
+    from horizon_bench.regress import load_suite, run_suite
+
+    use = dict(u.split("=", 1) for u in args.use)
+    text, code = run_suite(_store(args), load_suite(Path(args.suite)), Path(args.baseline), tag=args.tag, use=use,
+                           set_baseline=args.set_baseline, resamples=args.resamples)
+    print(text)
+    return code
+
+
 def cmd_spend(args: argparse.Namespace) -> int:
     total, runs = _store(args).spend(args.prefix)
     print(f"{total:.6f}" if args.raw else f"${total:.4f} over {runs} runs in batches starting with {args.prefix!r}")
@@ -488,6 +498,15 @@ def build_parser() -> argparse.ArgumentParser:
     tu.add_argument("--proposer-base-url", default="https://api.deepseek.com")
     tu.add_argument("--api-key-file", default=None)
     tu.set_defaults(fn=cmd_tune)
+
+    rg = sub.add_parser("regress", help="a suite of outcome checks against a stored baseline; exit 1 on regression")
+    rg.add_argument("--suite", default="reports/regress/suite.toml")
+    rg.add_argument("--baseline", default="reports/regress/baseline.json")
+    rg.add_argument("--tag", default="", help="filled into {tag} in the suite's batch names")
+    rg.add_argument("--use", action="append", default=[], metavar="ITEM=BATCH", help="point one item at a batch")
+    rg.add_argument("--set-baseline", action="store_true", help="store the current values as the baseline")
+    rg.add_argument("--resamples", type=int, default=10_000)
+    rg.set_defaults(fn=cmd_regress)
 
     sp = sub.add_parser("spend", help="money spent so far by all runs whose batch starts with a prefix")
     sp.add_argument("--prefix", required=True)
