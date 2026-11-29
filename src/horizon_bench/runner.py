@@ -30,7 +30,8 @@ CACHE_FIELDS = ("prefix_reuse_tokens", "prefix_break", "cached_tokens")  # see h
 # Fields a step record has only when the model call measured them, so older records keep their exact shape.
 OPTIONAL_FIELDS = (*CACHE_FIELDS, "reasoning_chars", "reasoning_tokens", "request_sha256", "compaction",
                    "compaction_error", "calls_skipped", "role",
-                   "middleware")
+                   "middleware", "answer_model", "answer_prompt_tokens", "answer_completion_tokens",
+                   "answer_cached_tokens")
 
 
 class SimulatedCrash(RuntimeError):
@@ -213,6 +214,14 @@ class Runner:
         model = (spec.llm or {}).get("model")
         rec["cost_usd"] = cost_usd(model, rec["prompt_tokens"], rec["completion_tokens"], spec.prices,
                                    rec.get("cached_tokens"))
+        if rec.get("answer_model"):  # T20 route_pro: the routed call at the stronger model, the rest at the run's
+            pt, ct = int(rec["answer_prompt_tokens"]), int(rec["answer_completion_tokens"])
+            hit = int(rec.get("answer_cached_tokens") or 0)
+            total_hit = rec.get("cached_tokens")
+            rest_hit = None if total_hit is None else max(0, int(total_hit) - hit)
+            rec["cost_usd"] = (cost_usd(model, rec["prompt_tokens"] - pt, rec["completion_tokens"] - ct, spec.prices,
+                                        rest_hit)
+                               + cost_usd(rec["answer_model"], pt, ct, spec.prices, hit))
         if action.abort:
             st.agent_active, st.end_reason = False, f"abort:{action.abort}"
             rec["abort"] = action.abort

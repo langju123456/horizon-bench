@@ -182,7 +182,8 @@ class LLMAgent(Policy):
     # ---- T20 mechanisms (agents/mechanisms.py) ---------------------------------------------------
     def _setup_mechanisms(self, spec: RunSpec, family: Family) -> None:
         self.mech = {m for m in MECHANISM_VARIANTS if m in spec.variants}
-        self._acc: dict[str, Any] = {"calls": 0, "side": 0, "pt": 0, "ct": 0, "cached": 0, "ms": 0.0, "notes": []}
+        self._acc: dict[str, Any] = {"calls": 0, "side": 0, "pt": 0, "ct": 0, "cached": 0, "ms": 0.0, "notes": [],
+                                     "routed": None}
         self.items: mech.WorkItems | None = mech.WORK_ITEMS.get(family.name)
         self.route_model = (self.cfg.route_model or mech.ROUTE_DEFAULT_MODEL) if "route_pro" in self.mech else None
         self.system_base = self.system
@@ -217,6 +218,8 @@ class LLMAgent(Policy):
         if a["calls"] > 1 or a["side"]:
             m.update(llm_call=True, prompt_tokens=a["pt"], completion_tokens=a["ct"], cached_tokens=a["cached"],
                      latency_ms=a["ms"])
+        if a.get("routed"):
+            m.update(a["routed"])
         if a["notes"]:
             m["middleware"] = ",".join([*([m["middleware"]] if m.get("middleware") else []), *a["notes"]])
         return action
@@ -506,7 +509,7 @@ class LLMAgent(Policy):
     def act(self, obs: Observation) -> Action:
         if not self.mech:
             return self._act(obs)
-        self._acc = {"calls": 0, "side": 0, "pt": 0, "ct": 0, "cached": 0, "ms": 0.0, "notes": []}
+        self._acc = {"calls": 0, "side": 0, "pt": 0, "ct": 0, "cached": 0, "ms": 0.0, "notes": [], "routed": None}
         if "subagent_item" in self.mech:
             self.tools = self.item_tools if self.st.get("sub") else self.orch_tools
         return self._merge_usage(self._act(obs))
@@ -957,6 +960,9 @@ class LLMAgent(Policy):
             self._count(pt, ct, cached, latency, side=False)
             if routed is not None:  # the record shows which steps the stronger model answered, for repricing
                 self._acc["notes"].append(f"route_pro:{model}:{routed}")
+                # the runner prices these tokens at the stronger model and the rest of the step at the run's model
+                self._acc["routed"] = {"answer_model": model, "answer_prompt_tokens": pt,
+                                       "answer_completion_tokens": ct, "answer_cached_tokens": int(cached or 0)}
         st["trimmed"] = st["reset"] = False
         meta = {"llm_call": True, "prompt_tokens": pt, "completion_tokens": ct, "latency_ms": latency,
                 "context_tokens": context, "request_sha256": request_sha, **cache}
