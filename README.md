@@ -561,6 +561,33 @@ f16 cache would be 9,216 MiB, more than the 5.2 GiB of weights. `ollama ps` is n
 tokens its SIZE grows by 906 MiB while the logged cache grows by 1,224 MiB. Details:
 [`reports/t1-cache/kv_cache.md`](reports/t1-cache/kv_cache.md); Chinese notes: [docs/zh/kv-cache.md](docs/zh/kv-cache.md).
 
+## Subagents and handoffs (T4)
+
+A subagent gets its own message list, read-only tools (sensors, alarms and notes on a copy of the toolbox, plus
+`read_history`: what the agent called and saw, never the true state) and a `submit` tool validated against a fixed
+template. Actuators, `finish` and `delegate` itself are refused, so there is no recursion. Only the validated result
+reaches the main conversation; the subagent's messages are kept in the step's record, and its tokens and cost are
+added to that step. Variant `delegate` lets the model hand off a job; variant `auto_handoff` makes the harness run
+a handoff subagent three steps before every session ends. A run killed in the middle of a delegation commits
+nothing of that step and redoes it whole on resume. Code: `src/horizon_bench/agents/subagent.py`.
+
+DeepSeek Flash, horizon 120 (two context resets), 20 eval seeds, paired
+([plan](reports/t4-subagent/PLAN.md), [comparison](reports/t4-subagent/compare.md)):
+
+| cell | first `read_notes` after a reset found notes | in band, 20 steps after a reset | late alarms | delegations per run | USD per run |
+|---|---|---|---|---|---|
+| no subagent | 100 % | 0.61 | 0.27 | - | 0.0120 |
+| `delegate` (model decides) | 100 % | 0.57 | 0.24 | 0 | 0.0118 |
+| `auto_handoff` (harness decides) | 100 % | 0.65 | 0.36 | - | 0.0223 |
+
+- **Flash has no handoff problem to fix.** Without any mechanism it already found its own notes after every reset;
+  qwen3:8b, the model this was built for, almost never wrote any.
+- **Given the choice, the model never delegated** (0 calls in 20 runs).
+- **The forced handoff works and only costs money here:** all 60 handoffs produced a valid note (3.6 subagent calls
+  each), and the run cost rose 87 %, mostly the subagent's output (about 1,600 tokens per handoff); its prompt hit
+  the cache 61 % of the time against 93 % for the main agent. Control after a reset and alarm timeliness did not
+  change detectably. A mechanism for a failure the model does not have belongs in another model's profile.
+
 ## Harness features added for long runs
 
 | feature | switch | what it does | notes |
@@ -571,6 +598,7 @@ tokens its SIZE grows by 906 MiB while the logged cache grows by 1,224 MiB. Deta
 | compaction | `--compaction window\|micro\|summary` | rolling window (default); placeholders for old tool results; a validated model-written summary that falls back to the window | [docs/zh/compaction.md](docs/zh/compaction.md) |
 | thinking | `--thinking enabled\|disabled`, `--reasoning-effort` | DeepSeek's switch; `reasoning_content` is sent back with tool calls; reported reasoning tokens are recorded per call | |
 | shared store | `--budget-prefix`, `--seed-from`, `hb spend` | one cap over parallel cells, a cell split over processes, money spent so far; step writes are fenced | |
+| subagents | `--variant delegate` / `auto_handoff` | a job in a fresh context with read-only tools, a validated result back; the harness can force the handoff | T4 above, [docs/zh/subagent.md](docs/zh/subagent.md) |
 | cache probes | `--cache-probe ts-prefix\|ts-suffix\|tool-shuffle` | one deliberate request change per call, logged for rebuild | T1 above |
 | compare | `hb compare --seeds LO:HI` | held-out halves; adds finished, report correct, no invented events, late alarms, steps per call, reasoning tokens, `todo` steps | |
 
