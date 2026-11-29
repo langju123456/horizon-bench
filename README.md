@@ -5,12 +5,14 @@ calls, injects the same surprises for every policy, and judges the outcome only 
 independent record, so an agent cannot talk its way to a pass. Every step is committed to SQLite in one
 transaction, so a killed run resumes and replays byte for byte.
 
-## Two task families
+## Task families
 
 | Family | What the agent does | What decides a pass |
 |---|---|---|
 | `reactor` | Operates a simulated heated reactor for a whole shift: setpoints, coolant, alarms, sensor dropouts, a stuck valve, feed-composition changes, context resets every 40 steps. | Hidden true temperature and the true event log: time in band, no lost control, alarms acknowledged in time, a shift report that matches what happened. |
 | `annual_handoff` | Takes over an annual-report draft at a shift change after the reviewer changed the scope (full year to Q4, or back), re-reads the handoff record and the source tables through tools, and submits period, amount, unit, source pages and the sentences the reviewer asked to keep. | The submitted report checked field by field against the source pages, plus what the recipient's inbox actually received. |
+| `rental` | Works one operator's day on a rental SaaS platform shared by three operators: tenant tickets across the lease life cycle (leads, viewings and door codes, contract checks, repairs, bills, reminders, move-out settlements, business questions), some of which must be refused or escalated. | The world's own record: tickets done under policy (no rule broken), violations by severity against a rule table citing 《住房租赁条例》, cross-tenant reads, and an end-of-shift report whose cited ids must be real and the operator's own. |
+| `quant_factor` | Mines one stock-ranking factor on a seeded synthetic market (train and validation visible, test hidden) with an expression language and a backtest tool, and reports it. | Rank IC on the hidden test period, a deflated Sharpe ratio that discounts by the number of backtests tried, a truncation test for look-ahead, and report numbers that match the backtest ledger. |
 
 The runner, store, replay, telemetry and report talk only to a generic `Family` interface (`family.py`), which is
 how the second family was added without touching them.
