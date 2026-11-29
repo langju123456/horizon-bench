@@ -246,13 +246,14 @@ def run_calls(tasks: list[tuple[str, str, str, list[dict[str, str]], int, dict[s
         j = js[judge_name]
         with lj.client_for(j) as client:
             def one(t: Any) -> None:
-                if stop.is_set():
-                    return
-                if j.family == "deepseek":
+                if j.family == "deepseek":  # the cap stops paid calls only; free judges carry on
+                    if stop.is_set():
+                        return
                     spent = cache.ds_cost()
                     if spent >= budget or ds_base + spent >= ds_cap:
+                        if not stop.is_set():
+                            print(f"budget stop: study ${spent:.3f}, ds total ${ds_base + spent:.3f}", flush=True)
                         stop.set()
-                        print(f"budget stop: study ${spent:.3f}, ds total ${ds_base + spent:.3f}", flush=True)
                         return
                 tid, _, mode, msgs, max_tokens, meta = t
                 try:
