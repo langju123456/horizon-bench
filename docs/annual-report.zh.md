@@ -1,6 +1,6 @@
 # 年报任务族与回执实验（中文原文）
 
-这几段原来在 README 顶部，整理 README 时原样移到这里。英文概述见 [README](../README.md#two-task-families)。
+这几段原来在 README 顶部，整理 README 时原样移到这里。英文概述见 [README](findings.md#task-families)。
 
 ## 当前年报可靠性验证（2026-11-24）
 
