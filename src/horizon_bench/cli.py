@@ -548,6 +548,12 @@ def build_parser() -> argparse.ArgumentParser:
     pw.add_argument("--power", type=float, default=0.8)
     pw.set_defaults(fn=cmd_power)
 
+    ce = sub.add_parser("check-env", help="check a family's environment in four layers before scoring any agent")
+    ce.add_argument("--family", required=True, choices=["reactor", "annual_handoff", "rental", "quant_factor"])
+    ce.add_argument("--seeds", type=int, default=3, help="seeds 0..N-1")
+    ce.add_argument("--variant", action="append", default=[], help="a variant to add to the reference run (repeatable)")
+    ce.set_defaults(fn=cmd_check_env)
+
     s = sub.add_parser("resume", help="continue a killed run from its last checkpoint")
     s.add_argument("run_id")
     s.add_argument("--api-key", default=None)
@@ -590,6 +596,16 @@ def build_parser() -> argparse.ArgumentParser:
     w.add_argument("--recover", action="store_true")
     w.set_defaults(fn=cmd_receipt_worker)
     return p
+
+
+
+def cmd_check_env(args: argparse.Namespace) -> int:
+    from horizon_bench.checkenv import check_family, render
+
+    variants = _variants(",".join(args.variant), args.family) if args.variant else []
+    checks = check_family(args.family, seeds=args.seeds, variants=variants)
+    print(render(args.family, checks))
+    return 0 if all(c.ok for c in checks) else 1
 
 
 def _otel_args(p: argparse.ArgumentParser) -> None:
