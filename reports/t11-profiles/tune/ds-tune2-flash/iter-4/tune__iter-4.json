@@ -1,0 +1,6 @@
+{
+  "extra_middleware": [
+    "step_budget_notice",
+    "pre_finish_check"
+  ]
+}
