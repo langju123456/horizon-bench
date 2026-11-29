@@ -6,12 +6,15 @@ setpoint, deviation, in_band, trend_per_step and hint (see reactor_guard.reading
 
 from __future__ import annotations
 
+import contextlib
+import json
 from typing import Any, Literal
 
 from pydantic import Field
 
 from horizon_bench.env.reactor import Reactor
 from horizon_bench.env.reactor_guard import TEMP_SENSORS, reading_fields
+from horizon_bench.env.reactor_memory import ReportMemory
 from horizon_bench.tools import Args, BaseToolBox, ToolMode, ToolOutcome, tool
 
 SensorName = Literal["temp", "temp_backup", "pressure", "valve_position", "feed_rate"]
@@ -64,7 +67,7 @@ class ControllerModeArgs(Args):
     mode: Literal["auto", "manual"]
 
 
-class ReactorToolBox(BaseToolBox):
+class ReactorToolBox(ReportMemory, BaseToolBox):
     report_model = ShiftReport
     env: Reactor
 
@@ -75,9 +78,34 @@ class ReactorToolBox(BaseToolBox):
         self.prev_temp: dict[str, list[float]] = {}
         # offload only (T10): the plant's own PI loop on the coolant valve, run by the harness every step
         self.ctrl: dict[str, Any] = {"mode": "auto", "setpoint": 180.0, "sensor": "temp", "integral": 0.0}
+        self._mem_init()  # T17 report memory (reactor_memory.py); inert without its variants
+
+    @classmethod
+    def specs(cls, options: tuple[str, ...] | list[str] | frozenset[str] = ()) -> list[dict[str, Any]]:
+        out = super().specs(options)
+        if "mem_cite" in set(options):
+            out = [cls._cite_spec(t) if t["function"]["name"] == "finish" else t for t in out]
+        return out
+
+    def execute(self, name: str, args: Any) -> ToolOutcome:
+        if name == "finish" and self._mem_on("mem_check", "mem_cite"):
+            if isinstance(args, dict) and isinstance(args.get("report"), str):
+                with contextlib.suppress(json.JSONDecodeError):
+                    args = {**args, "report": json.loads(args["report"])}
+            held = self._mem_hold_finish(args)
+            if held is not None:
+                return held
+            args = self._strip_citations(args)
+        out = super().execute(name, args)
+        self._mem_observe(name, args, out)
+        return out
+
+    def notices(self, step: int) -> list[str]:
+        return super().notices(step) + self._mem_notices(step)
 
     def to_dict(self) -> dict[str, Any]:
         data = super().to_dict()
+        data.update(self._mem_dict())
         if "tool_hint" in self.options:
             data["prev_temp"] = {k: list(v) for k, v in self.prev_temp.items()}
         if "offload" in self.options:
@@ -86,6 +114,7 @@ class ReactorToolBox(BaseToolBox):
 
     def load(self, data: dict[str, Any]) -> None:
         super().load(data)
+        self._mem_load(data)
         self.prev_temp = {k: list(v) for k, v in data.get("prev_temp", {}).items()}
         if "ctrl" in data:
             self.ctrl = dict(data["ctrl"])

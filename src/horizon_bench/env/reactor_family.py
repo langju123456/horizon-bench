@@ -7,6 +7,7 @@ from typing import Any
 from horizon_bench.agents.scripted import LazyPolicy, NaivePolicy, PIDPolicy, RandomPolicy, WatchPolicy
 from horizon_bench.env.reactor import PlantConfig, Reactor
 from horizon_bench.env.reactor_guard import VARIANTS, ReactorGuard, control_procedure
+from horizon_bench.env.reactor_memory import MEMORY_NOTES
 from horizon_bench.env.reactor_tools import ReactorToolBox
 from horizon_bench.family import EpisodeEnd, Family, Judgement
 from horizon_bench.spec import RunSpec
@@ -68,6 +69,7 @@ def system_prompt(spec: RunSpec) -> str:
     extra = control_procedure(c) if "ctx_rule" in spec.variants else ""
     if "offload" in spec.variants:
         extra += OFFLOAD_NOTE
+    extra += "".join("\n" + MEMORY_NOTES[v] for v in ("mem_notes", "mem_search", "mem_cite") if v in spec.variants)
     return f"""You are the control-room operator of a heated chemical reactor for one shift.
 
 Time: every tool call takes one step. The shift lasts {spec.horizon} steps (0..{spec.horizon - 1}).
