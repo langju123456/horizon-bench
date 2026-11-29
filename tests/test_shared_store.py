@@ -84,3 +84,14 @@ def test_budget_prefix_stops_a_batch_on_money_spent_by_other_batches(tmp_path: P
                             capture_output=True, text=True)
     assert shared.returncode == 3 and "batches ds-*" in shared.stdout
     assert Store(tmp_path / "hb.sqlite").status(make_spec("pid", horizon=20, batch="ds-new2").run_id) is None
+
+
+def test_two_processes_split_one_batch_by_seed_index(tmp_path: Path) -> None:
+    base = [*HB, "--runs-dir", str(tmp_path), "run", "--policy", "pid", "--horizon", "20", "--name", "split"]
+    procs = [subprocess.Popen([*base, "--seeds", "2"], stdout=subprocess.PIPE, text=True),
+             subprocess.Popen([*base, "--seeds", "4", "--seed-from", "2"], stdout=subprocess.PIPE, text=True)]
+    for p in procs:
+        p.communicate(timeout=120)
+        assert p.returncode == 0
+    runs = Store(tmp_path / "hb.sqlite").runs(["split"])
+    assert sorted(spec.seed_index for spec, _ in runs) == [0, 1, 2, 3]
