@@ -27,7 +27,8 @@ from horizon_bench.verifier import verify
 KILL_ENV = "HB_FAULT_KILL_AT_STEP"  # fault injection: SIGKILL this process after saving step N
 CACHE_FIELDS = ("prefix_reuse_tokens", "prefix_break", "cached_tokens")  # see horizon_bench.prefix_cache
 # Fields a step record has only when the model call measured them, so older records keep their exact shape.
-OPTIONAL_FIELDS = (*CACHE_FIELDS, "reasoning_chars", "reasoning_tokens", "request_sha256")
+OPTIONAL_FIELDS = (*CACHE_FIELDS, "reasoning_chars", "reasoning_tokens", "request_sha256", "compaction",
+                   "compaction_error")
 
 
 class SimulatedCrash(RuntimeError):

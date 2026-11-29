@@ -89,7 +89,8 @@ def cmd_run(args: argparse.Namespace) -> int:
                         keep_last_messages=args.keep_last_messages,
                         temperature=args.temperature, no_think=args.no_think,
                         tool_observation=args.tool_observation, submission=args.submission,
-                        thinking=args.thinking, reasoning_effort=args.reasoning_effort).to_dict()
+                        thinking=args.thinking, reasoning_effort=args.reasoning_effort,
+                        compaction=args.compaction, micro_keep_tool_results=args.micro_keep).to_dict()
     prices = load_prices(args.prices)
     successes = total = 0
     spent = 0.0
@@ -391,6 +392,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help='JSON {"model": [usd_per_1M_in, usd_per_1M_out(, usd_per_1M_cache_hit_in)]}')
     r.add_argument("--budget-usd", type=float, default=None,
                    help="stop starting new runs in this batch once the runs so far have cost this much")
+    r.add_argument("--compaction", choices=["window", "micro", "summary"], default=d.compaction,
+                   help="what happens when the context is over budget (see horizon_bench.compaction)")
+    r.add_argument("--micro-keep", type=int, default=d.micro_keep_tool_results,
+                   help="micro compaction: the newest K tool results keep their text")
     r.add_argument("--budget-prefix", default=None,
                    help="count --budget-usd over every batch starting with this prefix (shared by parallel cells)")
     _otel_args(r)
