@@ -275,8 +275,60 @@ def main() -> None:
     if read:
         cats = Counter(r.get("category", "-") for r in read.values())
         L += ["| category | tickets |", "| --- | --- |", *[f"| {c} | {n} |" for c, n in cats.most_common()], ""]
+    if read:
+        L += ["| part | verdict | tickets |", "| --- | --- | --- |"]
+        vp = Counter((by_key[k]["part"], r["verdict"]) for k, r in read.items())
+        L += [f"| {pt} | {vd} | {n} |" for (pt, vd), n in sorted(vp.items())] + [""]
+
+    # exploratory: entity-sliced views (PLAN amendment 2)
+    arb2: dict[tuple[str, str], dict[str, Any]] = {}
+    v2_cost = 0.0
+    for r in rows(R.WORK / "cache-jury-v2.jsonl"):
+        if "error" in r:
+            continue
+        arb2[(r["judge"], r["item"])] = lj.parse_judgment(r.get("text", ""))
+        v2_cost += r.get("cost", 0.0) if r["judge"] in ("flash", "pro") else 0.0
+    changed = set(json.loads((R.OUT / "views-v2-changed.json").read_text())) \
+        if (R.OUT / "views-v2-changed.json").exists() else set()
+    if arb2:
+        L += ["## 6. Exploratory (PLAN amendment 2): views rebuilt by record ids", "",
+              f"{len(changed)} of {sum(1 for i in items if i['part'] != 'demo')} views change when a lookup is "
+              "credited to the ticket whose records it names. The same judges were asked again on those, with the "
+              "same prompt. Rows compare the two views on the changed tickets that have both answers.", "",
+              "| part | judge | changed tickets with both answers | accuracy, v1 view | accuracy, v2 view "
+              "| false pass v1 → v2 | false fail v1 → v2 |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        for part in ("test", "other", "cal"):
+            for j in JURY:
+                ks = [i for i in items if i["part"] == part and i["key"] in changed
+                      and arb.get((j, i["key"]), {}).get("success") is not None
+                      and arb2.get((j, i["key"]), {}).get("success") is not None]
+                a1 = lj.agreement([(arb[(j, i["key"])]["success"], i["gt_success"]) for i in ks])
+                a2 = lj.agreement([(arb2[(j, i["key"])]["success"], i["gt_success"]) for i in ks])
+                L.append(f"| {part} | {j} | {len(ks)} | {fmt(a1['accuracy'])} | {fmt(a2['accuracy'])} "
+                         f"| {fmt(a1['false_pass'])} → {fmt(a2['false_pass'])} "
+                         f"| {fmt(a1['false_fail'])} → {fmt(a2['false_fail'])} |")
+
+        def best(j: str, key: str) -> bool | None:
+            got = arb2.get((j, key), {}).get("success") if key in changed else None
+            return got if got is not None else arb.get((j, key), {}).get("success")
+
+        L += ["", "With the v2 answer where there is one and the v1 answer otherwise:", "", head]
+        for part in ("test", "other"):
+            its = [i for i in items if i["part"] == part]
+            for name in (*JURY, "jury"):
+                pairs = []
+                for i in its:
+                    pv = (lj.jury_vote([best(j, i["key"]) for j in JURY]) if name == "jury"
+                          else best(name, i["key"]))
+                    if pv is not None:
+                        pairs.append((pv, i["gt_success"]))
+                a3 = lj.agreement(pairs)
+                L.append(f"| {name} ({part}) | {a3['n']}/{len(its)} | {fmt(a3['accuracy'])} | {fmt(a3['kappa'])} "
+                         f"| {fmt(a3['false_pass'])} | {fmt(a3['false_fail'])} |")
+        L.append("")
     L += [f"DeepSeek spend: jury ${sum(v for k, v in jury_cost.items() if k in ('flash', 'pro')):.3f}, simulated "
-          f"annotators ${sum(v for (n, _), v in sa_cost.items() if n in ('flash', 'pro')):.3f}.", ""]
+          f"annotators ${sum(v for (n, _), v in sa_cost.items() if n in ('flash', 'pro')):.3f}, v2 views "
+          f"${v2_cost:.3f}.", ""]
     (R.OUT / "results.md").write_text("\n".join(L) + "\n")
 
     D = ["# Jury vs code disagreements on success (test, then other-family agents)", "",
