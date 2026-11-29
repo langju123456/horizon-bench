@@ -26,7 +26,15 @@ NUMERIC: dict[str, Callable[[dict[str, Any], list[dict[str, Any]]], float]] = {
     "cost_usd": lambda v, recs: float(v.get("usage", {}).get("cost_usd", 0.0)),
     "tokens": lambda v, recs: float(sum(int(r["prompt_tokens"]) + int(r["completion_tokens"]) for r in recs)),
     "cache_hit_share": lambda v, recs: _cache_share(recs),
+    # environment steps driven by one model reply: above 1 means the model sent several tool calls at once and the
+    # later ones were chosen before the model saw what the earlier ones did
+    "steps_per_call": lambda v, recs: _steps_per_call(v),
 }
+
+
+def _steps_per_call(v: dict[str, Any]) -> float:
+    calls = int(v.get("usage", {}).get("llm_calls", 0))
+    return int(v.get("agent_steps", 0)) / calls if calls else float("nan")
 
 
 def _cache_share(recs: list[dict[str, Any]]) -> float:

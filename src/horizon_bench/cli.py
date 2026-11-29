@@ -109,9 +109,13 @@ def cmd_run(args: argparse.Namespace) -> int:
                     if status == "done" and not args.overwrite:
                         print(f"skip {spec.run_id}: done (use --overwrite to run it again)")
                         continue
-                    if args.budget_usd is not None and spent >= args.budget_usd:
-                        print(f"budget reached: ${spent:.4f} of ${args.budget_usd:.2f}; {spec.run_id} and the "
-                              "rest of this batch were not started", flush=True)
+                    # with --budget-prefix the cap covers every batch with that prefix, including other hb run
+                    # processes writing the same store right now; without it, only this batch's runs
+                    so_far = store.spend(args.budget_prefix)[0] if args.budget_prefix else spent
+                    if args.budget_usd is not None and so_far >= args.budget_usd:
+                        scope = f"batches {args.budget_prefix}*" if args.budget_prefix else "this batch"
+                        print(f"budget reached: ${so_far:.4f} of ${args.budget_usd:.2f} ({scope}); {spec.run_id} "
+                              "and the rest of this batch were not started", flush=True)
                         print(f"{successes}/{total} runs succeeded")
                         return 3
                     if status == "running" and not args.overwrite:
@@ -177,6 +181,12 @@ def cmd_compare(args: argparse.Namespace) -> int:
         print(f"wrote {args.out}")
     else:
         print(text)
+    return 0
+
+
+def cmd_spend(args: argparse.Namespace) -> int:
+    total, runs = _store(args).spend(args.prefix)
+    print(f"{total:.6f}" if args.raw else f"${total:.4f} over {runs} runs in batches starting with {args.prefix!r}")
     return 0
 
 
@@ -381,6 +391,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help='JSON {"model": [usd_per_1M_in, usd_per_1M_out(, usd_per_1M_cache_hit_in)]}')
     r.add_argument("--budget-usd", type=float, default=None,
                    help="stop starting new runs in this batch once the runs so far have cost this much")
+    r.add_argument("--budget-prefix", default=None,
+                   help="count --budget-usd over every batch starting with this prefix (shared by parallel cells)")
     _otel_args(r)
     r.set_defaults(fn=cmd_run)
 
@@ -397,6 +409,11 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--resamples", type=int, default=10_000)
     c.add_argument("--out", default=None, help="write markdown here instead of printing it")
     c.set_defaults(fn=cmd_compare)
+
+    sp = sub.add_parser("spend", help="money spent so far by all runs whose batch starts with a prefix")
+    sp.add_argument("--prefix", required=True)
+    sp.add_argument("--raw", action="store_true", help="print only the number (for scripts)")
+    sp.set_defaults(fn=cmd_spend)
 
     pw = sub.add_parser("power", help="seeds per arm needed to tell two success rates apart")
     pw.add_argument("--p-base", type=float, required=True)
