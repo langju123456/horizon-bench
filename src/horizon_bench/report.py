@@ -49,6 +49,9 @@ def policy_label(spec: RunSpec) -> str:
         submission = llm.get("submission", "auto")
         if submission != "auto":
             label += f"+{submission}"
+        thinking = llm.get("thinking", "auto")
+        if thinking != "auto":
+            label += f"+think:{thinking}"
     else:
         label = spec.policy
     return label + "".join(f"+{v}" for v in spec.variants)  # variants get their own rows

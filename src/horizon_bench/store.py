@@ -32,7 +32,9 @@ class Store:
     def __init__(self, path: str | Path) -> None:
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(path))
+        # Several `hb run` processes may share one store (one per experiment cell). Every write transaction starts
+        # with a write, so a writer that finds the lock taken waits here (up to 60 s) instead of failing.
+        self.db = sqlite3.connect(str(path), timeout=60)
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=NORMAL")
         self.db.executescript(SCHEMA)
@@ -94,6 +96,17 @@ class Store:
     def records(self, run_id: str) -> list[dict[str, Any]]:
         rows = self.db.execute("SELECT record FROM steps WHERE run_id = ? ORDER BY step", (run_id,))
         return [json.loads(r[0]) for r in rows]
+
+    def spend(self, prefix: str) -> tuple[float, int]:
+        """Money already spent by every run whose batch starts with prefix, finished or not: the sum of the cost of
+        each stored step. A run started again with --overwrite loses its old steps, so this undercounts it."""
+        like = prefix.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        rows = self.db.execute(
+            "SELECT s.record FROM steps s JOIN runs r ON r.run_id = s.run_id WHERE r.batch LIKE ? ESCAPE '\\'",
+            (like,))
+        total = sum(float(json.loads(rec).get("cost_usd") or 0.0) for (rec,) in rows)
+        runs = self.db.execute("SELECT COUNT(*) FROM runs WHERE batch LIKE ? ESCAPE '\\'", (like,)).fetchone()[0]
+        return total, int(runs)
 
     def runs(self, batches: list[str]) -> list[tuple[RunSpec, dict[str, Any]]]:
         marks = ",".join("?" * len(batches))
