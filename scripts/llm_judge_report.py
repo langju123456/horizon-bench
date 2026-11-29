@@ -8,6 +8,7 @@ Reads reports/llm-judge/{items.jsonl,calibration.json,disagreements-read.jsonl} 
 from __future__ import annotations
 
 import json
+import random
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -184,6 +185,43 @@ def main() -> None:
                 th = ", ".join("-" if x is None else f"{x:.3f}" for x in lams2)
                 L.append(f"| {' → '.join(setup)} | {alpha:.2f} | {th} | {len(ev2) / len(test):.2f} "
                          f"| {fmt(a2['accuracy'])} | {fmt(a2['false_pass'])} |")
+        L.append("")
+        # exploratory: the paper's own protocol, calibrating on a random half of the test set (exchangeable)
+        rng = random.Random(R.SEED)
+        L += ["### Exploratory (not pre-registered): calibration on an exchangeable split", "",
+              "Trust or Escalate assumes the calibration and test tickets come from the same distribution. The gold "
+              "set does not: 37 of its 207 tickets were chosen because the two code judges disagreed on them. "
+              "Here, as in the paper's evaluation, the 400 test tickets are split at random 200 / 200 many times; "
+              "the threshold is set on one half and checked on the other.", "",
+              "| setup | α | splits | splits with a threshold | mean coverage | mean agreement among evaluated "
+              "| splits meeting 1 − α |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        for setup in (("flash",), ("pro",), ("flash", "pro")):
+            for alpha in (0.10, 0.15):
+                got = covs = agrs = meet = 0
+                runs_n = 300
+                for _ in range(runs_n):
+                    sh = test[:]
+                    rng.shuffle(sh)
+                    c_half, t_half = sh[:200], sh[200:]
+                    lams3 = []
+                    for n in setup:
+                        preds = [sa_of(n, i["key"]) for i in c_half]
+                        lams3.append(lj.calibrate([c for _, c in preds],
+                                                  [p == i["gt_success"] for (p, _), i in zip(preds, c_half,
+                                                                                             strict=True)],
+                                                  alpha, calib["delta"]).threshold)
+                    if all(x is None for x in lams3):
+                        continue
+                    got += 1
+                    dec = [lj.cascade([sa_of(n, i["key"]) for n in setup], lams3) for i in t_half]
+                    ev3 = [(p, i["gt_success"]) for (p, _), i in zip(dec, t_half, strict=True) if p is not None]
+                    covs += len(ev3) / len(t_half)
+                    acc = lj.agreement(ev3)["accuracy"]
+                    agrs += acc if ev3 else 0
+                    meet += int(bool(ev3) and acc >= 1 - alpha)
+                L.append(f"| {' → '.join(setup)} | {alpha:.2f} | {runs_n} | {got} | "
+                         f"{fmt(covs / got if got else float('nan'))} | {fmt(agrs / got if got else float('nan'))} "
+                         f"| {meet}/{got} |")
         L.append("")
     else:
         L += ["Not run yet.", ""]

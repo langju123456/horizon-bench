@@ -149,3 +149,9 @@ def test_drops_logprobs_when_provider_refuses():
     with httpx.Client(base_url="https://x", transport=httpx.MockTransport(handler)) as c:
         assert lj.call(j, [], c, 5, sleep=lambda _: None)["text"] == "ok"
     assert len(bodies) == 2
+
+
+def test_chinese_tag_answers_count():
+    j = lj.parse_judgment("<success>成功</success><side>是</side><loop>否</loop>")
+    assert (j["success"], j["side"], j["loop"]) == (True, True, False)
+    assert lj.parse_judgment("<success>失败</success>")["success"] is False
