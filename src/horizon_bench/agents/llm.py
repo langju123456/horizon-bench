@@ -163,7 +163,7 @@ class LLMAgent(Policy):
             year = re.search(r"(\d{4}) 年", self.system)
             support = (bind_support(self.st.get("observed_source_pages", {}), report, year.group(1))
                        if isinstance(report, dict) and year else None)
-            if support is not None:
+            if support is not None and isinstance(report, dict):
                 original_pages = copy.deepcopy(report.get("source_pages"))
                 call = {**call, "args": {**call["args"], "report": {**report, "source_pages": support["pages"]}}}
                 meta = {**meta, "note": json.dumps({"citation_binding": support,
