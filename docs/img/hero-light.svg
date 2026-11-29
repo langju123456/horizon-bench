@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" width="1280" height="440" role="img" aria-label="horizon-bench: long-horizon, tool-using agents, judged only on hidden true state">
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.a{animation:up .5s ease-out backwards}
+.d0{animation-delay:0.00s}
+.d1{animation-delay:0.08s}
+.d2{animation-delay:0.16s}
+.d3{animation-delay:0.24s}
+.d4{animation-delay:0.32s}
+.d5{animation-delay:0.40s}
+.d6{animation-delay:0.48s}
+.d7{animation-delay:0.56s}
+@media (prefers-reduced-motion: reduce){.a{animation:none}}
+</style>
+<rect x="1" y="1" width="1278" height="438" rx="18" fill="#ffffff" stroke="#d0d7de" stroke-width="2"/>
+<g class="a d0"><text x="64" y="80" font-size="14" font-weight="600" letter-spacing="2.6" fill="#0969da">OPEN-SOURCE TEST BENCH</text><text x="60" y="152" font-size="64" font-weight="700" letter-spacing="-1.8" fill="#1f2328">horizon-bench</text></g>
+<g class="a d1"><text x="64" y="198" font-size="24" font-weight="500" fill="#1f2328">Long-horizon, tool-using agents, judged only on hidden true state.</text><text x="64" y="232" font-size="19" fill="#59636e">Prove the measurement first. Then compare harness mechanisms on it.</text></g>
+<g class="a d1"><text x="678" y="54" font-size="12" font-weight="600" letter-spacing="1.6" fill="#59636e">TASK FAMILIES</text><rect x="678.0" y="64" width="91.0" height="30" rx="15" fill="#f6f8fa" stroke="#d0d7de"/><text class="mono" x="723.5" y="84" font-size="15" text-anchor="middle" fill="#1f2328">reactor</text><rect x="779.0" y="64" width="127.0" height="30" rx="15" fill="#f6f8fa" stroke="#d0d7de"/><text class="mono" x="842.5" y="84" font-size="15" text-anchor="middle" fill="#1f2328">rental SaaS</text><rect x="916.0" y="64" width="154.0" height="30" rx="15" fill="#f6f8fa" stroke="#d0d7de"/><text class="mono" x="993.0" y="84" font-size="15" text-anchor="middle" fill="#1f2328">annual handoff</text><rect x="1080.0" y="64" width="136.0" height="30" rx="15" fill="#f6f8fa" stroke="#d0d7de"/><text class="mono" x="1148.0" y="84" font-size="15" text-anchor="middle" fill="#1f2328">quant factor</text></g>
+<g class="a d3"><rect x="48" y="272" width="284" height="140" rx="12" fill="#f6f8fa" stroke="#d0d7de"/><rect x="70" y="295" width="10" height="10" rx="2" fill="#0969da"/><text x="88" y="305" font-size="13" font-weight="600" letter-spacing="1.6" fill="#59636e">EVALUATION</text><text x="69" y="350" font-size="32" font-weight="700" letter-spacing="-0.6" fill="#1f2328">κ 0.41 → 0.97</text><text x="70" y="376" font-size="14.5" fill="#59636e">judge checked on a 207-ticket</text><text x="70" y="396" font-size="14.5" fill="#59636e">blind reference set</text></g>
+<g class="a d4"><rect x="348" y="272" width="284" height="140" rx="12" fill="#f6f8fa" stroke="#d0d7de"/><rect x="370" y="295" width="10" height="10" rx="2" fill="#1a7f37"/><text x="388" y="305" font-size="13" font-weight="600" letter-spacing="1.6" fill="#59636e">HARNESS</text><text x="369" y="350" font-size="32" font-weight="700" letter-spacing="-0.6" fill="#1f2328">+11 pts</text><text x="370" y="376" font-size="14.5" fill="#59636e">tickets done under policy,</text><text x="370" y="396" font-size="14.5" fill="#59636e">round three, 95% +6 to +16</text></g>
+<g class="a d5"><rect x="648" y="272" width="284" height="140" rx="12" fill="#f6f8fa" stroke="#d0d7de"/><rect x="670" y="295" width="10" height="10" rx="2" fill="#8250df"/><text x="688" y="305" font-size="13" font-weight="600" letter-spacing="1.6" fill="#59636e">RUNTIME</text><text x="669" y="350" font-size="32" font-weight="700" letter-spacing="-0.6" fill="#1f2328">3 backends</text><text x="670" y="376" font-size="14.5" fill="#59636e">one fault suite: no lost task,</text><text x="670" y="396" font-size="14.5" fill="#59636e">no effect applied twice</text></g>
+<g class="a d6"><rect x="948" y="272" width="284" height="140" rx="12" fill="#f6f8fa" stroke="#d0d7de"/><rect x="970" y="295" width="10" height="10" rx="2" fill="#9a6700"/><text x="988" y="305" font-size="13" font-weight="600" letter-spacing="1.6" fill="#59636e">TRAINABLE</text><text x="969" y="350" font-size="32" font-weight="700" letter-spacing="-0.6" fill="#1f2328">74%</text><text x="970" y="376" font-size="14.5" fill="#59636e">of failed tickets still finishable</text><text x="970" y="396" font-size="14.5" fill="#59636e">from where the agent stopped</text></g>
+</svg>
