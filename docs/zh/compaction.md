@@ -34,7 +34,7 @@ flowchart TD
 
 ## 5. 实验与结果
 
-（DeepSeek Flash，thinking 关，horizon 120，上下文预算 4000 估算 token，keep 24，10 个 eval 种子；`none` 组预算 1,000,000、从不压缩，作为上限参照；方案见 `reports/deepseek/PLAN-2.md`。结果写入后补在这里。）
+DeepSeek Flash，thinking 关，horizon 120，上下文预算 4000 估算 token，keep 24，10 个 eval 种子；`none` 组预算 1,000,000、从不压缩，作为参照；数字来自 `reports/deepseek/compaction.md`、`context-trim.md` 和 `summary.md`。缓存命中率（cache hit share）：`none` 0.93、`window` 0.80、`window` keep 8 0.88、`micro` 0.81、`summary` 0.67。每条运行费用：`none` 最低（0.0121 美元），`window` 0.0157，`micro` 0.0149，`summary` 最高（0.0291，比 `window` 多 85%）。原因可以从记录里直接看到：每压缩一次，下一次调用从改写点开始按未命中计费；`summary` 每条运行压缩 11.1 次，还要多付摘要调用本身；keep 8 每条只 trim 4.5 次（keep 24 是 7.7 次），所以命中率更高。`micro` 在 4000 的预算下单靠占位符常常放不下，平均每条仍退回 `window` 6.1 次。在 DeepSeek 这种 1M 窗口、命中价约为未命中 1/50 的服务上，这个任务长度下**不压缩反而最便宜**；压缩的价值在窗口真的放不下的时候。10 个种子下，几种模式在控温和报告正确率上都看不出差别。
 
 ## 6. 局限
 

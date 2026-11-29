@@ -17,6 +17,13 @@ how the second family was added without touching them.
 
 ## Latest results
 
+- **Reactor, DeepSeek (hosted, 524 runs, $4.27):** same harness and seeds, three models fail in different places.
+  Flash with thinking off never submits its report (0/60) and sends about three tool calls per reply, each costing
+  a step; Pro keeps control in 0/10 where Flash keeps 7/10 on the same seeds. A task list did not make Flash submit
+  (0/30 on held-out seeds); a notice five steps before the end did (13/30, p < 0.001; 26/30 with one call per
+  reply), and then the reports themselves failed (8/26 correct, 9 invented events). One seed run eleven times at
+  temperature 0 gave eleven different runs from a byte-identical first request. See
+  [DeepSeek](#deepseek-one-harness-three-models-levers-chosen-per-model).
 - **Reactor, qwen3:8b on a MacBook (Ollama, thinking off):** 0/40 successes at horizons 60 and 120; 30 runs lost
   control, every time while a feed-composition change was active. A pre-registered retest of three harness levers
   on 10 eval seeds at horizon 60 kept success at 0/10 in every cell (no run acknowledged its alarms in time), but
@@ -417,6 +424,121 @@ all three read *cannot tell at this n*. The direction is the useful part: the le
 and the harness moved more seeds toward kept control than the one that only adds instructions to the prompt.
 No cell acknowledged alarms in time, which is why success stays at 0/10.
 
+## DeepSeek: one harness, three models, levers chosen per model
+
+Hosted runs on 2026-11-29: 524 runs, 16,618 model calls, $4.27 at DeepSeek's peak price list (an upper bound; the
+runs fell on a Sunday, billed off-peak). Same harness, same eval salt and seed indices as the qwen3:8b runs, rich
+tools, temperature 0, DeepSeek's thinking switch sent explicitly (it is on by default). Each plan was committed
+before the runs it covers: [PLAN.md](reports/deepseek/PLAN.md) for part 1, [PLAN-2.md](reports/deepseek/PLAN-2.md)
+for part 2. Part 2's levers were designed after looking at part 1 on seed indices 0-29, so they are judged on 30-59.
+Every number below comes from [`reports/deepseek/summary.md`](reports/deepseek/summary.md) or one of the paired
+comparisons next to it (exact McNemar on discordant seeds for pass/fail, paired bootstrap for the rest).
+
+```bash
+bash scripts/mac_deepseek_run.sh   # all cells, parallel lanes on one store, one cap: --budget-usd 14 --budget-prefix ds-
+python scripts/deepseek_summary.py # the summary table
+```
+
+**Part 1: where each model fails** (horizon 60, seed indices 0-29; Pro and thinking on: 0-9)
+
+| cell | runs | kept control | called finish | report correct | time in band | late alarms | steps per model call | USD per run |
+|---|---|---|---|---|---|---|---|---|
+| qwen3:8b, thinking off (`retest-base`) | 10 | 4/10 | 0/10 | 0/10 | 0.80 | 0.68 | 1.0 | local |
+| Flash, thinking off | 30 | 15/30 | 0/30 | 0/30 | 0.82 | 0.12 | 3.0 | 0.0055 |
+| Flash, thinking on | 10 | 6/10 | 6/10 | 1/10 | 0.87 | 0.33 | 2.7 | 0.0110 |
+| Pro (`deepseek-v4-pro`), thinking off | 10 | 0/10 | 0/10 | 0/10 | 0.73 | 0.61 | 3.3 | 0.0201 |
+| Flash + `tool_hint` | 30 | 25/30 | 0/30 | 0/30 | 0.94 | 0.14 | 3.0 | 0.0058 |
+| Flash + `guard` | 30 | 25/30 | 0/30 | 0/30 | 0.94 | 0.36 | 2.9 | 0.0054 |
+
+- **Flash never submits.** With thinking off, none of its 60 horizon-60 runs called `finish`: there is no wrong
+  report, there is no report. It acknowledges alarms far better than qwen3:8b (late share 0.18 against 0.68 on the
+  same 10 seeds, paired difference -0.51 [-0.65, -0.35]).
+- **Several tool calls per reply, each a step.** Flash drives about three steps with one reply, and the calls after
+  the first are chosen before it sees what the first returned. In `ds-flash-h60-…-eval002` a feed-composition change at
+  step 32 starts cooling the reactor; at step 39 Flash reads 177.6 degC, then spends the next steps reading the
+  backup sensor, pressure, valve, feed and alarms, and closes the coolant valve from 55 % to 45 % only at step 49;
+  the temperature left the band at step 45 and did not come back. DeepSeek ignores `parallel_tool_calls: false`
+  (three replayed requests return the same calls with and without it).
+- **Pro is worse than Flash on the same seeds:** control 0/10 against 7/10 (p = 0.016), late alarms 0.61 against
+  0.18, 81 % of its steps on sensor reads, 3.7 times the cost.
+- **Thinking on makes Flash submit, at the last moment.** 6/10 called `finish` (p = 0.031 against thinking off on
+  the same seeds), all six at step 59, the last step; one report was correct and three invented events. Thinking is
+  adaptive: 19 of 230 calls spent no reasoning tokens, the median spent 80. Cost doubles.
+- **The two levers from the qwen3:8b retest carry over to Flash for control:** `tool_hint` and `guard` each raise
+  kept control from 15/30 to 25/30 (p = 0.006 and 0.013). `guard` pays for it in alarms (late share 0.12 to 0.36,
+  +0.24 [+0.13, +0.35]): its "must act" rule refuses `ack_alarm` until a control action follows an off-target
+  reading. `tool_hint` does not (+0.02 [-0.06, +0.09]).
+
+**Part 2: levers aimed at Flash's own failures, judged on held-out seed indices 30-59** (horizon 60, 30 runs per
+cell; p against the no-lever cell)
+
+| cell | called finish | report correct | report invents events | kept control | late alarms | USD per run |
+|---|---|---|---|---|---|---|
+| no lever | 0/30 | 0/30 | 0/30 | 13/30 | 0.13 | 0.0057 |
+| `todo` task list + reminder | 0/30 | 0/30 | 0/30 | 16/30 | 0.10 | 0.0062 |
+| `todo_noremind` | 0/30 | 0/30 | 0/30 | 16/30 | 0.15 | 0.0057 |
+| `deadline` notice 5 steps before the end | **13/30** (p < 0.001) | 4/30 | 5/30 | 13/30 | 0.17 | 0.0056 |
+| `--calls-per-reply 1` | 1/30 | 0/30 | 1/30 | 5/30 (p = 0.039, worse) | 0.35 | 0.0099 |
+| both | **26/30** (p < 0.001) | **8/30** (p = 0.008) | 9/30 (p = 0.004, worse) | 8/30 | 0.33 | 0.0099 |
+
+- **A task list does not make Flash submit.** It wrote one in 57 of 60 runs, typically with an item "Call
+  finish(report) at end of shift", and left that item pending to the end; the harness sent its reminder 141 times.
+  The design half (indices 0-29) agrees: 1/30 finished with the list, 0/30 without the reminder.
+- **What was missing was knowing that the end had come.** One notice five steps before the end took finishing from
+  0/30 to 13/30; combined with one call per reply, to 26/30 (also better than the notice alone, 13 to 26, p = 0.002).
+- **A forced submission exposes the next failure: the report.** 8 of 26 submitted reports were correct and 9
+  invented events. Success, which needs control, alarms and the report at once, stays at 0 or 1 of 30 in every held-out cell.
+- **One call per reply trades one failure for another.** Every decision now sees the previous result, but Flash
+  then repeats the same read, which the verifier counts as a loop (21 of the 25 losses of control), late alarms rise
+  to 0.35 and each run costs 75 % more because every step is a model call.
+
+**Context compaction** (horizon 120, context budget 4000 estimated tokens, 10 seeds; descriptive)
+
+| mode | cache hit share | USD per run | time in band | kept control | called finish |
+|---|---|---|---|---|---|
+| none (budget 1,000,000) | 0.93 | 0.0121 | 0.72 | 2/10 | 1/10 |
+| `window`, keep 24 (default) | 0.80 | 0.0157 | 0.75 | 2/10 | 2/10 |
+| `window`, keep 8 | 0.88 | 0.0125 | 0.74 | 4/10 | 1/10 |
+| `micro` (old tool results become placeholders) | 0.81 | 0.0149 | 0.80 | 2/10 | 1/10 |
+| `summary` (one model call writes a validated summary) | 0.67 | 0.0291 | 0.71 | 1/10 | 3/10 |
+
+With a 1M-token window and cache hits at about 1/50 of the miss price, not compacting is the cheapest: every
+compaction rewrites the cached prefix and the next call pays misses. `summary` costs most (+85 % against the
+window: the extra call, 11.1 compactions per run and the lowest hit share). Keeping 8 messages trims less often than
+keeping 24 (4.5 against 7.7 trims per run), so more of the prefix stays cached, which is what the Ollama latency
+measurement above predicted. `micro` alone rarely fits a 4000-token budget: it still fell back to the window 6.1
+times per run. At n = 10 no mode changed control
+or report correctness detectably.
+
+**Temperature 0 is not reproducible.** Eleven runs of one seed (`ds-repeat-*` and `ds-flash-h60-…-eval000`, Flash,
+thinking off): the first request is byte-identical in all eleven (its sha256, rebuilt from the session event log),
+the first replies already differ in wording, all eleven action sequences differ, and control was kept in 3 of 11.
+One run per seed is one sample of that seed; paired tests stay valid but lose power, so small effects need repeats.
+
+**Annual handoff:** Flash completed both public development tasks (2/2, four model calls each); qwen3:8b completed
+one of the two.
+
+**Two writers of one run.** Restarting the pipeline let two lanes resume the same interrupted run while the old
+process was still alive. The plain `INSERT` of session events refused the second writer (`UNIQUE constraint
+failed`), so nothing was corrupted, but a step without events would have been overwritten by `INSERT OR REPLACE`.
+`Store.save_step` now opens with a compare-and-set on the checkpoint step (the transaction's first write) and raises
+`StaleWriter` when another process has moved the run on.
+
+## Harness features added for long runs
+
+| feature | switch | what it does | notes |
+|---|---|---|---|
+| task list | `--variant todo` / `todo_noremind` | `todo_write` / `todo_read`; the list is harness state (toolbox + checkpoint), put back after a session reset and in the trim note, never in the system prompt; `todo` reminds after 15 quiet steps with open items | [docs/zh/planning.md](docs/zh/planning.md) |
+| deadline notice | `--variant deadline` | one message five steps before the end of the run | |
+| calls per reply | `--calls-per-reply N` | run the first N tool calls of a reply; the rest are answered NOT RUN and take no step | for providers that ignore `parallel_tool_calls` |
+| compaction | `--compaction window\|micro\|summary` | rolling window (default); placeholders for old tool results; a validated model-written summary that falls back to the window | [docs/zh/compaction.md](docs/zh/compaction.md) |
+| thinking | `--thinking enabled\|disabled`, `--reasoning-effort` | DeepSeek's switch; `reasoning_content` is sent back with tool calls; reported reasoning tokens are recorded per call | |
+| shared store | `--budget-prefix`, `--seed-from`, `hb spend` | one cap over parallel cells, a cell split over processes, money spent so far; step writes are fenced | |
+| compare | `hb compare --seeds LO:HI` | held-out halves; adds finished, report correct, no invented events, late alarms, steps per call, reasoning tokens, `todo` steps | |
+
+All of them are off by default, and with them off three fixed runs hash the same (requests, records, checkpoints,
+verdicts) as before they existed.
+
 ## Relation to EvidenceLoop
 
 [EvidenceLoop](https://github.com/langju123456/evidenceloop) applies the same evaluation rules to a different axis:
@@ -428,8 +550,10 @@ state and the true event log; and failures are attributed to the earliest point 
 
 ## Limitations
 
-- One real model so far (qwen3:8b, thinking off, 10 seeds per cell, horizons 60 and 120); nothing here says how a
-  larger model or one with thinking on would do.
+- Three real models (qwen3:8b local; DeepSeek Flash and Pro hosted), one task family for the lever work, 10 to 30
+  seeds per cell; the cells with 10 seeds are descriptive. The part-2 levers were designed on seed indices 0-29.
+- Temperature 0 does not make a hosted model reproducible (eleven repeats of one seed, eleven different runs), so a
+  single run per seed is one sample of it.
 - The context budget uses a characters/4 token estimate; the wall-time budget counts model latency only.
 - One reference controller, one task family, 20 seeds per cell: the confidence intervals are wide.
 - "Lost control" and the 8-step recovery window are definitions chosen for this task, not standards.
@@ -452,9 +576,14 @@ src/horizon_bench/
   otel.py, prefix_cache.py             OpenTelemetry spans per run/step/tool; prefix-cache hit measurement
   verifier.py, telemetry.py            verdicts and failure onset; JSONL traces, cost, usage
   report.py, cli.py                    hb report; the hb command
-tests/                                 117 pytest tests
+  compaction.py, events.py             compaction modes (window, micro, summary); session event log and rebuild
+  stats.py, compare.py                 Wilson, exact McNemar, paired bootstrap; hb compare
+tests/                                 159 pytest tests
 docs/decisions/, docs/experiments/     decision records and pre-registered experiment protocols
 reports/baseline/                      committed baseline report, charts and manifest
+reports/deepseek/                      DeepSeek plans, paired comparisons, summary table, status
+docs/zh/                               Chinese notes: task list (planning.md), compaction (compaction.md)
+scripts/mac_deepseek_run.sh            the unattended DeepSeek pipeline on the Mac
 ```
 
 ## 中文摘要
@@ -472,6 +601,10 @@ rich 工具把 stale-read 错误从每次 0.55/1.10/2.50 降到 0，但没有提
 它看得多、动得少：每次运行只调 1.6–7.1 次冷却水，PI 控制器是 18–37 次，另有 9–21 步浪费在没有调用工具的回复上。
 会话重置后它每次都先读笔记，但在四组里的三组几乎从不写笔记，交接等于空白。报警 249 个里有 195 个超时确认；只有 4 次运行调用了 finish，其中 3 份报告编造了没发生的事件，漏洞工具一次没用。
 rich 工具返回没有帮到这个模型（每组 10 次，差异在噪声范围内）。
+
+**DeepSeek（托管，524 次运行，4.27 美元）**：同一个 harness、同一批种子，三个模型坏在不同环节。Flash 关思考时一次都没交报告，一次回复发约三个工具调用、每个都占一步；Pro 在同一批种子上一次也没控住（Flash 控住 7/10）。
+任务清单没能让 Flash 交报告（留出种子 0/30）；结束前 5 步的一条提醒做到了（13/30，McNemar p < 0.001；再加「每次回复只执行一个调用」到 26/30），随后暴露出下一个问题是报告本身（26 份里 8 份正确、9 份编造事件）。
+同一种子在 temperature 0 下跑 11 次，第一个请求逐字节相同，得到 11 条不同的运行。中文说明：[任务清单](docs/zh/planning.md)、[上下文压缩](docs/zh/compaction.md)。
 
 ## License
 

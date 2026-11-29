@@ -1,9 +1,13 @@
 # DeepSeek on the reactor: plan (committed before any run)
 
 Same harness, same eval seeds as the qwen3:8b runs (eval salt `bd19da65…`), a hosted model instead of a local one.
-The question behind all cells: **which harness choices depend on the model?** qwen3:8b lost control in 10 of 10 runs
-at horizon 60 with rich tools, and the lever retest found that a tool-feedback hint and an action guard fixed part
+The question behind all cells: **which harness choices depend on the model?** qwen3:8b lost control in 6 of 10 runs
+at horizon 60 with rich tools [corrected, see below], and the lever retest found that a tool-feedback hint and an action guard fixed part
 of that. If a stronger model does not need those levers, they belong in a per-model profile, not in the harness.
+
+> Correction (2026-11-29, after the runs): this paragraph first said "lost control in 10 of 10 runs". The stored
+> verdicts of `retest-base` say 6 of 10 lost control and 4 kept it (`reports/retest/PLAN.md` had it right). The
+> cells, seeds and decision rules below were not affected.
 
 All cells: `--policy llm --base-url https://api.deepseek.com --tools rich --split eval`, temperature 0 (the repo
 default, kept for comparability with qwen; DeepSeek ignores it in thinking mode), thinking switched **explicitly**
