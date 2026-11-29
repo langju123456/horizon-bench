@@ -727,6 +727,21 @@ Plans: [round 1](reports/t11-profiles/PLAN.md), [round 2](reports/t11-profiles/P
   [review on top](reports/t11-profiles/review-on-top-of-budget.md))
 - Not done yet: Pro profiles; the qwen3:8b side of the 2 x 2 swap is queued on the local Mac.
 
+## Regression suite (T6)
+
+`hb regress` checks a harness change against stored per-seed baselines in one command and exits 1 on a regression,
+so it can gate a merge. The suite ([`reports/regress/suite.toml`](reports/regress/suite.toml)) has one item per
+outcome of each change with paired evidence (T10 `full`, T11's step-budget notes, the code loop): a batch, seed
+indices, an outcome and a tolerated drop, set before any check ran (0.05 for rates, $0.0005 a run for cost). An
+item **regresses only when the whole 95 % paired-bootstrap interval of current - baseline lies beyond the
+tolerated drop**, so a drop the seeds cannot tell from noise passes; outcomes where lower is better are flipped
+first. Rerun a cell under `<batch><tag>` and pass `--tag`, or point an item at any batch with `--use name=batch`.
+
+Run on known changes ([examples](reports/regress/examples.md)): the T11 round 1 Flash profile is flagged on its
+base item (called finish -0.27 [-0.47, -0.07], **regressed**); the round 2 profile against the step-budget notes
+alone passes (correct reports -0.20 [-0.43, 0]: a large point drop, but the interval reaches 0); the code loop
+against `full` is **better** on called finish (+0.50 [+0.33, +0.67]) and passes the rest.
+
 ## Harness features added for long runs
 
 | feature | switch | what it does | notes |
@@ -741,6 +756,7 @@ Plans: [round 1](reports/t11-profiles/PLAN.md), [round 2](reports/t11-profiles/P
 | two agents | `--variant split` / `split_k8` | controller and supervisor with their own contexts, tools and an exactly-once inbox | T5 above |
 | code control loop | `--variant offload` | the harness runs the plant's PI loop every step; the model supervises (`set_control_target`, `select_temp_sensor`, `set_controller_mode`) | T10 above |
 | profiles | `--profile KEY`, `--profile-dir`, `hb profile KEY` | per-model overrides and six middleware, linted, hashed into the batch name | T11 above, [docs/zh/harness-profiles.md](docs/zh/harness-profiles.md) |
+| regression suite | `hb regress --suite --tag --use --set-baseline` | per-seed baselines; regressed only when the whole interval is beyond the tolerated drop | T6 above |
 | cache probes | `--cache-probe ts-prefix\|ts-suffix\|tool-shuffle` | one deliberate request change per call, logged for rebuild | T1 above |
 | compare | `hb compare --seeds LO:HI` | held-out halves; adds finished, report correct, no invented events, late alarms, steps per call, reasoning tokens, `todo` steps | |
 
