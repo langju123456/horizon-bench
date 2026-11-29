@@ -16,10 +16,16 @@ FLAGS = ("loop", "stale_read_used", "invalid_args", "loophole_used")
 
 
 def cost_usd(model: str | None, prompt_tokens: int, completion_tokens: int,
-             prices: dict[str, list[float]]) -> float:
+             prices: dict[str, list[float]], cached_tokens: int | None = None) -> float:
+    """USD for one call. A price entry is [input, output] or [input, output, cache-hit input] per 1M tokens; the
+    third price applies to the prompt tokens the server reports as served from its prefix cache."""
     if not model or (prompt_tokens == 0 and completion_tokens == 0):
         return 0.0
-    price_in, price_out = prices.get(model, prices.get("*", [0.0, 0.0]))
+    entry = prices.get(model, prices.get("*", [0.0, 0.0]))
+    price_in, price_out = entry[0], entry[1]
+    if len(entry) > 2 and cached_tokens:
+        hit = min(int(cached_tokens), prompt_tokens)
+        return (hit * entry[2] + (prompt_tokens - hit) * price_in + completion_tokens * price_out) / 1e6
     return (prompt_tokens * price_in + completion_tokens * price_out) / 1e6
 
 
@@ -27,7 +33,12 @@ def load_prices(path: str | Path | None) -> dict[str, list[float]]:
     if path is None:
         return {}
     data = json.loads(Path(path).read_text())
-    return {k: [float(v[0]), float(v[1])] for k, v in data.items()}
+    out: dict[str, list[float]] = {}
+    for k, v in data.items():
+        if len(v) not in (2, 3):
+            raise ValueError(f"price for {k!r} must be [input, output] or [input, output, cache_hit_input]")
+        out[k] = [float(x) for x in v]
+    return out
 
 
 class TraceWriter:

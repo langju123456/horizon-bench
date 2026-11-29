@@ -35,7 +35,8 @@ class RunSpec(BaseModel):
     stale_after: int = 3  # a decision based on information older than this many steps is stale
     llm: dict[str, Any] | None = None  # LLMConfig without the api key
     variants: list[str] = []  # opt-in changes to prompt, tool returns or harness (see Family.variants)
-    prices: dict[str, list[float]] = {}  # model -> [USD per 1M input tokens, USD per 1M output tokens]
+    # model -> [USD per 1M input tokens, USD per 1M output tokens(, USD per 1M cache-hit input tokens)]
+    prices: dict[str, list[float]] = {}
 
 
 def make_run_id(batch: str, policy: str, tools: str, horizon: int, split: str, index: int) -> str:

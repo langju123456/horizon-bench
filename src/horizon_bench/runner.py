@@ -189,11 +189,12 @@ class Runner:
                    note=meta.get("note"))
         # Prefix-cache fields exist only on model calls that measured them, so records of scripted runs and of
         # runs made before this measurement keep their exact shape (and old runs still replay identically).
-        for key in CACHE_FIELDS:
+        for key in (*CACHE_FIELDS, "reasoning_chars"):
             if key in meta:
                 rec[key] = meta[key]
         model = (spec.llm or {}).get("model")
-        rec["cost_usd"] = cost_usd(model, rec["prompt_tokens"], rec["completion_tokens"], spec.prices)
+        rec["cost_usd"] = cost_usd(model, rec["prompt_tokens"], rec["completion_tokens"], spec.prices,
+                                   rec.get("cached_tokens"))
         if action.abort:
             st.agent_active, st.end_reason = False, f"abort:{action.abort}"
             rec["abort"] = action.abort
