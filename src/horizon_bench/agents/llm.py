@@ -272,6 +272,11 @@ class LLMAgent(Policy):
             pt, ct = int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)
             cached = reported_cached_tokens(usage)
             cache["cached_tokens"] = cached
+            # Thinking "enabled" lets the model decide how long to think; DeepSeek reports what it spent here
+            # (part of completion_tokens), and it can be 0 on a call even when thinking is on.
+            reasoning = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
+            if reasoning is not None:
+                cache["reasoning_tokens"] = int(reasoning)
             otel.chat_done(span, data, pt, ct, cached)
         st["tokens"] += pt + ct
         st["calls"] += 1
