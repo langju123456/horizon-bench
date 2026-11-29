@@ -5,6 +5,6 @@ set -u
 cd "$(dirname "$0")/.."
 OUT=${OUT:-reports/t14-runtime/temporal}
 for s in ${SCENARIOS:-F0 F1 F2 F3 F4 F5 F6}; do
-  .venv/bin/python -m horizon_bench.runtime_temporal.driver --scenario "$s" --tasks "${TASKS:-150}" --out "$OUT" \
+  .venv/bin/python -m horizon_bench.runtime_temporal.driver --scenario "$s" --tasks "${TASKS:-300}" --out "$OUT" \
     --deadline "${DEADLINE:-420}" || echo "scenario $s failed"
 done

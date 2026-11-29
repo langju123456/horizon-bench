@@ -39,15 +39,14 @@ from horizon_bench.runtime_temporal.worker import TASK_QUEUE
 
 SCENARIOS = {
     "F0": "no fault (baseline)",
-    "F1": "kill -9 one worker mid-run",
-    "F2": "pause one worker (SIGSTOP) past its activity timeouts, then resume it",
+    "F1": "kill -9 a worker mid-run, three times, each replaced 1 s later",
+    "F2": "pause a worker (SIGSTOP) past its activity timeouts, then resume it; three times",
     "F3": "crash a worker right after a side effect is sent, before Temporal records the completion",
     "F4": "model returns 429 for 30 s",
     "F5": "kill -9 the Temporal server, restart it 5 s later on the same database",
     "F6": "approvals arrive 20 s later; every worker is replaced while the tickets wait",
 }
-ARRIVALS_PER_S = 5.0
-FAULT_AT_S = 10.0
+FAULT_AT_S = (5.0, 10.0, 15.0)  # F1, F2: three hits; the others use the first
 
 
 class Cluster:
@@ -128,7 +127,8 @@ async def wait_http(url: str, deadline_s: float = 30.0) -> None:
                 await asyncio.sleep(0.2)
 
 
-async def run(scenario: str, n_tasks: int, workers: int, slots: int, deadline_s: float) -> dict[str, Any]:
+async def run(scenario: str, n_tasks: int, workers: int, slots: int, deadline_s: float,
+              rate: float) -> dict[str, Any]:
     workdir = Path(tempfile.mkdtemp(prefix=f"t14-{scenario}-"))
     cluster = Cluster(workdir, workers, slots, port=7233, sink_port=8765)
     cluster.start_server()
@@ -159,7 +159,7 @@ async def run(scenario: str, n_tasks: int, workers: int, slots: int, deadline_s:
 
     async def start_all() -> None:
         for i, task in enumerate(tasks):
-            await asyncio.sleep(max(0.0, t0 + i / ARRIVALS_PER_S - time.time()))
+            await asyncio.sleep(max(0.0, t0 + i / rate - time.time()))
             wid = f"{run_id}-{task.task_id}"
             started[task.task_id] = time.time()
             await call(lambda w=wid, t=task: client.start_workflow("RentalTicket", t.to_dict(), id=w,
@@ -206,21 +206,26 @@ async def run(scenario: str, n_tasks: int, workers: int, slots: int, deadline_s:
             await asyncio.sleep(0.5)
 
     async def inject() -> None:
-        await asyncio.sleep(FAULT_AT_S)
         if scenario in ("F0", "F3"):
             return
-        fault["at"] = time.time()
         if scenario in ("F1", "F2"):
-            victim = cluster.live_workers()[0]
-            fault["worker"] = victim
-            if scenario == "F1":
-                cluster.workers[victim].kill()
-            else:
-                cluster.workers[victim].send_signal(signal.SIGSTOP)
-                await asyncio.sleep(8.0)  # four times the 2 s activity timeout
-                cluster.workers[victim].send_signal(signal.SIGCONT)
-                fault["resumed_at"] = time.time()
-        elif scenario == "F4":
+            for at in FAULT_AT_S:
+                await asyncio.sleep(max(0.0, t0 + at - time.time()))
+                busy = busiest(await events_since(http, cluster.sink_url, time.time() - 1.0), cluster.live_workers())
+                hit = {"worker": busy, "at": time.time()}
+                fault.setdefault("hits", []).append(hit)
+                if scenario == "F1":
+                    cluster.workers[busy].kill()
+                    await asyncio.sleep(1.0)
+                    cluster.start_worker()
+                else:
+                    cluster.workers[busy].send_signal(signal.SIGSTOP)
+                    await asyncio.sleep(4.0)  # twice the 2 s activity timeout
+                    cluster.workers[busy].send_signal(signal.SIGCONT)
+            return
+        await asyncio.sleep(FAULT_AT_S[1])
+        fault["at"] = time.time()
+        if scenario == "F4":
             await http.post(cluster.sink_url + "/fault", json={"storm_until": time.time() + 30.0})
         elif scenario == "F5":
             assert cluster.server is not None
@@ -275,12 +280,20 @@ def measure(scenario: str, tasks: list[workload.Task], started: dict[str, float]
         "activity_retries": len({(e["task_id"], e["step"], e["kind"]) for e in events if (e["attempt"] or 1) > 1}),
         "duration_s": round(max(finished.values()) - t0, 1) if finished else None,
         "fault": {k: (round(v - t0, 2) if k.endswith("at") and isinstance(v, float) else v) for k, v in fault.items()
-                  if k != "crashes"},
+                  if k not in ("crashes", "hits")},
         "workdir": str(workdir),
     }
     if scenario in ("F1", "F2"):
-        out.update({k: v for k, v in resume_times(events, float(fault["at"]), str(fault["worker"])).items()
-                    if k != "_times"})
+        times = []
+        interrupted = late = 0
+        for hit in fault.get("hits", []):
+            r = resume_times(events, float(hit["at"]), str(hit["worker"]))
+            times += r["_times"]
+            interrupted += r["steps_interrupted"]
+            late += r["late_completions_from_faulted_worker"]
+        out.update({"hits": len(fault.get("hits", [])), "steps_interrupted": interrupted, "steps_resumed": len(times),
+                    "resume_p50_s": pct(times, 50, 2), "resume_p95_s": pct(times, 95, 2),
+                    "late_completions_from_faulted_worker": late})
     elif scenario == "F5":
         out.update({k: v for k, v in resume_times(events, float(fault["at"]), None).items() if k != "_times"})
     elif scenario == "F3":
@@ -296,6 +309,19 @@ def measure(scenario: str, tasks: list[workload.Task], started: dict[str, float]
         out.update({"tickets_waiting_on_approval": len(signalled), "approval_to_finish_p50_s": pct(waits, 50, 2),
                     "approval_to_finish_p95_s": pct(waits, 95, 2)})
     return out
+
+
+async def events_since(http: httpx.AsyncClient, sink: str, since: float) -> list[dict[str, Any]]:
+    return list((await http.get(sink + "/events", params={"since": since})).json())
+
+
+def busiest(events: list[dict[str, Any]], live: list[str]) -> str:
+    """The live worker with the most activity in the last second, so a hit lands on work in flight."""
+    counts = {w: 0 for w in live}
+    for e in events:
+        if e["worker"] in counts:
+            counts[e["worker"]] += 1
+    return max(live, key=lambda w: counts[w])
 
 
 def pct(xs: list[float], q: float, nd: int) -> float | None:
@@ -339,7 +365,8 @@ def resume_times(events: list[dict[str, Any]], at: float, victim: str | None) ->
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenario", choices=sorted(SCENARIOS), required=True)
-    ap.add_argument("--tasks", type=int, default=150)
+    ap.add_argument("--tasks", type=int, default=300)
+    ap.add_argument("--rate", type=float, default=15.0, help="tickets started per second")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--slots", type=int, default=8)
     ap.add_argument("--deadline", type=float, default=600.0)
@@ -347,7 +374,7 @@ def main() -> None:
     args = ap.parse_args()
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    res = asyncio.run(run(args.scenario, args.tasks, args.workers, args.slots, args.deadline))
+    res = asyncio.run(run(args.scenario, args.tasks, args.workers, args.slots, args.deadline, args.rate))
     (out_dir / f"{args.scenario}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
     print(json.dumps({k: v for k, v in res.items() if k not in ("failures",)}, ensure_ascii=False), flush=True)
     os._exit(0)
