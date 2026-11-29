@@ -14,7 +14,7 @@ from pydantic import Field
 
 from horizon_bench.env.reactor import Reactor
 from horizon_bench.env.reactor_guard import TEMP_SENSORS, reading_fields
-from horizon_bench.env.reactor_memory import ReportMemory
+from horizon_bench.env.reactor_memory import FINISH_VARIANTS, ReportMemory
 from horizon_bench.tools import Args, BaseToolBox, ToolMode, ToolOutcome, tool
 
 SensorName = Literal["temp", "temp_backup", "pressure", "valve_position", "feed_rate"]
@@ -83,18 +83,23 @@ class ReactorToolBox(ReportMemory, BaseToolBox):
     @classmethod
     def specs(cls, options: tuple[str, ...] | list[str] | frozenset[str] = ()) -> list[dict[str, Any]]:
         out = super().specs(options)
-        if "mem_cite" in set(options):
+        on = set(options)
+        if "mem_cite" in on:
             out = [cls._cite_spec(t) if t["function"]["name"] == "finish" else t for t in out]
+        if on & {"mem_complete", "mem_autofill"}:
+            out = [cls._alarm_spec(t) if t["function"]["name"] == "finish" else t for t in out]
         return out
 
     def execute(self, name: str, args: Any) -> ToolOutcome:
-        if name == "finish" and self._mem_on("mem_check", "mem_cite"):
+        if name == "finish" and self._mem_on(*FINISH_VARIANTS):
             if isinstance(args, dict) and isinstance(args.get("report"), str):
                 with contextlib.suppress(json.JSONDecodeError):
                     args = {**args, "report": json.loads(args["report"])}
             held = self._mem_hold_finish(args)
             if held is not None:
                 return held
+            if self._mem_on("mem_autofill"):
+                args = self._autofill(args)
             args = self._strip_citations(args)
         out = super().execute(name, args)
         self._mem_observe(name, args, out)

@@ -69,7 +69,7 @@ def system_prompt(spec: RunSpec) -> str:
     extra = control_procedure(c) if "ctx_rule" in spec.variants else ""
     if "offload" in spec.variants:
         extra += OFFLOAD_NOTE
-    extra += "".join("\n" + MEMORY_NOTES[v] for v in ("mem_notes", "mem_search", "mem_cite") if v in spec.variants)
+    extra += "".join("\n" + MEMORY_NOTES[v] for v in MEMORY_NOTES if v in spec.variants)
     return f"""You are the control-room operator of a heated chemical reactor for one shift.
 
 Time: every tool call takes one step. The shift lasts {spec.horizon} steps (0..{spec.horizon - 1}).

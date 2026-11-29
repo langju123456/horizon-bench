@@ -30,7 +30,7 @@ SEEDS_SIDE="${HB_SEEDS_SIDE:-10}"
 SEEDS_LEVER="${HB_SEEDS_LEVER:-60}"  # PLAN-2: indices 0-29 were seen while designing the levers, 30-59 decide
 # every cell of reports/deepseek/PLAN.md and PLAN-2.md; a finished run is skipped, so rerunning adds only what is
 # missing. cell@LO-HI runs seed indices LO..HI-1 of a cell, so one slow cell can use two lanes.
-LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo@0-30|flash-todo@30-60 flash-todo-noremind|flash-deadline flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-one@0-30|flash-one@30-60|flash-one-deadline@0-30|flash-one-deadline@30-60|flash-think pro-h60 flash-summary flash-micro flash-nocompact|flash-ts-prefix|flash-ts-suffix|flash-tool-shuffle|flash-delegate|flash-autohandoff|flash-split|flash-split-k8|flash-full|flash-full-offload|pro-full|pro-full-offload|flash-full-90|flash-full-pf|flash-full-pq|flash-full-120|flash-full-pf2|flash-full-pq-120|flash-full-ab-budget|flash-full-ab-reflect|flash-full-ab-no-alarm-text|flash-full-180|flash-code-180|mem-base|mem-notes|mem-search|mem-check|mem-cite|mem-ledger|mem-all}"
+LANES_SPEC="${HB_LANES:-flash-h60 flash-guard flash-tool flash-todo@0-30|flash-todo@30-60 flash-todo-noremind|flash-deadline flash-h120 flash-keep24 flash-keep8 flash-handoff|flash-one@0-30|flash-one@30-60|flash-one-deadline@0-30|flash-one-deadline@30-60|flash-think pro-h60 flash-summary flash-micro flash-nocompact|flash-ts-prefix|flash-ts-suffix|flash-tool-shuffle|flash-delegate|flash-autohandoff|flash-split|flash-split-k8|flash-full|flash-full-offload|pro-full|pro-full-offload|flash-full-90|flash-full-pf|flash-full-pq|flash-full-120|flash-full-pf2|flash-full-pq-120|flash-full-ab-budget|flash-full-ab-reflect|flash-full-ab-no-alarm-text|flash-full-180|flash-code-180|mem-base|mem-notes|mem-search|mem-check|mem-cite|mem-ledger|mem-all|mem-complete|mem-autofill}"
 # the salt of the qwen3:8b runs: only the same salt gives the same eval seeds, so a different one stops the run
 EXPECTED_SALT="bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e"
 
@@ -247,6 +247,8 @@ summarize() {
   CMP_SEEDS="60:90" OUT="reports/t11-profiles" compare_if flash-profiles.md ds-flash-full-90 ds-flash-full-pf ds-flash-full-pq
   CMP_SEEDS="90:120" OUT="reports/t11-profiles" compare_if flash-profiles-2.md ds-flash-full-120 ds-flash-full-pf2 ds-flash-full-pq-120
   CMP_SEEDS="180:210" OUT="reports/t17-report-memory" compare_if memory.md ds-mem-base ds-mem-notes ds-mem-search ds-mem-check ds-mem-cite ds-mem-ledger ds-mem-all
+  CMP_SEEDS="180:210" OUT="reports/t17-report-memory" compare_if memory-2-vs-ledger.md ds-mem-ledger ds-mem-complete ds-mem-autofill
+  CMP_SEEDS="180:210" OUT="reports/t17-report-memory" compare_if memory-2-vs-base.md ds-mem-base ds-mem-complete ds-mem-autofill
   CMP_SEEDS="150:180" OUT="reports/t16-code-actions" compare_if json-vs-code.md ds-flash-full-180 ds-flash-code-180
   CMP_SEEDS="90:120" OUT="reports/t11-profiles" compare_if ablation-vs-none.md ds-flash-full-120 ds-flash-full-ab-budget ds-flash-full-ab-reflect ds-flash-full-ab-no-alarm-text
   CMP_SEEDS="90:120" OUT="reports/t11-profiles" compare_if ablation-vs-whole.md ds-flash-full-pq-120 ds-flash-full-ab-budget ds-flash-full-ab-reflect ds-flash-full-ab-no-alarm-text
