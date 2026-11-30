@@ -111,8 +111,12 @@ Same models, same seeds, paired.
 - **Decisive steps.** Cutting each failed rental run at step k and letting the scripted reference finish: 235 of
   316 failed tickets (74%) were still recoverable. The agent had stopped or run out of time; it had not made an
   irreversible mistake. [decisive](reports/decisive/README.md)
-- SFT export from scripted experts, with recovery demonstrations and mistake turns weighted 0
-  (`scripts/export_sft.py`). A fine-tuning loop on a local model is in progress.
+- **SFT loop, run end to end on one Mac (no paid API, 10 eval seeds).** 143 expert shifts, with recovery
+  demonstrations whose mistake turns are weighted 0, became 1298 training examples (`scripts/export_sft.py`). LoRA
+  on Qwen3-1.7B made every reply a valid tool call (0.24 → 1.00 of replies) but 95% of them `list_tickets`, the
+  majority target; tickets done under policy stayed 0/79 in both arms. The bench separates strong from weak, not
+  weak from weaker: Qwen3-8B completes 6/80 locally (5/80 on SiliconFlow) against Flash's 71/84.
+  [sft-loop](reports/sft-loop/README.md)
 
 ## Task families
 
