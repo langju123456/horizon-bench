@@ -66,7 +66,10 @@ fetch() {  # the MLX base model, from ModelScope (Hugging Face rate-limited this
 
 serve() {  # serve <port> [--adapter-path DIR]
   local port=$1; shift
-  $MLX -m mlx_lm server --model "$BASE" --port "$port" "$@" >>"$HOME/.horizon-bench/mlx-server.log" 2>&1 &
+  # scripts/mlx_serve.py: mlx_lm.server with a 1 GB buffer-cache cap, and a tool call with broken JSON passed on as a
+  # malformed call instead of dropping the request. Run one MLX server at a time and not next to Ollama's 8B: on
+  # the 24 GB M4 either combination ran out of Metal memory (reports/sft-loop/README.md, serving notes).
+  $MLX scripts/mlx_serve.py 1 --model "$BASE" --port "$port" "$@" >>"$HOME/.horizon-bench/mlx-server.log" 2>&1 &
   SERVER=$!
   for _ in $(seq 1 180); do curl -sf --noproxy '*' "http://127.0.0.1:$port/v1/models" >/dev/null && return 0; sleep 2; done
   log "mlx server on $port did not come up"; return 1
