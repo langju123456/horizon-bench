@@ -1040,6 +1040,10 @@ cluster bootstrap 95% interval.
 - **LLM judges against the code judge.** No request type passes the pre-registered bar yet; the misses come
   mostly from the trajectory view and from weak jurors outvoting Flash ([results](../reports/llm-judge/results.md),
   Chinese notes [docs/zh/llm-judge.md](../docs/zh/llm-judge.md)).
+- **The bench against model size.** Local Qwen3-8B and 1.7B sit at the floor in rental (6/80 and 3/79 done under
+  policy) and cannot be ranked against each other by the shift score; DeepSeek Flash is +0.80 above the 8B (95% +0.71
+  to +0.89). A LoRA SFT of the 1.7B learned the call format but collapsed onto `list_tickets`
+  ([results](../reports/sft-loop/README.md), Chinese notes [docs/zh/sft-loop.md](../docs/zh/sft-loop.md)).
 - **Re-scoring is exact.** Judge v1 reproduced all 2458 stored grades before judge v2 was applied
   ([rescore.md](../reports/t18-rental/rescore.md)).
 - **Error bars.** Errors are clustered on the seed ([reanalysis](../reports/eval-stats/reanalysis.md)). ICC is about
