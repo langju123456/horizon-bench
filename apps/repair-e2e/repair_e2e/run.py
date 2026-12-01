@@ -41,16 +41,23 @@ def start(data_dir: Path, model: str, ports: tuple[int, int, int] = (8101, 8102,
         log = open(log_dir / f"{name}.log", "w")
         procs.append(subprocess.Popen([sys.executable, "-m", "uvicorn", "--factory", target, "--port", str(port),
                                        "--log-level", "warning"], env=env, cwd=ROOT, stdout=log, stderr=log))
-    for _, _, port in specs:
-        for _ in range(100):
+    for (name, _, port), proc in zip(specs, procs):
+        # Ready means: our child is alive and it is the process answering on the port. A process left over from an
+        # earlier run would answer too, with older code (see BUGS.md #4).
+        for _ in range(150):
+            if proc.poll() is not None:
+                stop(procs)
+                raise RuntimeError(f"{name} exited (port {port} taken?); see {log_dir / (name + '.log')}")
             try:
-                if httpx.get(f"http://127.0.0.1:{port}/docs", timeout=1, trust_env=False).status_code == 200:
+                r = httpx.get(f"http://127.0.0.1:{port}/api/health", timeout=1, trust_env=False)
+                if r.status_code == 200 and r.json().get("pid") == proc.pid:
                     break
-            except httpx.HTTPError:
-                time.sleep(0.2)
+            except (httpx.HTTPError, ValueError):
+                pass
+            time.sleep(0.2)
         else:
             stop(procs)
-            raise RuntimeError(f"service on port {port} did not start; see {log_dir}")
+            raise RuntimeError(f"{name} on port {port} did not become ready; see {log_dir}")
     return procs
 
 
@@ -72,6 +79,11 @@ def main() -> None:
     ap.add_argument("--data-dir", default=str(ROOT / ".data"))
     a = ap.parse_args()
     procs = start(Path(a.data_dir), "deepseek" if a.deepseek else "scripted")
+
+    def on_term(*_: object) -> None:  # `kill <launcher>` must take the services down with it (BUGS.md #4)
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, on_term)
     print("tenant chat:  http://127.0.0.1:8102/\nmanager:      http://127.0.0.1:8102/console", flush=True)
     try:
         while all(p.poll() is None for p in procs):
