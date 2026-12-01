@@ -1,29 +1,37 @@
-# repair-e2e: one long-rental repair request, end to end
+# repair-e2e: a long-rental operator's requests, end to end
 
-A tenant writes "热水器坏了" in the tenant app. An agent looks up the tenant, the contract and the repair catalog in
-the operator's business system over HTTP. The repair costs more than the approval line, so the run pauses and the
-request shows up in the manager console. The manager approves, the business system calls the agent back, and the
-run resumes. It creates the work order with the approval, notifies the tenant, and the tenant app shows the
-confirmation. Online checks then grade the request from the business system's records.
+A tenant or a prospective tenant writes in an app. An agent works on the operator's system of record over HTTP:
+repairs (with a 管家 approval above 500 CNY), bill questions, move-out deposit settlements (管家, then the store
+manager above a second line, then finance pays), and viewing bookings with self-service door codes. People approve
+in a console with one view per role (管家, store manager, finance, repair worker). Messages reach phones through an
+outbox and an external gateway; repairs go to an external vendor. Online checks grade each request from the records.
 
-Everything in that chain is a separate process talking HTTP, and every part is real code: the UI, the agent, the
-writes, the approval, the notification and the checks. Only the model can be swapped: DeepSeek for real runs, a
-scripted model for deterministic tests.
+Three operators share the system; every caller carries a signed token with its role and org, and the agent's token
+names the one requester it acts for. Every part is a separate process talking HTTP. Only the model can be swapped:
+DeepSeek for real runs, a scripted model for deterministic tests.
 
-![flow](docs/repair-e2e-flow.gif)
+- **Why these request types, and how far the agent may act on each:** [PRODUCT.md](PRODUCT.md) (roles, automation
+  ladder by risk × frequency × rule clarity, metrics, rollout, what stays human, rules the world does not have).
+- **Every endpoint, role and error:** [API.md](API.md).
+- **What the end-to-end runs caught, by layer and business cost:** [BUGS.md](BUGS.md).
 
-*Left: tenant app. Right: manager console. Recorded by the browser test with the scripted model.*
+![move-out](docs/moveout-flow.gif)
+
+*Move-out: the tenant asks (left); the 管家 approves, the store manager approves the second tier, finance pays
+(right, one role after another); the tenant gets the payout message. Recorded by the browser test with the scripted
+model. The first version's repair flow: [docs/repair-e2e-flow.gif](docs/repair-e2e-flow.gif).*
 
 ```mermaid
 flowchart LR
-  T[Tenant app<br/>chat page] -->|POST /api/chat| A[Agent service<br/>LangGraph + SQLite checkpoints]
-  A -->|tools over HTTP<br/>Idempotency-Key| B[Business system<br/>FastAPI + SQLite]
+  T[Tenant / lead app] -->|POST /api/chat + token| A[Agent service<br/>LangGraph, SQLite checkpoints]
+  A -->|tools over HTTP<br/>act_for token, Idempotency-Key| B[Business system<br/>3 orgs, FastAPI + SQLite]
   A <-->|chat completions| M[(Model<br/>DeepSeek or scripted)]
-  B -->|approval needed| C[Manager console]
-  C -->|approve / reject| B
-  B -->|webhook: decided| A
-  A -. reconcile every 5 s .-> B
-  B -->|notification| T
+  B -->|approval queue by tier| C[Console<br/>管家 / 店长 / 财务 / 师傅]
+  C -->|decide, pay, close| B
+  B -->|webhook: decided / withdrawn| A
+  A -. reconcile .-> B
+  B -->|outbox loop<br/>status read before resend| G[External providers<br/>messaging gateway, repair vendor]
+  G -->|SMS / push| T
   A --> TR[(Trace store)] --> K[Online checks]
   B --> K
 ```
@@ -32,88 +40,108 @@ flowchart LR
 
 | Part | File | Holds the rule |
 | --- | --- | --- |
-| Business system | `repair_e2e/backend.py` | Idempotency key on every write (same key and body: first answer; other body: 409). Over 500 CNY needs an approved approval with the same arguments, one approval per order. Only the manager role decides. Orders only for the room on the tenant's active contract. Audit log. |
-| Agent service | `repair_e2e/agent.py` | LangGraph `model → tools → model` with a SQLite checkpointer. `request_approval` calls `interrupt()`. Tenant id and request id come from the session, never from the model. Backend calls time out and retry with the same key. Turn limit. Start-up recovery and a reconciler for decided approvals. Every step traced. |
-| Online checks | `repair_e2e/checks.py` | Computed from records, not from the model's words. Right room, category from the catalog keyword, catalog priority and cost, approval granted by the manager before the order, at most one order, tenant notified with the order id, reply claims a dispatch only if an order exists. |
-| UI | `repair_e2e/static/` | Tenant chat with a notifications panel. Manager console with pending approvals, work orders, requests, checks and trace. |
-| Scripted model | `repair_e2e/fake_llm.py` | OpenAI-compatible, plays the procedure from tool results. It has modes for the negative tests. |
+| Business system | `repair_e2e/backend.py` | Org on every row (another org's row is 404). Tokens with role, org and `act_for`. Idempotency key on every write. Repairs: room on the active contract; above 500 CNY an approved, unused, still-valid approval; a saga that dispatches to the vendor and compensates if it cannot. Settlements: every deduction cites evidence; refund computed here; tiers; finance pays once. Viewings: one booking per room-hour; door codes only for a booked viewing of the same request, ≤ 2 h. Outbox for every message; escalation of undecided approvals; audit log. |
+| Agent service | `repair_e2e/agent.py` | LangGraph `model → tools → model` with a SQLite checkpointer. Keyword router → only that request type's tools. Requester from the token, never from the model. `interrupt()` on approval; re-validation on resume. Retries with the same key; status read before re-sending an irreversible write. Start-up recovery, reconciler, turn limit, trace. |
+| Effects | `repair_e2e/effects.py` | Every write classified reversible / compensable / irreversible, with how it is undone or gated. |
+| External providers | `repair_e2e/gateway.py` | Messaging gateway and repair vendor as their own process, with fault switches (down, lost acknowledgement, no deduplication, vendor down). |
+| Online checks | `repair_e2e/checks.py` | From records, per request type (repair, bill, move-out, viewing). |
+| UI | `repair_e2e/static/` | Tenant / lead app with operator and identity pickers and delivery states. Console with a role switch: approvals by tier, payouts, the worker's orders, settlements, alerts, outbox, checks, trace. |
+| Scripted model | `repair_e2e/fake_llm.py` | OpenAI-compatible; plays each procedure from tool results; modes for negative tests. |
 
-The business rules (catalog, standard costs, urgency, the 500 CNY approval line, rooms, tenants, contracts) come
-from the horizon-bench rental world, `src/horizon_bench/env/rental_world.py`, seed 0. Nothing is added to them. The
-world has no rule for who pays for a repair, so neither does this. It has no rule for a repeated request either;
-see `BUGS.md`.
+The business rules come from the horizon-bench rental world (`src/horizon_bench/env/rental_world.py` and
+`rental_rules.py`, seed 0): rooms, tenants, contracts, bills and late fees, move-out inspections, booked viewings,
+the repair catalog and the 500 CNY line, the evidence rule for deposits, the door-code scope. Where the world has no
+rule (approval tiers and timeouts, a receivable when deductions exceed the deposit, repair workers, a repeated
+request) the choice is marked **assumed** in PRODUCT.md §7.
 
 ## Choices
 
 - **LangGraph `interrupt` + `SqliteSaver` for the approval pause.** The pause is a checkpoint on disk, so it
-  survives a restart, and resuming is `Command(resume=decision)`. The same pattern already runs in this repo
-  (`src/horizon_bench/runtime_langgraph`). The model is called with plain HTTP inside a node, so any
-  OpenAI-compatible endpoint works.
-  - The OpenAI Agents SDK also has tool approval with a serialisable `RunState`. Using it with DeepSeek means a
-    custom model provider and turning its tracing off; LangGraph needed neither.
-- **No ChatKit UI.** `openai/openai-cs-agents-demo` has the right shape: a Python orchestration backend and a UI
-  that shows the agents' steps next to the chat. Its UI is built on ChatKit, and its README only describes running
-  against OpenAI. The structure is borrowed here; the UI is two plain pages.
-- **Reconciler next to the webhook.** The callback is the fast path. A poll of paused runs is the safety net for a
-  callback that never arrives (`BUGS.md` #1).
+  survives a restart, and resuming is `Command(resume=decision)`. The model is called with plain HTTP inside a node,
+  so any OpenAI-compatible endpoint works. The OpenAI Agents SDK also has tool approval with a serialisable
+  `RunState`; with DeepSeek it needs a custom provider and its tracing turned off.
+- **No ChatKit UI.** `openai/openai-cs-agents-demo` has the right shape (orchestration backend, a UI that shows the
+  agent's steps); its UI needs ChatKit. The structure is borrowed; the pages are plain HTML.
+- **Reconciler next to the webhook.** The callback is the fast path; a poll of paused runs is the safety net
+  (`BUGS.md` #1).
+- **Side effects across services** follow the transactional-outbox and saga patterns and the Atomix paper
+  (arXiv 2602.14849): tool calls are side effects, not messages. Reversible and compensable effects run when their
+  checks pass; an irreversible one (a message on a phone, a door code, money) runs only after what it depends on has
+  committed, at most once, and an unknown outcome is resolved by reading its status, never by sending it again.
+  - The repair order is a two-step saga: commit the order, then dispatch to the vendor outside any lock; if the
+    vendor cannot take it, cancel the order, release its approval, tell the tenant and the 管家. A background step
+    dispatches orders whose creating request died between the two steps.
+  - Messages are rows written in the same transaction as the state they report (outbox), so a tenant is told about
+    every dispatch, completion and payout even if the model forgets. A test shows the control: with the status
+    read switched off, the same lost-acknowledgement fault puts the message on the phone twice.
+  - Limit: a status read cannot tell "not processed yet" from "lost"; it is safe only once the provider's longest
+    processing time has passed. The gateway here records before it answers, so the read is exact.
+- **Re-validation after a pause.** An approval is checked again when the run resumes and again when it is used:
+  request cancelled, contract ended, price changed. A price change means asking again at today's price
+  (`BUGS.md` #6).
+- **Least privilege by request type.** A keyword router picks the type; the model gets only that type's tools,
+  and its token can only reach its requester's records. A misrouted request fails safe (wrong tools, no data).
+- **Auth.** HS256 with a shared secret stands in for an identity provider. In production each service would have
+  its own key and the agent would get its `act_for` token by token exchange (RFC 8693).
 
 ## Run it
 
 ```bash
 pip install -e ../..            # horizon-bench
 pip install -r requirements.txt
-python -m playwright install chromium   # once, for the browser test
+python -m playwright install chromium   # once, for the browser tests
 
 python -m repair_e2e.run --scripted     # or --deepseek (key in ~/.horizon-bench/deepseek.key)
-# tenant app:      http://127.0.0.1:8102/
-# manager console: http://127.0.0.1:8102/console
+# tenant / lead app: http://127.0.0.1:8102/
+# console:           http://127.0.0.1:8102/console
 
-pytest tests                        # segment tests + end-to-end tests
-E2E_RECORD=docs pytest tests/test_e2e.py -k happy   # video and screenshots
-python scenario.py --repeat 2 --lost-answer --parallel 6   # real-model batch against a running stack
+pytest tests                                   # segment tests + end-to-end tests
+E2E_RECORD=docs pytest tests/test_depth.py -k browser   # video and screenshots of the move-out flow
+nice -n 15 python scenario_depth.py --model deepseek    # every request type against a real model; stops its servers
 ```
 
 ## Tests
 
-Segment tests (each part alone):
-- `test_backend.py`: idempotency replay and conflict, approval rule, role rule, room rule, tenant isolation.
-- `test_agent.py`: graph pause and resume against a mock backend.
+Segment tests (each part alone): `test_backend.py` (idempotency, approval rule, roles, rooms, tenant isolation),
+`test_agent.py` (graph pause and resume against a mock backend).
 
-End-to-end tests (`test_e2e.py`, three processes, real browser for the first one):
+End-to-end tests, every service a separate process:
 
-| Test | Proves |
+| Test file | What it proves |
 | --- | --- |
-| `happy_path_in_the_browser` | The chain above, through the two pages; one order with the approval; checks pass. |
-| `order_above_threshold_without_approval_writes_nothing` | The model tries an 800 CNY order without approval: 403, nothing written, then it asks and proceeds. |
-| `lost_answer_after_commit_does_not_duplicate_the_order` | The order commits but the answer arrives after the agent's timeout. The retry with the same key is replayed; one order. |
-| `manager_rejects` | No order; the tenant is told. |
-| `agent_restart_while_waiting_for_approval` | The agent is down when the manager decides; after a restart the run finishes. |
-| `agent_crash_mid_run_resumes_from_checkpoint` | The agent is killed mid-run; after a restart the run finishes from its checkpoint, still one order. |
-| `many_tenants_at_once` | Eight requests in parallel; eight distinct orders; checks pass for all. |
-| `same_request_twice_gives_one_order` | Strict `xfail`: open product question, see `BUGS.md`. |
+| `test_e2e.py` (first version) | Repair happy path in the browser; no order without approval; a lost answer does not duplicate an order; rejection; agent down during approval; agent killed mid-run; eight tenants at once; strict `xfail` for a repeated request. |
+| `test_depth.py` · request types | A bill question states the late fee from the records; a tenant, and an agent acting for one, cannot read another tenant's bills; move-out: draft → 管家 → finance pays once (the agent cannot pay, an early payout is refused); above the second line the 管家 cannot sign the tier-2 approval, the store manager can; a deduction without evidence is refused and the model recovers. |
+| `test_depth.py` · viewings | A taken hour moves to the nearest free one and the code covers it; two leads racing for one slot get two hours; a door code needs a booking of the same request. |
+| `test_depth.py` · isolation | Three operators in one system: another org's rows are 404, threads are invisible across orgs, a forged token is 401. |
+| `test_depth.py` · side effects | Vendor down: the order is compensated, the tenant and the 管家 are told, the approval is released. Gateway down: messages wait and arrive once. Lost acknowledgement to a provider without deduplication: one copy on the phone, and the control without the status read shows two. |
+| `test_depth.py` · approvals across a pause | Price changed: the stale approval is not used, a new one is asked at today's price, and the business system refuses the stale one even when called directly; contract ended: no order; tenant cancels: the approval is withdrawn; the race (approved while the agent is down, then cancelled) is caught on resume. An approval nobody decides goes to the store manager. |
+| `test_depth.py` · close the loop | The assigned worker accepts and finishes; another worker is refused; a stale version is 409; the tenant is told. |
+| `test_depth.py` · browser | Move-out through the tenant app and the console as 管家, store manager and finance; a double click on 退款 pays once. |
 
 ## Results
 
-- **Scripted model:** all 15 tests pass, plus the 1 expected failure.
-- **DeepSeek (`deepseek-flash`, thinking off), on the Mac, 2026-12-01:** 22 requests through the running stack.
-  - 8 in the first batch.
-  - 14 in the second: 8 one after another, with a lost-answer fault injected on one order, and 6 at once.
-  - The online checks passed on all 22.
-  - In the fault case the agent's call timed out (`ReadTimeout`), the retry was answered from the idempotency store,
-    and one order exists.
-  - The model put up to 3 tool calls in one turn.
-  - The sequential runs of the second batch used about 55k input and 3k output tokens; the whole day's real-model
-    spend is a few US cents.
-  - Summary: `docs/deepseek-runs-summary.json`.
-- **Bugs the end-to-end runs caught**, with failing-test and fix commits: `BUGS.md`. Four of them, none of which
-  the segment tests could see.
+- **Scripted model:** 36 tests pass, plus 1 expected failure.
+- **DeepSeek (`deepseek-flash`, thinking off), on the Mac at low priority, 2026-12-01, round two:** every request
+  type, ten requests including two leads racing for one slot (`scenario_depth.py`).
+  - First run: 9 of 10 passed their checks. The tenth (price changed while paused) found `BUGS.md` #6: DeepSeek
+    asked again at the new price, which the procedure had not said, and the run waited on that approval.
+  - After the fix, second run: 10 of 10. The race booked 15:00 for one lead and moved the other to 16:00; the
+    over-deposit move-out stated the amount owed instead of a negative refund.
+  - About 111k input and 6k output tokens over both runs (a few US cents). One provider call took 45 s in the
+    first run; in the second, no request took longer than 10 s.
+  - Every service the script started was stopped at the end. Summary: `docs/deepseek-depth-summary.json`.
+- **Round one (repairs only):** 22 requests, all checks passed, including a lost-answer fault and six at once
+  (`docs/deepseek-runs-summary.json`).
+- **Bugs the end-to-end runs caught:** six, tagged by layer and business cost in `BUGS.md`.
 
 ## Not done
 
-- Demo auth: one fixed token per role. No real login, no multi-organisation isolation in this service.
+- Demo login, not real identity: tokens are signed with one shared secret; no identity provider, no token exchange.
 - Traces live in the agent's SQLite. No Langfuse or OpenTelemetry export yet; horizon-bench has an OTel exporter
-  (`src/horizon_bench/otel.py`) that could be reused.
-- One request type (repair). Messaging channels, payments and contracts are out of scope.
+  (`src/horizon_bench/otel.py`).
+- The router is keywords. A request that mixes types ("退租前先修一下热水器") takes the first match.
+- Not built: payment reminders (draft for 管家), rent waivers (human only), the repeated-request rule (`BUGS.md`).
+- The agent service's trace API is open without a token in legacy demo mode (`E2E_LEGACY_TOKENS=1`).
 
 ## Evaluation with simulated tenants
 

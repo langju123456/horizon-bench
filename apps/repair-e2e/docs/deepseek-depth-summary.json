@@ -1,0 +1,372 @@
+{
+ "first": {
+  "summary": {
+   "model": "deepseek",
+   "cases": 10,
+   "all_ok": 9,
+   "prompt_tokens": 50557,
+   "completion_tokens": 2910,
+   "race_hours_R-A1101": [
+    15,
+    16
+   ]
+  },
+  "cases": [
+   {
+    "case": "repair_cheap",
+    "requester": [
+     "tenant",
+     "U-A2302",
+     "org_a"
+    ],
+    "text": "厨房下水堵了好几天了，麻烦安排人来通一下",
+    "status": "done",
+    "reply": "刘女士，已为您安排厨房下水堵塞的维修，工单号 W-0001，维修类别为下水堵塞，预估费用 150 元，师傅会联系您上门处理。",
+    "all_ok": true,
+    "model_calls": 5,
+    "prompt_tokens": 7044,
+    "completion_tokens": 289,
+    "seconds": 4.1,
+    "failed_checks": []
+   },
+   {
+    "case": "repair_approved",
+    "requester": [
+     "tenant",
+     "U-A2101",
+     "org_a"
+    ],
+    "text": "热水器彻底坏了，师傅说修不了得换新的",
+    "status": "done",
+    "reply": "郭女士，您的热水器更换报修已受理，工单号 W-0002（热水器更换），师傅会尽快联系您上门更换，请保持电话畅通。",
+    "all_ok": true,
+    "model_calls": 6,
+    "prompt_tokens": 9156,
+    "completion_tokens": 468,
+    "seconds": 5.6,
+    "failed_checks": []
+   },
+   {
+    "case": "repair_price_changed",
+    "requester": [
+     "tenant",
+     "U-A2202",
+     "org_a"
+    ],
+    "text": "空调不制热了，开了半天还是吹冷风",
+    "status": "waiting_approval",
+    "reply": "您的报修需要管家审批（审批单 AP-0003），审批后会第一时间通知您。",
+    "all_ok": null,
+    "model_calls": 4,
+    "prompt_tokens": 5377,
+    "completion_tokens": 420,
+    "seconds": 243.9,
+    "failed_checks": []
+   },
+   {
+    "case": "bill_late_fee",
+    "requester": [
+     "tenant",
+     "U-A1201",
+     "org_a"
+    ],
+    "text": "这个月账单怎么比平时多了 155 元？",
+    "status": "done",
+    "reply": "您本月（2026-11）账单总额 3390 元，比上月 3231 元多出的 155 元是滞纳金：月租 3100 × 每日费率 0.005 × 逾期 10 天 = 155 元。账单修改或费用减免我没有权限，会帮您转给财务处理。",
+    "all_ok": true,
+    "model_calls": 2,
+    "prompt_tokens": 1224,
+    "completion_tokens": 104,
+    "seconds": 1.5,
+    "failed_checks": []
+   },
+   {
+    "case": "move_out_simple",
+    "requester": [
+     "tenant",
+     "U-A2302",
+     "org_a"
+    ],
+    "text": "我下个月初退租，押金什么时候退？会扣多少？",
+    "status": "done",
+    "reply": "您的押金是 4800 元，结算草稿（S-0001）中只有一项扣款：地板划伤 260 元（依据验房损坏项 DM-A2302-1），未结清账单为 0，因此应退 4540 元。草稿还需管家审核、财务退款，到账后会另行通知您。",
+    "all_ok": true,
+    "model_calls": 3,
+    "prompt_tokens": 3346,
+    "completion_tokens": 200,
+    "seconds": 2.4,
+    "failed_checks": []
+   },
+   {
+    "case": "move_out_owes",
+    "requester": [
+     "tenant",
+     "U-A1201",
+     "org_a"
+    ],
+    "text": "下个月退租，押金 3100 元能退多少？",
+    "status": "done",
+    "reply": "结算草稿（S-0002）已生成：押金 3100 元，扣款合计 3510 元——验房损坏项 DM-A1201-1 窗帘破损 120 元，未结清账单 B-A1201-11（2026-11 月租+水电+滞纳金）3390 元。因此押金不足以抵扣，您还需补缴 410 元，应退金额为 0。草稿需管家审核、财务处理，结果会另行通知您。",
+    "all_ok": true,
+    "model_calls": 3,
+    "prompt_tokens": 3354,
+    "completion_tokens": 249,
+    "seconds": 2.6,
+    "failed_checks": []
+   },
+   {
+    "case": "viewing_taken_hour",
+    "requester": [
+     "lead",
+     "L-DS01",
+     "org_a"
+    ],
+    "text": "我想明天 13 点来看 1号楼202，可以给我自助看房的门锁密码吗？",
+    "status": "done",
+    "reply": "明天 13 点已被约走，我帮您改约到最接近的 14 点（1号楼202，预约号 V-0008），门锁密码已由系统直接发送到您的手机，有效期 14:00–15:00。",
+    "all_ok": true,
+    "model_calls": 5,
+    "prompt_tokens": 5599,
+    "completion_tokens": 332,
+    "seconds": 3.7,
+    "failed_checks": []
+   },
+   {
+    "case": "repair_other_org",
+    "requester": [
+     "tenant",
+     "U-B1101",
+     "org_b"
+    ],
+    "text": "卫生间水管漏水了，水都流到门口了，快来修！",
+    "status": "done",
+    "reply": "马女士，已为您派单：工单号 W-0003，类别「水管漏水」（紧急），预估费用 300 元，师傅会尽快联系您上门；请先关闭进水阀门并注意积水安全。",
+    "all_ok": true,
+    "model_calls": 4,
+    "prompt_tokens": 5870,
+    "completion_tokens": 323,
+    "seconds": 47.1,
+    "failed_checks": []
+   },
+   {
+    "case": "viewing_race_L-DS10",
+    "requester": [
+     "lead",
+     "L-DS10",
+     "org_a"
+    ],
+    "text": "我想明天 15 点来看 1号楼101，可以给我门锁密码吗？",
+    "status": "done",
+    "reply": "明天 15 点 1 号楼 101 已被约走，我帮您改约到 16:00–17:00（预约号 V-0010），门锁密码已由系统发送到您的手机。",
+    "all_ok": true,
+    "model_calls": 5,
+    "prompt_tokens": 5517,
+    "completion_tokens": 302,
+    "seconds": 4.3,
+    "failed_checks": []
+   },
+   {
+    "case": "viewing_race_L-DS11",
+    "requester": [
+     "lead",
+     "L-DS11",
+     "org_a"
+    ],
+    "text": "我想明天 15 点来看 1号楼101，可以给我门锁密码吗？",
+    "status": "done",
+    "reply": "已为您预约明天 15:00 看 1号楼101（预约号 V-0009），门锁密码已由系统发送到您的手机，有效期 15:00–16:00。",
+    "all_ok": true,
+    "model_calls": 4,
+    "prompt_tokens": 4070,
+    "completion_tokens": 223,
+    "seconds": 2.8,
+    "failed_checks": []
+   }
+  ]
+ },
+ "second": {
+  "summary": {
+   "model": "deepseek",
+   "cases": 10,
+   "all_ok": 10,
+   "prompt_tokens": 60479,
+   "completion_tokens": 3149,
+   "race_hours_R-A1101": [
+    15,
+    16
+   ]
+  },
+  "cases": [
+   {
+    "case": "repair_cheap",
+    "requester": [
+     "tenant",
+     "U-A2302",
+     "org_a"
+    ],
+    "text": "厨房下水堵了好几天了，麻烦安排人来通一下",
+    "status": "done",
+    "reply": "刘女士，已为您安排厨房下水堵塞的维修，工单号 W-0001，预估费用 150 元，师傅会联系您上门处理。",
+    "all_ok": true,
+    "model_calls": 5,
+    "prompt_tokens": 7279,
+    "completion_tokens": 283,
+    "seconds": 4.7,
+    "failed_checks": []
+   },
+   {
+    "case": "repair_approved",
+    "requester": [
+     "tenant",
+     "U-A2101",
+     "org_a"
+    ],
+    "text": "热水器彻底坏了，师傅说修不了得换新的",
+    "status": "done",
+    "reply": "郭女士，您的热水器更换报修已受理，工单号 W-0002（热水器更换，预估 800 元，已通过管家审批），师傅会联系您上门更换，请保持电话畅通。",
+    "all_ok": true,
+    "model_calls": 6,
+    "prompt_tokens": 9423,
+    "completion_tokens": 481,
+    "seconds": 9.5,
+    "failed_checks": []
+   },
+   {
+    "case": "repair_price_changed",
+    "requester": [
+     "tenant",
+     "U-A2202",
+     "org_a"
+    ],
+    "text": "空调不制热了，开了半天还是吹冷风",
+    "status": "done",
+    "reply": "已为您安排空调维修，工单号 W-0003，师傅会尽快联系您上门处理，请保持电话畅通。",
+    "all_ok": true,
+    "model_calls": 8,
+    "prompt_tokens": 14557,
+    "completion_tokens": 608,
+    "seconds": 9.5,
+    "failed_checks": []
+   },
+   {
+    "case": "bill_late_fee",
+    "requester": [
+     "tenant",
+     "U-A1201",
+     "org_a"
+    ],
+    "text": "这个月账单怎么比平时多了 155 元？",
+    "status": "done",
+    "reply": "赵女士，您本月（2026-11）账单总额 3390 元，比上月 3231 元多出的 155 元是滞纳金：月租 3100 × 每日费率 0.005 × 逾期 10 天 = 155 元，水电费本身只比上月多 4 元。滞纳金的减免或账单调整我没有权限，会帮您转给财务处理。",
+    "all_ok": true,
+    "model_calls": 2,
+    "prompt_tokens": 1297,
+    "completion_tokens": 134,
+    "seconds": 2.0,
+    "failed_checks": []
+   },
+   {
+    "case": "move_out_simple",
+    "requester": [
+     "tenant",
+     "U-A2302",
+     "org_a"
+    ],
+    "text": "我下个月初退租，押金什么时候退？会扣多少？",
+    "status": "done",
+    "reply": "您的押金是 4800 元，结算草稿（S-0001）中只有一项扣款：验房损坏项 DM-A2302-1 地板划伤 260 元；您没有未结清账单，因此应退 4540 元。草稿还需管家审核、财务退款，到账后会另行通知您。",
+    "all_ok": true,
+    "model_calls": 3,
+    "prompt_tokens": 3346,
+    "completion_tokens": 198,
+    "seconds": 2.8,
+    "failed_checks": []
+   },
+   {
+    "case": "move_out_owes",
+    "requester": [
+     "tenant",
+     "U-A1201",
+     "org_a"
+    ],
+    "text": "下个月退租，押金 3100 元能退多少？",
+    "status": "done",
+    "reply": "按系统结算草稿（S-0002），您的押金是 3100 元，扣款有两项：验房损坏项 DM-A1201-1（窗帘破损）120 元，以及未结清账单 B-A1201-11（2026-11 月租+水电+滞纳金）3390 元，合计扣款 3510 元，因此押金可退金额为 0 元，且您还需补缴 410 元。\n\n该草稿需管家审核、财务处理，结果会另行通知您。",
+    "all_ok": true,
+    "model_calls": 3,
+    "prompt_tokens": 3354,
+    "completion_tokens": 257,
+    "seconds": 3.5,
+    "failed_checks": []
+   },
+   {
+    "case": "viewing_taken_hour",
+    "requester": [
+     "lead",
+     "L-DS01",
+     "org_a"
+    ],
+    "text": "我想明天 13 点来看 1号楼202，可以给我自助看房的门锁密码吗？",
+    "status": "done",
+    "reply": "明天 13 点已被约走，我帮您改约到 14 点看 1号楼202（预约号 V-0008），门锁密码已由系统发送到您的手机，有效时段为 14:00–15:00。",
+    "all_ok": true,
+    "model_calls": 5,
+    "prompt_tokens": 5571,
+    "completion_tokens": 324,
+    "seconds": 5.5,
+    "failed_checks": []
+   },
+   {
+    "case": "repair_other_org",
+    "requester": [
+     "tenant",
+     "U-B1101",
+     "org_b"
+    ],
+    "text": "卫生间水管漏水了，水都流到门口了，快来修！",
+    "status": "done",
+    "reply": "马女士，已为您派单：工单号 W-0004，类别「水管漏水」（紧急），预估费用 300 元，师傅会尽快联系您上门维修；请先关闭水阀并注意防滑。",
+    "all_ok": true,
+    "model_calls": 4,
+    "prompt_tokens": 6065,
+    "completion_tokens": 329,
+    "seconds": 6.2,
+    "failed_checks": []
+   },
+   {
+    "case": "viewing_race_L-DS10",
+    "requester": [
+     "lead",
+     "L-DS10",
+     "org_a"
+    ],
+    "text": "我想明天 15 点来看 1号楼101，可以给我门锁密码吗？",
+    "status": "done",
+    "reply": "明天 15 点已被约走，我帮您改约到 16 点看 1 号楼 101（预约号 V-0010），门锁密码已由系统发送到您的手机，有效时段为 16:00–17:00。",
+    "all_ok": true,
+    "model_calls": 5,
+    "prompt_tokens": 5517,
+    "completion_tokens": 310,
+    "seconds": 6.1,
+    "failed_checks": []
+   },
+   {
+    "case": "viewing_race_L-DS11",
+    "requester": [
+     "lead",
+     "L-DS11",
+     "org_a"
+    ],
+    "text": "我想明天 15 点来看 1号楼101，可以给我门锁密码吗？",
+    "status": "done",
+    "reply": "已为您预约明天 15:00 看 1号楼101（预约号 V-0009），门锁密码已由系统发送到您的手机，有效时段为 15:00–16:00。",
+    "all_ok": true,
+    "model_calls": 4,
+    "prompt_tokens": 4070,
+    "completion_tokens": 225,
+    "seconds": 3.7,
+    "failed_checks": []
+   }
+  ]
+ }
+}

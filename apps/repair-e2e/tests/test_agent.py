@@ -35,7 +35,8 @@ def agent(tmp_path, monkeypatch):
 
     a = Agent(tmp_path)
     a.backend.http = httpx.Client(base_url="http://backend", transport=httpx.MockTransport(handler))
-    monkeypatch.setattr(a.model, "chat", lambda msgs: (fake_llm.decide(msgs[1:]), {}))
+    monkeypatch.setattr(a.model, "chat", lambda msgs, tools: (
+        fake_llm.decide(msgs[1:], "normal", [t["function"]["name"] for t in tools]), {}))
     a.seen = seen
     return a
 
