@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>租客 App · 报修</title>
+<title>租客 App</title>
 <style>
 :root{--bg:#f4f5f2;--panel:#fff;--ink:#1b2027;--muted:#66707a;--line:#dde1dc;--brand:#167a5b;--brand-soft:#dff1e8;--blue:#2952c8;--blue-soft:#e4eafe;--amber:#9a6409;--amber-soft:#fbefd6}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
@@ -31,9 +31,12 @@ button:disabled{opacity:.5}
 <header><b id="org">租客 App</b><span class="pill" id="model">模型</span></header>
 <main>
   <section class="card">
-    <div class="lbl">我是 <select id="tenant" data-testid="tenant"></select> <span id="room"></span></div>
+    <div class="lbl">运营方 <select id="orgsel" data-testid="org"></select>
+      我是 <select id="role" data-testid="role"><option value="tenant">租客</option><option value="lead">看房客</option></select>
+      <select id="tenant" data-testid="tenant"></select><input id="lead" data-testid="lead" size="8" hidden>
+      <span id="room"></span></div>
     <div id="log" data-testid="chat-log"></div>
-    <form id="f"><input id="text" data-testid="chat-input" placeholder="描述一下要修什么，比如：热水器坏了" autocomplete="off"><button id="send" data-testid="chat-send">发送</button></form>
+    <form id="f"><input id="text" data-testid="chat-input" placeholder="比如：热水器坏了 / 这个月账单怎么多了 / 下个月退租押金怎么算" autocomplete="off"><button id="send" data-testid="chat-send">发送</button></form>
   </section>
   <aside class="card">
     <div class="lbl">系统通知（来自运营系统）</div>
@@ -41,46 +44,74 @@ button:disabled{opacity:.5}
   </aside>
 </main>
 <script>
-let INFO, BACKEND, tenants = [], open = {};
+let INFO, BACKEND, tenants = [], open = {}, TOKEN = '';
 const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const add = (cls, text) => { const d = document.createElement('div'); d.className = 'm ' + cls; d.textContent = text; $('#log').append(d); $('#log').scrollTop = 1e9; return d; };
 async function j(url, opt = {}) { const r = await fetch(url, opt); return r.json(); }
-const me = () => $('#tenant').value;
-const tok = () => ({Authorization: 'Bearer tenant-' + me()});
+const role = () => $('#role').value;
+const me = () => role() === 'tenant' ? $('#tenant').value : $('#lead').value.trim();
+const auth = () => (TOKEN ? {Authorization: 'Bearer ' + TOKEN} : {});
+async function login() {
+  // Demo only: the business system signs a token for this identity (role, id, operator). No accounts.
+  TOKEN = '';
+  if (!me()) return;
+  const r = await fetch(BACKEND + '/api/auth/demo-login', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({role: role(), sub: me(), org: $('#orgsel').value})});
+  if (r.ok) TOKEN = (await r.json()).token;
+}
+async function loadTenants() {
+  tenants = await j(BACKEND + '/api/demo/tenants?org=' + $('#orgsel').value);
+  $('#tenant').innerHTML = tenants.map(t => `<option value="${t.id}">${esc(t.name)}（${t.id}）</option>`).join('');
+}
+async function switchWho() {
+  const lead = role() === 'lead';
+  $('#tenant').hidden = lead; $('#lead').hidden = !lead;
+  $('#log').innerHTML = ''; open = {}; showRoom(); await login(); notes();
+}
 async function init() {
   INFO = await j('/api/info'); BACKEND = INFO.backend;
-  $('#org').textContent = INFO.org + ' · 租客 App（演示）';
+  $('#org').textContent = '租客 App（演示，三个运营方共用一套系统）';
   $('#model').textContent = '模型：' + INFO.model + (INFO.model === 'scripted' ? '（脚本模型，测试用）' : '');
-  tenants = await j(BACKEND + '/api/demo/tenants');
-  $('#tenant').innerHTML = tenants.map(t => `<option value="${t.id}">${t.name}（${t.id}）</option>`).join('');
-  showRoom(); $('#tenant').onchange = () => { $('#log').innerHTML = ''; open = {}; showRoom(); notes(); };
-  setInterval(poll, 1000); setInterval(notes, 1500); notes();
+  const orgs = await j(BACKEND + '/api/demo/orgs');
+  $('#orgsel').innerHTML = orgs.map(o => `<option value="${o.org}">${esc(o.name)}</option>`).join('');
+  $('#lead').value = 'L-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  await loadTenants();
+  $('#orgsel').onchange = async () => { await loadTenants(); switchWho(); };
+  $('#role').onchange = switchWho; $('#tenant').onchange = switchWho; $('#lead').onchange = switchWho;
+  await switchWho();
+  setInterval(poll, 1000); setInterval(notes, 1500);
 }
-function showRoom() { const t = tenants.find(t => t.id === me()); $('#room').textContent = t ? '房间 ' + t.room_id : ''; }
+function showRoom() {
+  const t = tenants.find(t => t.id === me());
+  $('#room').textContent = role() === 'lead' ? '（想看房）' : (t ? '房间 ' + t.room_id : '');
+}
 $('#f').onsubmit = async e => {
   e.preventDefault(); const text = $('#text').value.trim(); if (!text) return;
   $('#text').value = ''; $('#send').disabled = true; add('me', text);
   const thinking = add('sys', '处理中…');
   try {
-    const r = await j('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({tenant_id: me(), text})});
+    const r = await j('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json', ...auth()}, body: JSON.stringify({text})});
     thinking.remove();
-    const el = add('bot' + (r.status === 'waiting_approval' ? ' wait' : ''), r.reply || '（没有回复）');
+    const el = add('bot' + (r.status === 'waiting_approval' ? ' wait' : ''), r.reply || r.detail || '（没有回复）');
     if (r.status === 'waiting_approval') open[r.thread_id] = el;
   } catch (err) { thinking.textContent = '网络错误：' + err; }
   $('#send').disabled = false;
 };
 async function poll() {
   for (const tid of Object.keys(open)) {
-    const th = await j('/api/threads/' + tid);
+    const th = await j('/api/threads/' + tid, {headers: auth()});
     if (th.status !== 'waiting_approval' && th.status !== 'running') {
       delete open[tid]; add('bot', th.reply || '（处理结束）').dataset.testid = 'final-reply';
     }
   }
 }
+const DELIVERY = {pending: '待发送', sent: '已发到手机', dead: '发送失败，已转人工'};
 async function notes() {
-  if (!me()) return;
-  const list = await j(BACKEND + '/api/notifications?tenant_id=' + me(), {headers: tok()});
-  $('#notes').innerHTML = list.length ? list.slice().reverse().map(n => `<div class="n">${n.text}<small>${n.id} · ${n.created_at.slice(11, 19)} UTC</small></div>`).join('') : '<p class="sys">暂无通知</p>';
+  if (!me() || !TOKEN) return;
+  const list = await j(BACKEND + '/api/notifications?tenant_id=' + encodeURIComponent(me()), {headers: auth()});
+  if (!Array.isArray(list)) return;
+  $('#notes').innerHTML = list.length ? list.slice().reverse().map(n => `<div class="n">${esc(n.text)}<small>${n.id} · ${n.created_at.slice(11, 19)} UTC · ${DELIVERY[n.delivery] || n.delivery}</small></div>`).join('') : '<p class="sys">暂无通知</p>';
 }
 init();
 </script>

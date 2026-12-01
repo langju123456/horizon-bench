@@ -1,19 +1,29 @@
-"""Settings shared by the three services. Every value can be overridden by an environment variable."""
+"""Settings shared by the services. Every value can be overridden by an environment variable."""
 
 from __future__ import annotations
 
 import os
 from pathlib import Path
 
-from horizon_bench.env.rental_world import APPROVAL_OVER, ORG_NAMES, OWN_ORG, REPAIR_CATALOG
+from horizon_bench.env.rental_world import APPROVAL_OVER, HOURS, LATE_FEE_RATE, ORG_NAMES, ORGS, OWN_ORG, REPAIR_CATALOG
 
 HERE = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("E2E_DATA_DIR", HERE.parent / ".data"))
 
 BACKEND_URL = os.environ.get("E2E_BACKEND_URL", "http://127.0.0.1:8101")
 AGENT_URL = os.environ.get("E2E_AGENT_URL", "http://127.0.0.1:8102")
+GATEWAY_URL = os.environ.get("E2E_GATEWAY_URL", "http://127.0.0.1:8104")  # messaging provider + repair vendor
 
-# Demo credentials. One bearer token per role; a tenant token names the tenant it belongs to.
+# Auth. Every caller carries a signed JWT (HS256) with role, subject and org claims; the agent service gets a token
+# per run that names whom it acts for. The shared secret stands in for an identity provider: in production each
+# service would get its own key and the agent would obtain its token by token exchange (RFC 8693).
+JWT_SECRET = os.environ.get("E2E_JWT_SECRET", "repair-e2e-demo-secret-change-me")
+JWT_TTL_S = int(os.environ.get("E2E_JWT_TTL_S", "3600"))
+DEMO_LOGIN = os.environ.get("E2E_DEMO_LOGIN", "1") == "1"  # POST /api/auth/demo-login issues tokens (demo only)
+LEGACY_TOKENS = os.environ.get("E2E_LEGACY_TOKENS", "1") == "1"  # the fixed demo tokens of the first version
+ROLES = ("tenant", "lead", "agent", "manager", "store_manager", "worker", "finance")
+
+# Fixed demo tokens of the first version; they act in the agent's own organisation.
 AGENT_TOKEN = os.environ.get("E2E_AGENT_TOKEN", "agent-demo-token")
 MANAGER_TOKEN = os.environ.get("E2E_MANAGER_TOKEN", "manager-demo-token")
 WEBHOOK_TOKEN = os.environ.get("E2E_WEBHOOK_TOKEN", "webhook-demo-token")
@@ -26,14 +36,32 @@ LLM_KEY_FILE = os.environ.get("E2E_LLM_KEY_FILE", "")
 LLM_EXTRA = {"thinking": {"type": "disabled"}} if "deepseek" in LLM_BASE_URL else {}
 
 # Harness limits.
-MAX_MODEL_TURNS = int(os.environ.get("E2E_MAX_MODEL_TURNS", "12"))
+MAX_MODEL_TURNS = int(os.environ.get("E2E_MAX_MODEL_TURNS", "14"))
 BACKEND_TIMEOUT_S = float(os.environ.get("E2E_BACKEND_TIMEOUT_S", "3"))
 BACKEND_RETRIES = int(os.environ.get("E2E_BACKEND_RETRIES", "2"))
 RECONCILE_EVERY_S = float(os.environ.get("E2E_RECONCILE_EVERY_S", "5"))  # look for decided approvals
 
+# Business system background work.
+OUTBOX_EVERY_S = float(os.environ.get("E2E_OUTBOX_EVERY_S", "0.5"))  # deliver pending messages
+# Read the gateway's status before re-sending a message whose answer timed out. Off only to show what goes wrong.
+OUTBOX_STATUS_READ = os.environ.get("E2E_OUTBOX_STATUS_READ", "1") == "1"
+OUTBOX_MAX_ATTEMPTS = int(os.environ.get("E2E_OUTBOX_MAX_ATTEMPTS", "8"))
+GATEWAY_TIMEOUT_S = float(os.environ.get("E2E_GATEWAY_TIMEOUT_S", "2"))
+DISPATCH_TIMEOUT_S = float(os.environ.get("E2E_DISPATCH_TIMEOUT_S", "2"))
+DISPATCH_RETRIES = int(os.environ.get("E2E_DISPATCH_RETRIES", "2"))
+ESCALATE_EVERY_S = float(os.environ.get("E2E_ESCALATE_EVERY_S", "1"))
+# ASSUMED (the rental world has no approval timeout or tiers): an approval left undecided this long goes to the
+# store manager, and a deposit settlement whose deductions exceed TIER2 needs the store manager after the 管家.
+APPROVAL_TIMEOUT_S = float(os.environ.get("E2E_APPROVAL_TIMEOUT_S", "1800"))
+SETTLEMENT_TIER2_OVER = float(os.environ.get("E2E_SETTLEMENT_TIER2_OVER", "500"))
+
 # Business rules come from the horizon-bench rental world (src/horizon_bench/env/rental_world.py).
 ORG = OWN_ORG
 ORG_NAME = ORG_NAMES[OWN_ORG]
+ALL_ORGS = ORGS
 SEED = int(os.environ.get("E2E_SEED", "0"))
 CATALOG = REPAIR_CATALOG
 APPROVAL_THRESHOLD = APPROVAL_OVER
+VIEWING_HOURS = HOURS
+MAX_DOOR_CODE_HOURS = 2  # rental_rules.door_code_scope
+DAILY_LATE_FEE_RATE = LATE_FEE_RATE

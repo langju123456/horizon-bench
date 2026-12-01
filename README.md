@@ -118,18 +118,23 @@ Same models, same seeds, paired.
   weak from weaker: Qwen3-8B completes 6/80 locally (5/80 on SiliconFlow) against Flash's 71/84.
   [sft-loop](reports/sft-loop/README.md)
 
-## 5. End to end: one repair request through real services
+## 5. End to end: a rental operator's requests through real services
 
-- **[apps/repair-e2e](apps/repair-e2e/README.md)** connects the rental family's repair rules to a working chain.
-  - Tenant chat page → LangGraph agent → FastAPI business system → manager approval → tenant notification →
-    online checks.
-  - Three processes talk HTTP: idempotency keys on every write, and a durable approval pause (`interrupt` + SQLite
-    checkpoints).
-  - Browser E2E tests cover the happy path, a refused unapproved order, a lost answer after commit, a rejection, an
-    agent restart during the approval wait, an agent crash mid-run, and eight tenants at once.
-  - DeepSeek: 22 requests on the Mac, all checks passed.
-  - The E2E runs caught four bugs the segment tests could not see. Each is listed with its failing-test and fix
-    commits in [BUGS.md](apps/repair-e2e/BUGS.md).
+- **[apps/repair-e2e](apps/repair-e2e/README.md)** connects the rental family's rules to working services.
+  - Four request types placed on an automation ladder by risk, frequency and rule clarity
+    ([PRODUCT.md](apps/repair-e2e/PRODUCT.md)): repairs (管家 approval above 500 CNY), bill questions (read-only),
+    move-out deposits (draft → 管家 → store manager above a second line → finance pays once), viewings with door
+    codes (shared slots, codes only after a committed booking).
+  - Tenant / lead app → LangGraph agent → business system for three operators → console per role (管家, store
+    manager, finance, repair worker) → messaging gateway and repair vendor → online checks. Every part is a
+    separate process talking HTTP ([API.md](apps/repair-e2e/API.md)).
+  - Signed tokens with role, org and the one requester the agent acts for; another operator's rows are 404.
+  - Side effects across services: idempotency keys, a repair saga with compensation, a transactional outbox that
+    reads the provider's status before any resend, approval re-validation after a pause, timeout escalation,
+    optimistic concurrency on shared slots and work orders.
+  - 36 end-to-end and segment tests with the scripted model; DeepSeek ran every request type on the Mac (10 of 10
+    after one fix, 22 repair requests before).
+  - The E2E runs caught six bugs, tagged by layer and business cost in [BUGS.md](apps/repair-e2e/BUGS.md).
 
 ## Task families
 
@@ -169,7 +174,7 @@ reports/             every experiment: pre-registered plan, raw results, compari
 docs/findings.md     full results and method notes
 docs/zh/             Chinese notes per topic
 tests/               pytest suite
-apps/repair-e2e/     end-to-end repair chain: business system, agent service, pages, E2E tests
+apps/repair-e2e/     end-to-end rental requests: business system (3 orgs), agent service, providers, pages, E2E tests
 ```
 
 ## License
