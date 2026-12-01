@@ -22,6 +22,7 @@ It enforces the rules that must hold whatever the agent does:
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -520,9 +521,8 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
         """A tenant's or a lead's messages (the in-app inbox), with their delivery state."""
         if c.role in ("tenant", "lead") and c.actor != tenant_id:
             raise HTTPException(403, "a tenant can only read their own notifications")
-        if c.role == "agent":
-            if not (c.acts_for("tenant", tenant_id) or c.acts_for("lead", tenant_id)):
-                raise HTTPException(403, "the agent can only read its requester's notifications")
+        if c.role == "agent" and not (c.acts_for("tenant", tenant_id) or c.acts_for("lead", tenant_id)):
+            raise HTTPException(403, "the agent can only read its requester's notifications")
         return store.all("SELECT * FROM notifications WHERE tenant_id = ? AND org = ? ORDER BY id", tenant_id, c.org)
 
     @app.get("/api/alerts")
@@ -703,7 +703,8 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
                         if cur["status"] == "created":
                             store.db.execute("UPDATE work_orders SET status = 'dispatched', worker_id = ?, "
                                              "version = version + 1 WHERE id = ?", (worker, wid))
-                            name = (store.one("SELECT name FROM workers WHERE id = ?", worker) or {}).get("name", worker)
+                            row = store.one("SELECT name FROM workers WHERE id = ?", worker) or {}
+                            name = row.get("name", worker)
                             store.enqueue(order["org"], "tenant", order["tenant_id"],
                                           f"您的报修 {wid}（{order['label']}）已派给{name}，师傅会联系您约上门时间。",
                                           order["request_id"], "work_order_dispatched")
@@ -713,22 +714,21 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
                 err = type(e).__name__
             time.sleep(0.2 * (attempt + 1))
         with store.tx():
-            store.db.execute("UPDATE work_orders SET status = 'cancelled', version = version + 1, note = ? WHERE id = ?",
-                             (f"dispatch failed ({err}); compensated", wid))
+            store.db.execute("UPDATE work_orders SET status = 'cancelled', version = version + 1, note = ? "
+                             "WHERE id = ?", (f"dispatch failed ({err}); compensated", wid))
             if order["approval_id"]:
                 store.db.execute("UPDATE approvals SET used_by = NULL WHERE id = ?", (order["approval_id"],))
             store.enqueue(order["org"], "tenant", order["tenant_id"],
                           f"您的报修（{order['label']}）暂时没能派出维修师傅，管家会尽快联系您安排。",
                           order["request_id"], "dispatch_failed")
             store.enqueue(order["org"], "manager", None,
-                          f"工单 {wid} 派单失败（{err}），已撤销并释放审批，请人工安排：{order['room_id']} {order['label']}",
+                          f"工单 {wid} 派单失败（{err}），已撤销并释放审批，请人工安排："
+                          f"{order['room_id']} {order['label']}",
                           order["request_id"], "dispatch_failed")
             store.audit(Caller(role="system", actor="saga", org=order["org"]), "compensate_work_order",
                         {"id": wid, "error": err, "released_approval": order["approval_id"]})
-        try:  # best effort: if the vendor did take it but the answer was lost, take it back
+        with contextlib.suppress(httpx.HTTPError):  # best effort: the vendor may have taken it, answer lost
             gateway.post("/vendor/cancel", json=body, timeout=config.DISPATCH_TIMEOUT_S)
-        except httpx.HTTPError:
-            pass
         return store.one("SELECT * FROM work_orders WHERE id = ?", wid)
 
     @app.post("/api/work-orders/{wid}/status")
@@ -836,7 +836,8 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
                                        "escalated_at": None})
             store.db.execute("UPDATE settlements SET status = 'pending_store_manager' WHERE id = ?", (sid,))
             store.enqueue(st["org"], "store_manager", None,
-                          f"押金结算 {sid} 扣款 {total:g} 元，超过 {config.SETTLEMENT_TIER2_OVER:g} 元，需要店长审批（{aid}）。",
+                          f"押金结算 {sid} 扣款 {total:g} 元，超过 {config.SETTLEMENT_TIER2_OVER:g} 元，"
+                          f"需要店长审批（{aid}）。",
                           st["request_id"], "settlement_tier2")
             return
         store.db.execute("UPDATE settlements SET status = 'approved' WHERE id = ?", (sid,))
@@ -908,7 +909,8 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
                 if d.ref in seen:
                     return 422, {"error": "deposit_evidence", "detail": f"{d.ref} listed twice"}
                 seen.add(d.ref)
-                limit = items[d.ref]["amount"] if d.ref in items else unpaid[d.ref]["total"] if d.ref in unpaid else None
+                limit = items[d.ref]["amount"] if d.ref in items else \
+                    unpaid[d.ref]["total"] if d.ref in unpaid else None
                 if limit is None:
                     return 422, {"error": "deposit_evidence", "item": d.ref,
                                  "detail": f"{d.ref} is neither an inspection item nor an unpaid bill of "
@@ -917,7 +919,9 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
                     return 422, {"error": "deposit_evidence", "item": d.ref,
                                  "detail": f"{d.ref} supports at most {limit}, asked {d.amount}"}
             total = round(sum(d.amount for d in body.deductions), 2)
-            refund = round(contract["deposit"] - total, 2)
+            # ASSUMED: deductions above the deposit are a receivable for finance, not a negative refund.
+            refund = round(max(0.0, contract["deposit"] - total), 2)
+            owed = round(max(0.0, total - contract["deposit"]), 2)
             sid = store.next_id("settlements", "S")
             store.insert("settlements", {"id": sid, "org": c.org, "request_id": body.request_id,
                                          "contract_id": contract["id"], "tenant_id": body.tenant_id,
@@ -933,16 +937,18 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
                                        "decided_by": None, "note": None, "used_by": None, "created_at": now(),
                                        "decided_at": None, "callback": None, "org": c.org, "tier": "manager",
                                        "escalated_at": None, "ref": sid})
-            store.enqueue(c.org, "manager", None, f"押金结算草稿 {sid} 待审核：扣除 {total:g} 元，应退 {refund:g} 元（{aid}）。",
+            store.enqueue(c.org, "manager", None,
+                          f"押金结算草稿 {sid} 待审核：扣除 {total:g} 元，应退 {refund:g} 元（{aid}）。",
                           body.request_id, "settlement_review")
             store.audit(c, "draft_settlement", {"id": sid, "approval": aid, **body.model_dump()})
             return 201, {"settlement_id": sid, "deposit": contract["deposit"], "deductions_total": total,
-                         "refund": refund, "status": "pending_review", "approval_id": aid}
+                         "refund": refund, "owed_by_tenant": owed, "status": "pending_review", "approval_id": aid}
 
         return idempotent("settlements", idempotency_key, body, run)
 
     @app.post("/api/settlements/{sid}/payout")
-    def payout(sid: str, c: Caller = Depends(caller), idempotency_key: str | None = Header(default=None)) -> JSONResponse:
+    def payout(sid: str, c: Caller = Depends(caller),
+               idempotency_key: str | None = Header(default=None)) -> JSONResponse:
         """Irreversible: money leaves. Finance only, after every approval tier, once per settlement."""
         need(c, "finance")
 
@@ -957,6 +963,8 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
                 return 409, {"error": "already_paid", "detail": f"{sid} was paid at {st['paid_at']}"}
             if st["status"] != "approved":
                 return 409, {"error": "not_approved", "detail": f"{sid} is {st['status']}"}
+            if st["refund"] <= 0:
+                return 409, {"error": "nothing_to_pay", "detail": f"{sid} refunds 0; the rest is a receivable"}
             pid = store.next_id("payouts", "P")
             store.insert("payouts", {"id": pid, "org": c.org, "settlement_id": sid, "amount": st["refund"],
                                      "paid_by": c.actor, "created_at": now()})
@@ -1040,6 +1048,13 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
         return idempotent("door_codes", idempotency_key, body, run)
 
     # ---- background: outbox delivery, escalation, saga recovery --------------------------------------------
+    def status_read(message_id: str) -> tuple[str, str]:
+        try:
+            r = gateway.get(f"/gateway/messages/{message_id}", timeout=config.GATEWAY_TIMEOUT_S)
+        except httpx.HTTPError as e:
+            return "retry", f"timeout, status read failed: {type(e).__name__}"
+        return ("sent", "") if r.status_code == 200 else ("retry", "timeout, status: not sent")
+
     def deliver_once() -> int:
         due = store.all("SELECT * FROM notifications WHERE delivery = 'pending' AND next_at <= ? ORDER BY id LIMIT 50",
                         time.time())
@@ -1053,11 +1068,8 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
                 outcome, err = ("sent", "") if r.status_code < 300 else ("retry", f"HTTP {r.status_code}")
             except httpx.TimeoutException:
                 # The outcome is unknown. Never resend blind: ask the provider whether it went out.
-                try:
-                    s = gateway.get(f"/gateway/messages/{n['id']}", timeout=config.GATEWAY_TIMEOUT_S)
-                    outcome, err = ("sent", "") if s.status_code == 200 else ("retry", "timeout, status: not sent")
-                except httpx.HTTPError as e:
-                    err = f"timeout, status read failed: {type(e).__name__}"
+                outcome, err = status_read(n["id"]) if config.OUTBOX_STATUS_READ else \
+                    ("retry", "timeout (no status read)")
             except httpx.HTTPError as e:
                 err = type(e).__name__
             with store.lock:

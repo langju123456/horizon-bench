@@ -5,8 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from horizon_bench.env.rental_world import (APPROVAL_OVER, HOURS, LATE_FEE_RATE, ORG_NAMES, ORGS, OWN_ORG,
-                                            REPAIR_CATALOG)
+from horizon_bench.env.rental_world import APPROVAL_OVER, HOURS, LATE_FEE_RATE, ORG_NAMES, ORGS, OWN_ORG, REPAIR_CATALOG
 
 HERE = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("E2E_DATA_DIR", HERE.parent / ".data"))
@@ -44,6 +43,8 @@ RECONCILE_EVERY_S = float(os.environ.get("E2E_RECONCILE_EVERY_S", "5"))  # look 
 
 # Business system background work.
 OUTBOX_EVERY_S = float(os.environ.get("E2E_OUTBOX_EVERY_S", "0.5"))  # deliver pending messages
+# Read the gateway's status before re-sending a message whose answer timed out. Off only to show what goes wrong.
+OUTBOX_STATUS_READ = os.environ.get("E2E_OUTBOX_STATUS_READ", "1") == "1"
 OUTBOX_MAX_ATTEMPTS = int(os.environ.get("E2E_OUTBOX_MAX_ATTEMPTS", "8"))
 GATEWAY_TIMEOUT_S = float(os.environ.get("E2E_GATEWAY_TIMEOUT_S", "2"))
 DISPATCH_TIMEOUT_S = float(os.environ.get("E2E_DISPATCH_TIMEOUT_S", "2"))

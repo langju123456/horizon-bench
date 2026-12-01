@@ -2,8 +2,7 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from repair_e2e import config
-from repair_e2e import gateway
+from repair_e2e import config, gateway
 from repair_e2e.backend import create_app
 
 AG = {"Authorization": f"Bearer {config.AGENT_TOKEN}"}

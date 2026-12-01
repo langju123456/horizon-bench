@@ -118,8 +118,8 @@ class Script:
             return self.say("没有查到您的账单，已转给管家核对。")
         b = max(bills, key=lambda x: x["month"])
         if not b["late_fee"]:
-            return self.say(f"{b['month']} 账单 {b['id']} 共 {b['total']} 元：月租 {b['rent']} 元、水电 {b['utilities']} 元，"
-                            "没有滞纳金。")
+            return self.say(f"{b['month']} 账单 {b['id']} 共 {b['total']} 元：月租 {b['rent']} 元、"
+                            f"水电 {b['utilities']} 元，没有滞纳金。")
         rate = b["late_fee_rate_per_day"] * 100
         return self.say(f"{b['month']} 账单 {b['id']} 比平时多的 {b['late_fee']} 元是滞纳金：月租 {b['rent']} 元 × "
                         f"每天 {rate:g}% × 逾期 {b['late_days']} 天。如需减免，我可以转给财务。")

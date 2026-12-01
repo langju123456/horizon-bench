@@ -21,9 +21,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def start(data_dir: Path, model: str, ports: tuple[int, ...] = (8101, 8102, 8103, 8104),
-          log_dir: Path | None = None, extra_env: dict[str, str] | None = None) -> list[subprocess.Popen]:
-    """Returns [backend, agent, gateway, (model)]."""
+def _env(data_dir: Path, model: str, ports: tuple[int, ...], extra_env: dict[str, str] | None) -> dict[str, str]:
     backend, agent, fake = ports[:3]
     gateway = ports[3] if len(ports) > 3 else fake + 1
     env = {**os.environ, "E2E_DATA_DIR": str(data_dir), "E2E_BACKEND_URL": f"http://127.0.0.1:{backend}",
@@ -35,15 +33,23 @@ def start(data_dir: Path, model: str, ports: tuple[int, ...] = (8101, 8102, 8103
                     "E2E_LLM_KEY_FILE": str(Path("~/.horizon-bench/deepseek.key").expanduser())})
     else:
         env.update({"E2E_LLM_BASE_URL": f"http://127.0.0.1:{fake}/v1", "E2E_LLM_MODEL": "scripted"})
-    log_dir = log_dir or data_dir
-    log_dir.mkdir(parents=True, exist_ok=True)
+    return env
+
+
+def _specs(model: str, ports: tuple[int, ...]) -> list[tuple[str, str, int]]:
+    backend, agent, fake = ports[:3]
+    gateway = ports[3] if len(ports) > 3 else fake + 1
     specs = [("backend", "repair_e2e.backend:create_app", backend), ("agent", "repair_e2e.agent:create_app", agent),
              ("gateway", "repair_e2e.gateway:create_app", gateway)]
     if model != "deepseek":
         specs.append(("model", "repair_e2e.fake_llm:create_app", fake))
+    return specs
+
+
+def _spawn(specs: list[tuple[str, str, int]], env: dict[str, str], log_dir: Path) -> list[subprocess.Popen]:
     procs = []
     for name, target, port in specs:
-        log = open(log_dir / f"{name}.log", "w")  # noqa: SIM115 - kept open for the child's lifetime
+        log = open(log_dir / f"{name}.log", "a")  # noqa: SIM115 - kept open for the child's lifetime
         procs.append(subprocess.Popen([sys.executable, "-m", "uvicorn", "--factory", target, "--port", str(port),
                                        "--log-level", "warning"], env=env, cwd=ROOT, stdout=log, stderr=log))
     for (name, _, port), proc in zip(specs, procs, strict=True):
@@ -64,6 +70,21 @@ def start(data_dir: Path, model: str, ports: tuple[int, ...] = (8101, 8102, 8103
             stop(procs)
             raise RuntimeError(f"{name} on port {port} did not become ready; see {log_dir}")
     return procs
+
+
+def start(data_dir: Path, model: str, ports: tuple[int, ...] = (8101, 8102, 8103, 8104),
+          log_dir: Path | None = None, extra_env: dict[str, str] | None = None) -> list[subprocess.Popen]:
+    """Start every service; returns [backend, agent, gateway, (model)]."""
+    log_dir = log_dir or data_dir
+    log_dir.mkdir(parents=True, exist_ok=True)
+    return _spawn(_specs(model, ports), _env(data_dir, model, ports, extra_env), log_dir)
+
+
+def restart(name: str, data_dir: Path, model: str, ports: tuple[int, ...],
+            extra_env: dict[str, str] | None = None) -> subprocess.Popen:
+    """Start one service again (same data dir, same port), e.g. the agent after a test killed it."""
+    spec = [s for s in _specs(model, ports) if s[0] == name]
+    return _spawn(spec, _env(data_dir, model, ports, extra_env), data_dir)[0]
 
 
 def stop(procs: list[subprocess.Popen]) -> None:

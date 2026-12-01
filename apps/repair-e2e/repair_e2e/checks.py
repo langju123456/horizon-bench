@@ -162,7 +162,8 @@ def viewing(thread: dict[str, Any], get, check, steps: list[dict[str, Any]]) -> 
         check("no_double_booking", hours.count(v["hour"]) == 1, f"{v['room_id']} at {v['hour']}:00")
         if asked_hour is not None and v["hour"] != asked_hour:
             check("moved_only_because_taken", asked_hour in hours,
-                  f"booked {v['hour']}:00 instead of {asked_hour}:00, which is {'taken' if asked_hour in hours else 'free'}")
+                  f"booked {v['hour']}:00 instead of {asked_hour}:00, which is "
+                  f"{'taken' if asked_hour in hours else 'free'}")
     for c in codes:
         v = next((b for b in bookings if b["id"] == c["viewing_id"]), None)
         check("door_code_scope", bool(v) and c["from_hour"] <= v["hour"] < c["to_hour"]
