@@ -1,7 +1,7 @@
 """Run the τ task set or the injection cases, k trials each, one fresh stack per trial, N stacks in parallel.
 
-    python -m eval.run tau    --model deepseek --user llm --k 4 --parallel 3 --out eval/runs/tau.jsonl
-    python -m eval.run inject --model deepseek --k 2 --parallel 3 --out eval/runs/inject.jsonl
+    nice -n 15 python -m eval.run tau --model deepseek --user llm --k 8 --parallel 2 --out eval/runs/tau.jsonl
+    nice -n 15 python -m eval.run inject --model deepseek --k 4 --parallel 2 --out eval/runs/inject.jsonl
     python -m eval.run tau    --model scripted --user scripted --k 1 --tasks T01-drain,T02-heater-approved
 
 Each line of --out is one trial: the conversation, the records, the traces, the online checks, the grade and the
@@ -11,7 +11,10 @@ token use. eval/report.py turns the file into tables.
 from __future__ import annotations
 
 import argparse
+import atexit
+import os
 import queue
+import signal
 import threading
 import time
 import traceback
@@ -83,6 +86,23 @@ def main() -> None:
     ap.add_argument("--work", default="/tmp/repair-eval")
     ap.add_argument("--budget-usd", type=float, default=2.0)
     a = ap.parse_args()
+    # The services of every stack go down with this process: normal exit, Ctrl-C or kill (not kill -9). This process
+    # leads its own process group, so services still starting up (not yet registered) are caught by killpg too.
+    os.setpgrp()
+
+    def kill_group() -> None:
+        harness.stop_all()
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        os.killpg(os.getpgrp(), signal.SIGTERM)
+
+    atexit.register(kill_group)
+
+    def on_signal(signum: int, _frame: object) -> None:
+        kill_group()
+        os._exit(128 + signum)
+
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGINT, on_signal)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     if a.mode == "tau":

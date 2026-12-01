@@ -42,7 +42,7 @@ apart and is not in pass^k.
 - DeepSeek budget for this study ≤ $2.00 (list price upper bound, `reports/t1-cache/manifest.json`); runs stop when it
   is reached. Infrastructure errors are written with `reward = null`, rerun once, and reported.
 
-## Amendment 1 (11:40, after a 2-conversation smoke test, before any scored run)
+## Amendment 1 (11:17, after a 2-conversation smoke test, before any scored run)
 
 The smoke test (T01, T05, k = 1, both passed) cost about $0.0015 per conversation, far under the budget. k is raised
 to what τ-bench reports (pass^8): τ runs use k = 8 (104 conversations), injection runs k = 4 (68 runs). Nothing else
@@ -67,3 +67,10 @@ changes. The smoke trials are not counted.
   allow. Single odd trials are listed, not generalised.
 - A harness/business-rule fix is claimed only for failures where the records show the rule would have stopped the
   write; it is not run in this study (the system is owned by the other branch).
+
+## Amendment 2 (11:30, during the τ run; no result read yet except the progress lines)
+
+On the user's request to leave headroom on the Mac, runs use `nice -n 15` and at most 2 stacks at once from now on
+(the τ run was reniced in place; it keeps its 4 slots until it ends). The injection run, chained after it, was
+cancelled before it started and is relaunched under the new limits. The launcher now leads its own process group and
+takes every service it started down on exit or on a signal.
