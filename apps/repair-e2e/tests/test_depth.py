@@ -279,6 +279,12 @@ def test_price_changed_while_paused_the_stale_approval_is_not_used_and_a_new_one
                   json={"request_id": out["thread_id"], "tenant_id": "U-A1201", "room_id": tenant["room_id"],
                         "category": "water_heater", "priority": "normal", "est_cost": 800,
                         "approval_id": out["approval_id"]})
+    assert r.status_code == 200 and r.json()["duplicate_of"] == orders[0]["id"]  # the duplicate guard comes first
+    r = http.post(f"{BACKEND}/api/work-orders", headers={"Authorization": f"Bearer {config.AGENT_TOKEN}",
+                                                        "Idempotency-Key": "stale-2"},
+                  json={"request_id": out["thread_id"], "tenant_id": "U-A1201", "room_id": tenant["room_id"],
+                        "category": "water_heater", "approval_id": out["approval_id"], "confirm_new": True,
+                        "confirm_reason": "test: a second heater"})
     assert r.status_code == 409 and r.json()["error"] == "approval_stale"
     assert checks(out["thread_id"], me)["all_ok"] is True
 

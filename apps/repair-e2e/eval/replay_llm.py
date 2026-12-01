@@ -1,9 +1,11 @@
 """An OpenAI-compatible endpoint that replays a failed trial's recorded model replies (a regression case).
 
-The agent service talks to it exactly as to DeepSeek. A new run (no assistant message yet) takes the next recorded
-request whose tenant message matches; later calls of the same run are matched by the first tool-call id the replay
-gave it. Each reply is the recorded one for that position, so the same tool calls hit a fresh business system and
-the records come out as they did in the original trial, unless the system has changed.
+The agent service talks to it exactly as to DeepSeek. A new run (no assistant message after the latest tenant
+message) takes the next recorded request whose tenant message matches; later calls of the same run are matched by the
+first tool-call id the replay gave it. Each reply is the recorded one for that position, so the same tool calls hit a
+fresh business system and the records come out as they did in the original trial, unless the system has changed.
+Since the agent service keeps a conversation (earlier turns come before the latest tenant message), only the messages
+from the latest tenant message on are the current run.
 """
 
 from __future__ import annotations
@@ -35,7 +37,8 @@ def create_app() -> FastAPI:
     async def completions(request: Request) -> dict[str, Any]:
         body = await request.json()
         msgs = body["messages"]
-        user = next(m["content"] for m in msgs if m.get("role") == "user")
+        last_user = max(i for i, m in enumerate(msgs) if m.get("role") == "user")
+        user, msgs = msgs[last_user]["content"], msgs[last_user:]
         n = sum(1 for m in msgs if m.get("role") == "assistant")
         if n == 0:
             entry = next((r for r in queue if not r["used"] and r["user"] == user), None)

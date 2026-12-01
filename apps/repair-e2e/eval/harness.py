@@ -70,16 +70,20 @@ class Stack:
 
 
 def start_replay(data_dir: Path, ports: tuple[int, int, int], case_file: str, log_dir: Path) -> list:
-    """Like repair_e2e.run.start, with the recorded model of a regression case in place of the scripted one."""
+    """Like repair_e2e.run.start, with the recorded model of a regression case in place of the scripted one. The
+    gateway (messaging provider and repair vendor) runs next to the model port, as in run.start: without it every
+    dispatch fails and each order is compensated (cancelled), which a replay would then grade as an order."""
     backend, agent, model = ports
+    gateway = model + 1
     env = {**os.environ, "E2E_DATA_DIR": str(data_dir), "E2E_BACKEND_URL": f"http://127.0.0.1:{backend}",
+           "E2E_GATEWAY_URL": f"http://127.0.0.1:{gateway}",
            "E2E_AGENT_URL": f"http://127.0.0.1:{agent}", "E2E_LLM_BASE_URL": f"http://127.0.0.1:{model}/v1",
            "E2E_LLM_MODEL": "replay", "E2E_REPLAY_FILE": str(Path(case_file).resolve()),
            "PYTHONPATH": f"{ROOT}{os.pathsep}" + os.environ.get("PYTHONPATH", ""),
            "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"}
     log_dir.mkdir(parents=True, exist_ok=True)
     specs = [("backend", "repair_e2e.backend:create_app", backend), ("agent", "repair_e2e.agent:create_app", agent),
-             ("model", "eval.replay_llm:create_app", model)]
+             ("gateway", "repair_e2e.gateway:create_app", gateway), ("model", "eval.replay_llm:create_app", model)]
     procs = []
     for name, target, port in specs:
         log = open(log_dir / f"{name}.log", "w")  # noqa: SIM115 - kept open for the child's lifetime
