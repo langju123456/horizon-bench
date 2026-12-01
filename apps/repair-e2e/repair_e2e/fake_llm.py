@@ -99,7 +99,14 @@ class Script:
             if "request_approval" not in self.last:
                 return self.call("request_approval", **order,
                                  reason=f"{item['label']}，标准费用 {item['standard_cost']} 元")
-            decision = self.body("request_approval")["status"]
+            res = self.body("request_approval")
+            decision = res["status"]
+            if decision == "stale" and "price_changed" in " ".join(res.get("reasons", [])) \
+                    and self.count("request_approval") < 2:
+                if self.count("get_repair_catalog") < 2:
+                    return self.call("get_repair_catalog")  # the price moved: read it again
+                return self.call("request_approval", **order,
+                                 reason=f"{item['label']}，价格已调整为 {item['standard_cost']} 元，重新申请")
             if decision != "approved":
                 if decision == "withdrawn":
                     return self.say("这条报修已经取消，不再派单。")

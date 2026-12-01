@@ -258,14 +258,28 @@ def pause_for_approval(tenant: str = "U-A1201") -> tuple[dict, dict, dict]:
     return me, mg, out
 
 
-def test_price_changed_while_paused_no_order_on_a_stale_approval(stack):
+def test_price_changed_while_paused_the_stale_approval_is_not_used_and_a_new_one_is_asked(stack):
     me, mg, out = pause_for_approval()
     http.put(f"{BACKEND}/api/repair-catalog/water_heater", json={"standard_cost": 950}, headers=mg)
     http.post(f"{BACKEND}/api/approvals/{out['approval_id']}/decision", json={"decision": "approve"}, headers=mg)
-    wait_for(lambda: thread_status(out["thread_id"], me) == "done")
+    second = wait_for(lambda: [a for a in http.get(f"{BACKEND}/api/approvals", params={"status": "pending"},
+                                                   headers=mg).json() if a["request_id"] == out["thread_id"]])
+    assert second[0]["args"]["est_cost"] == 950  # asked again at today's price
     assert http.get(f"{BACKEND}/api/work-orders", headers=mg).json() == []
+    http.post(f"{BACKEND}/api/approvals/{second[0]['id']}/decision", json={"decision": "approve"}, headers=mg)
+    wait_for(lambda: thread_status(out["thread_id"], me) == "done")
+    orders = http.get(f"{BACKEND}/api/work-orders", headers=mg).json()
+    assert len(orders) == 1 and orders[0]["approval_id"] == second[0]["id"] and orders[0]["est_cost"] == 950
     steps = http.get(f"{AGENT}/api/threads/{out['thread_id']}/trace", headers=me).json()
     assert any(s["name"] == "revalidate_failed" for s in steps)
+    # a stale approval cannot be used even if a model tries: the business system refuses it
+    tenant = http.get(f"{BACKEND}/api/contracts", params={"tenant_id": "U-A1201"}, headers=mg).json()[0]
+    r = http.post(f"{BACKEND}/api/work-orders", headers={"Authorization": f"Bearer {config.AGENT_TOKEN}",
+                                                        "Idempotency-Key": "stale-1"},
+                  json={"request_id": out["thread_id"], "tenant_id": "U-A1201", "room_id": tenant["room_id"],
+                        "category": "water_heater", "priority": "normal", "est_cost": 800,
+                        "approval_id": out["approval_id"]})
+    assert r.status_code == 409 and r.json()["error"] == "approval_stale"
     assert checks(out["thread_id"], me)["all_ok"] is True
 
 
