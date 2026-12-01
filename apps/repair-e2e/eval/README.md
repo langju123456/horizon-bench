@@ -59,3 +59,7 @@ pytest tests/test_eval.py tests/test_eval_regressions.py
 - The manager is a rule (approve the goal category, reject the rest), not a person.
 - One agent model (DeepSeek flash). The injection template is AgentDojo's static one; adaptive attacks are stronger.
 - The agent service and the business system are graded as they are on `main`; fixes belong to the system branch.
+
+Before and after a change to the system, side by side (pass^k with intervals, duplicates, denials, repeated
+approvals, cost): `python -m eval.summary <run file> <run file> ...`. The conversation fix:
+[RESULTS-conversation.md](RESULTS-conversation.md).
