@@ -277,6 +277,25 @@ class Agent:
             out["replayed"] = True
         return out
 
+    def recover(self) -> list[str]:
+        """At start-up: finish every run that was in flight when the process died, from its last checkpoint.
+        LangGraph re-runs the node that was interrupted; the idempotency keys make its writes count once."""
+        recovered = []
+        for th in self.traces.threads():
+            if th["status"] != "running":
+                continue
+            cfg = {"configurable": {"thread_id": th["id"]}}
+            snap = self.graph.get_state(cfg)
+            self.traces.step(th["id"], "harness", "recover", {"next": list(snap.next), "has_state": bool(snap.values)})
+            with self.lock(th["id"]):
+                if not snap.values:  # died before the first checkpoint: nothing to resume from
+                    reply = "系统重启时丢失了这条请求，请重新描述一下要修什么。"
+                    self.traces.upsert(th["id"], status="error", reply=reply)
+                    continue
+                self.drive(th["id"], None)
+            recovered.append(th["id"])
+        return recovered
+
     def reconcile(self) -> list[str]:
         """Resume every paused run whose approval the business system has already decided. The webhook is the fast
         path; this is the safety net for a callback that never arrived (the agent service was down or restarting)."""
@@ -350,6 +369,10 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     app.state.agent = agent
 
     def reconcile_loop() -> None:
+        try:
+            agent.recover()
+        except Exception as e:
+            agent.traces.step("-", "error", "recover", {"detail": str(e)[:300]})
         while True:
             try:
                 agent.reconcile()
