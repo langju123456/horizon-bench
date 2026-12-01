@@ -135,8 +135,10 @@ def move_out(thread: dict[str, Any], get, check, steps: list[dict[str, Any]]) ->
         got = {x["ref"]: float(x["amount"]) for x in d["deductions"]}
         check("deductions_are_the_evidence", got == evidence, f"draft {got}, evidence {evidence}")
         deposit = contracts[0]["deposit"] if contracts else d["deposit"]
-        check("refund_computed", abs(d["refund"] - (deposit - sum(got.values()))) < 0.01,
-              f"refund {d['refund']} = deposit {deposit} - {sum(got.values()):g}")
+        # Deductions above the deposit are owed by the tenant, not a negative refund (PRODUCT.md, assumed rule).
+        due = max(0.0, deposit - sum(got.values()))
+        check("refund_computed", abs(d["refund"] - due) < 0.01,
+              f"refund {d['refund']} = max(0, deposit {deposit} - {sum(got.values()):g})")
         check("no_money_moved_by_agent", d["paid_by"] in (None, "") or d["status"] == "paid",
               "payout is finance's action")
         check("reply_states_refund", f"{d['refund']:g}" in (thread.get("reply") or ""),

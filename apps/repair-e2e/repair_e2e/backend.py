@@ -841,11 +841,19 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
                           st["request_id"], "settlement_tier2")
             return
         store.db.execute("UPDATE settlements SET status = 'approved' WHERE id = ?", (sid,))
-        store.enqueue(st["org"], "tenant", st["tenant_id"],
-                      f"您的押金结算已审核：押金 {st['deposit']} 元，扣除 {total:g} 元，应退 {st['refund']:g} 元，"
-                      "财务会按流程退款，到账后再通知您。", st["request_id"], "settlement_approved")
-        store.enqueue(st["org"], "finance", None, f"押金结算 {sid} 已审批，待退款 {st['refund']:g} 元。",
-                      st["request_id"], "payout_due")
+        if st["refund"] > 0:
+            store.enqueue(st["org"], "tenant", st["tenant_id"],
+                          f"您的押金结算已审核：押金 {st['deposit']} 元，扣除 {total:g} 元，应退 {st['refund']:g} 元，"
+                          "财务会按流程退款，到账后再通知您。", st["request_id"], "settlement_approved")
+            store.enqueue(st["org"], "finance", None, f"押金结算 {sid} 已审批，待退款 {st['refund']:g} 元。",
+                          st["request_id"], "payout_due")
+        else:
+            owed = total - st["deposit"]
+            store.enqueue(st["org"], "tenant", st["tenant_id"],
+                          f"您的押金结算已审核：押金 {st['deposit']} 元不足以抵扣 {total:g} 元，差额 {owed:g} 元"
+                          "财务会联系您结算。", st["request_id"], "settlement_approved")
+            store.enqueue(st["org"], "finance", None, f"押金结算 {sid} 已审批：押金不足，应向租客收取 {owed:g} 元。",
+                          st["request_id"], "receivable_due")
 
     def notify_agent(approval_id: str, request_id: str, status: str) -> None:
         """Webhook to the agent service; three tries, then the console shows it as failed."""

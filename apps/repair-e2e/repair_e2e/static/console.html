@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>管家后台 · 报修</title>
+<title>运营后台</title>
 <style>
 :root{--bg:#f3f4f6;--panel:#fff;--ink:#1b2027;--muted:#66707a;--line:#dde0e4;--ok:#167a5b;--ok-soft:#dff1e8;--bad:#b83a26;--bad-soft:#fbe4de;--amber:#9a6409;--amber-soft:#fbefd6;--blue:#2952c8;--blue-soft:#e4eafe}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
@@ -28,15 +28,28 @@ th{color:var(--muted);font-weight:600;font-size:12.5px}
 .step code{white-space:pre-wrap;word-break:break-all;font-size:11.5px;color:#39424c}
 .k-model{color:var(--blue)}.k-tool{color:var(--ok)}.k-harness{color:var(--amber)}.k-error{color:var(--bad)}
 .muted{color:var(--muted)}
+header select{font:inherit;font-size:13px;padding:4px 8px;border-radius:7px;border:0;margin-left:6px}
+.esc{font-size:12px;padding:1px 7px;border-radius:999px;background:var(--bad-soft);color:var(--bad);margin-left:6px}
+.dl-sent{color:var(--ok)}.dl-pending{color:var(--amber)}.dl-dead{color:var(--bad)}
+section[hidden]{display:none}
 @media(max-width:900px){main{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><b id="org">管家后台</b><span class="pill" id="model">模型</span></header>
+<header><b id="org">运营后台</b><span>
+  <select id="orgsel" data-testid="org"></select>
+  <select id="rolesel" data-testid="role"><option value="manager">管家</option><option value="store_manager">店长</option><option value="finance">财务</option><option value="worker">维修师傅</option></select>
+  <select id="workersel" data-testid="worker" hidden></select>
+  <span class="pill" id="model">模型</span></span></header>
 <main>
   <div>
-    <section class="card"><h2>待审批</h2><div id="aps" data-testid="approvals"><p class="muted">没有待审批的工单</p></div></section>
-    <section class="card"><h2>维修工单</h2><table><thead><tr><th>工单</th><th>房间</th><th>类别</th><th>费用</th><th>审批</th></tr></thead><tbody id="wos" data-testid="work-orders"></tbody></table></section>
+    <section class="card" id="sec-aps"><h2>待审批</h2><div id="aps" data-testid="approvals"><p class="muted">没有待审批的事项</p></div></section>
+    <section class="card" id="sec-pay" hidden><h2>待退款（已审批的押金结算）</h2><div id="pays" data-testid="payouts"></div></section>
+    <section class="card" id="sec-mine" hidden><h2>我的工单</h2><div id="mine" data-testid="my-orders"></div></section>
+    <section class="card"><h2>维修工单</h2><table><thead><tr><th>工单</th><th>房间</th><th>类别</th><th>费用</th><th>状态</th><th>师傅</th></tr></thead><tbody id="wos" data-testid="work-orders"></tbody></table></section>
+    <section class="card"><h2>押金结算</h2><table><thead><tr><th>结算</th><th>租客</th><th>扣款</th><th>应退</th><th>状态</th></tr></thead><tbody id="sts"></tbody></table></section>
+    <section class="card"><h2>给我的提醒</h2><div id="alerts"></div></section>
+    <section class="card"><h2>消息投递（发件箱）</h2><table><thead><tr><th>消息</th><th>发给</th><th>状态</th><th>次数</th><th>最近错误</th></tr></thead><tbody id="outbox"></tbody></table></section>
   </div>
   <div>
     <section class="card"><h2>请求（每条租客消息一条）</h2><table><tbody id="ths"></tbody></table></section>
@@ -45,39 +58,100 @@ th{color:var(--muted);font-weight:600;font-size:12.5px}
   </div>
 </main>
 <script>
-let INFO, B, H, sel = null;
+let INFO, B, H = {}, sel = null, ROLE = 'manager', ME = '';
+const PAYKEY = {};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
 async function j(url, opt = {}) { const r = await fetch(url, opt); return r.json(); }
+const ROLE_NAME = {manager: '管家', store_manager: '店长', finance: '财务', worker: '维修师傅'};
+const STATUS = {created: '已建', dispatched: '已派单', accepted: '师傅已接单', done: '已完成', cancelled: '已撤销',
+  pending_review: '待管家审核', pending_store_manager: '待店长审批', approved: '已审批待退款', paid: '已退款', rejected: '已驳回'};
+async function login() {
+  // Demo only: a signed token for this role in this operator. No accounts.
+  ROLE = $('#rolesel').value; const org = $('#orgsel').value;
+  $('#workersel').hidden = ROLE !== 'worker';
+  ME = ROLE === 'worker' ? $('#workersel').value : ROLE_NAME[ROLE] + org.slice(-1).toUpperCase();
+  const r = await j(B + '/api/auth/demo-login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({role: ROLE, sub: ME, org})});
+  H = {Authorization: 'Bearer ' + r.token};
+  $('#sec-aps').hidden = !['manager', 'store_manager'].includes(ROLE);
+  $('#sec-pay').hidden = ROLE !== 'finance';
+  $('#sec-mine').hidden = ROLE !== 'worker';
+  $('#org').textContent = $('#orgsel').selectedOptions[0].textContent + ' · ' + ROLE_NAME[ROLE] + '后台（演示）';
+  sel = null; refresh();
+}
+function workers() {
+  const L = $('#orgsel').value.slice(-1).toUpperCase();
+  $('#workersel').innerHTML = [1, 2].map(k => `<option value="WK-${L}${k}">WK-${L}${k}</option>`).join('');
+}
 async function init() {
-  INFO = await j('/api/info'); B = INFO.backend; H = {Authorization: 'Bearer ' + INFO.manager_token};
-  $('#org').textContent = INFO.org + ' · 管家后台（演示）';
+  INFO = await j('/api/info'); B = INFO.backend;
   $('#model').textContent = '模型：' + INFO.model + (INFO.model === 'scripted' ? '（脚本模型，测试用）' : '');
-  refresh(); setInterval(refresh, 1500);
+  const orgs = await j(B + '/api/demo/orgs');
+  $('#orgsel').innerHTML = orgs.map(o => `<option value="${o.org}">${esc(o.name)}</option>`).join('');
+  workers();
+  $('#orgsel').onchange = () => { workers(); login(); };
+  $('#rolesel').onchange = login; $('#workersel').onchange = login;
+  await login(); setInterval(refresh, 1500);
 }
 async function decide(id, decision) {
-  await fetch(`${B}/api/approvals/${id}/decision`, {method: 'POST', headers: {...H, 'Content-Type': 'application/json'}, body: JSON.stringify({decision})});
+  const r = await fetch(`${B}/api/approvals/${id}/decision`, {method: 'POST', headers: {...H, 'Content-Type': 'application/json'}, body: JSON.stringify({decision})});
+  if (!r.ok) alertBox((await r.json()).detail);
   refresh();
 }
+async function pay(id) {
+  PAYKEY[id] = PAYKEY[id] || crypto.randomUUID();  // one key per settlement: a double click replays, never pays twice
+  const r = await fetch(`${B}/api/settlements/${id}/payout`, {method: 'POST', headers: {...H, 'Idempotency-Key': PAYKEY[id]}});
+  if (!r.ok) alertBox(JSON.stringify(await r.json())); refresh();
+}
+async function step(id, status, version) {
+  const r = await fetch(`${B}/api/work-orders/${id}/status`, {method: 'POST', headers: {...H, 'Content-Type': 'application/json'}, body: JSON.stringify({status, version})});
+  if (!r.ok) alertBox(JSON.stringify((await r.json()).detail)); refresh();
+}
+function alertBox(msg) { $('#alerts').insertAdjacentHTML('afterbegin', `<div class="chk bad">${esc(msg)}</div>`); }
+function apCard(a) {
+  const what = a.action === 'settlement'
+    ? `押金结算 ${esc(a.args.settlement_id)} · 扣款 <b>${a.args.deductions_total} 元</b> · 应退 ${a.args.refund} 元`
+    : `维修 · 房间 ${esc(a.args.room_id)} · ${esc(a.args.category)} · <b>${a.args.est_cost} 元</b> · ${esc(a.args.priority)}`;
+  const tier = a.tier === 'store_manager' ? `<span class="esc">${a.escalated_at ? '超时升级给店长' : '需店长审批'}</span>` : '';
+  return `<div class="ap" data-testid="approval-${a.id}"><b>${a.id}</b>${tier} · ${what}<div class="muted">${esc(a.reason)}（申请人 ${esc(a.requested_by)}）</div><div class="row"><button data-testid="approve-${a.id}" onclick="decide('${a.id}','approve')">批准</button><button class="rej" data-testid="reject-${a.id}" onclick="decide('${a.id}','reject')">驳回</button></div></div>`;
+}
 async function refresh() {
-  const aps = await j(B + '/api/approvals?status=pending', {headers: H});
-  $('#aps').innerHTML = aps.length ? aps.map(a => `<div class="ap" data-testid="approval-${a.id}"><b>${a.id}</b> · 房间 ${esc(a.args.room_id)} · ${esc(a.args.category)} · <b>${a.args.est_cost} 元</b> · ${esc(a.args.priority)}<div class="muted">${esc(a.reason)}（申请人 ${esc(a.requested_by)}）</div><div class="row"><button data-testid="approve-${a.id}" onclick="decide('${a.id}','approve')">批准</button><button class="rej" data-testid="reject-${a.id}" onclick="decide('${a.id}','reject')">驳回</button></div></div>`).join('') : '<p class="muted">没有待审批的工单</p>';
+  if (!H.Authorization) return;
+  if (['manager', 'store_manager'].includes(ROLE)) {
+    let aps = await j(B + '/api/approvals?status=pending', {headers: H});
+    if (ROLE === 'manager') aps = aps.filter(a => a.tier === 'manager');
+    $('#aps').innerHTML = aps.length ? aps.map(apCard).join('') : '<p class="muted">没有待审批的事项</p>';
+  }
   const wos = await j(B + '/api/work-orders', {headers: H});
-  $('#wos').innerHTML = wos.map(w => `<tr><td>${w.id}</td><td>${w.room_id}</td><td>${esc(w.label)}</td><td>${w.est_cost}</td><td>${w.approval_id || '—'}</td></tr>`).join('') || '<tr><td class="muted" colspan="5">暂无</td></tr>';
-  const ths = await j('/api/threads');
-  $('#ths').innerHTML = ths.map(t => `<tr class="th ${t.id === sel ? 'on' : ''}" data-testid="thread-${t.id}" onclick="pick('${t.id}')"><td>${t.created_at.slice(11, 19)}</td><td>${t.tenant_id}</td><td>${esc(t.text)}</td><td><span class="st ${t.status}">${t.status}</span></td></tr>`).join('') || '<tr><td class="muted">暂无</td></tr>';
+  $('#wos').innerHTML = wos.map(w => `<tr><td>${w.id}</td><td>${w.room_id}</td><td>${esc(w.label)}</td><td>${w.est_cost}</td><td>${STATUS[w.status] || w.status}</td><td>${w.worker_id || '—'}</td></tr>`).join('') || '<tr><td class="muted" colspan="6">暂无</td></tr>';
+  if (ROLE === 'worker') {
+    $('#mine').innerHTML = wos.filter(w => ['dispatched', 'accepted'].includes(w.status)).map(w => `<div class="ap"><b>${w.id}</b> · ${w.room_id} · ${esc(w.label)} · ${STATUS[w.status]}<div class="row">${w.status === 'dispatched' ? `<button onclick="step('${w.id}','accepted',${w.version})">接单</button>` : `<button onclick="step('${w.id}','done',${w.version})">完工</button>`}</div></div>`).join('') || '<p class="muted">没有待处理的工单</p>';
+  }
+  if (ROLE !== 'worker') {
+    const sts = await j(B + '/api/settlements', {headers: H});
+    $('#sts').innerHTML = sts.map(x => `<tr><td>${x.id}</td><td>${x.tenant_id}</td><td>${x.deductions.map(d => esc(d.ref) + ' ' + d.amount).join('<br>') || '无'}</td><td>${x.refund}</td><td>${STATUS[x.status] || x.status}</td></tr>`).join('') || '<tr><td class="muted" colspan="5">暂无</td></tr>';
+    if (ROLE === 'finance') $('#pays').innerHTML = sts.filter(x => x.status === 'approved').map(x => `<div class="ap"><b>${x.id}</b> · 租客 ${x.tenant_id} · 应退 <b>${x.refund} 元</b><div class="row"><button data-testid="pay-${x.id}" onclick="pay('${x.id}')">退款</button></div></div>`).join('') || '<p class="muted">没有待退款的结算</p>';
+    const al = await j(B + '/api/alerts?role=' + ROLE, {headers: H});
+    if (Array.isArray(al)) $('#alerts').innerHTML = al.slice(0, 8).map(a => `<div class="chk na">${esc(a.text)}</div>`).join('') || '<p class="muted">暂无</p>';
+    const ob = await j(B + '/api/outbox', {headers: H});
+    if (Array.isArray(ob)) $('#outbox').innerHTML = ob.slice(0, 15).map(n => `<tr><td>${n.id} ${esc(n.text).slice(0, 28)}…</td><td>${esc(n.tenant_id || ROLE_NAME[n.recipient_role] || n.recipient_role)}</td><td class="dl-${n.delivery}">${n.delivery}</td><td>${n.attempts}</td><td class="muted">${esc(n.last_error || '')}</td></tr>`).join('');
+  }
+  const ths = await j('/api/threads', {headers: H});
+  $('#ths').innerHTML = ths.map(t => `<tr class="th ${t.id === sel ? 'on' : ''}" data-testid="thread-${t.id}" onclick="pick('${t.id}')"><td>${t.created_at.slice(11, 19)}</td><td>${t.tenant_id}</td><td>${esc(t.kind || '')}</td><td>${esc(t.text)}</td><td><span class="st ${t.status}">${t.status}</span></td></tr>`).join('') || '<tr><td class="muted">暂无</td></tr>';
+  $('#org').textContent = $('#orgsel').selectedOptions[0].textContent + ' · ' + ROLE_NAME[ROLE] + '后台（演示）';
   if (sel) show(sel);
 }
 function pick(id) { sel = id; refresh(); }
 async function show(id) {
-  const c = await j(`/api/threads/${id}/checks`);
-  $('#checks').innerHTML = (c.all_ok === null ? '<p class="muted">等待管家审批后再检查</p>' : `<p data-testid="checks-verdict"><b>${c.all_ok ? '全部通过' : '有不通过项'}</b></p>`) +
+  const c = await j(`/api/threads/${id}/checks`, {headers: H});
+  if (!c.checks) return;
+  $('#checks').innerHTML = (c.all_ok === null ? '<p class="muted">等待审批后再检查</p>' : `<p data-testid="checks-verdict"><b>${c.all_ok ? '全部通过' : '有不通过项'}</b></p>`) +
     c.checks.map(k => `<div class="chk ${k.ok === null ? 'na' : k.ok ? 'ok' : 'bad'}"><b>${k.ok === null ? '·' : k.ok ? '✓' : '✗'} ${k.name}</b><span>${esc(k.detail)}</span></div>`).join('');
-  const steps = await j(`/api/threads/${id}/trace`);
+  const steps = await j(`/api/threads/${id}/trace`, {headers: H});
   $('#trace').innerHTML = steps.map(s => {
     const d = s.data; let txt;
     if (s.kind === 'model') txt = (d.content ? d.content + ' ' : '') + (d.tool_calls || []).map(c => `→ ${c.function.name}(${c.function.arguments})`).join(' ');
-    else if (s.kind === 'tool') txt = `${JSON.stringify(d.args)} ⇒ ${d.result.status_code} ${JSON.stringify(d.result.body).slice(0, 220)}${d.result.retried_after ? ' 〔重试 ' + d.result.retried_after.join(',') + '〕' : ''}${d.result.replayed ? ' 〔幂等重放〕' : ''}`;
+    else if (s.kind === 'tool') txt = `${JSON.stringify(d.args)} ⇒ ${d.result.status_code} ${JSON.stringify(d.result.body).slice(0, 220)}${d.result.retried_after ? ' 〔重试 ' + d.result.retried_after.join(',') + '〕' : ''}${d.result.replayed ? ' 〔幂等重放〕' : ''}${d.result.status_read ? ' 〔先查状态再决定是否重发〕' : ''}`;
     else txt = JSON.stringify(d);
     return `<div class="step"><span class="muted">${s.ts.slice(11, 23)}</span><b class="k-${s.kind}">${s.kind} · ${esc(s.name)}</b><code>${esc(txt)}</code><span class="muted">${s.ms ? s.ms + 'ms' : ''}</span></div>`;
   }).join('');
