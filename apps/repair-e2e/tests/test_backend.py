@@ -67,6 +67,9 @@ def test_over_threshold_needs_approval_and_one_approval_pays_once(client):
     ok = client.post("/api/work-orders", json={**big, "approval_id": ap}, headers={**AG, "Idempotency-Key": "w1"})
     assert ok.status_code == 201
     again = client.post("/api/work-orders", json={**big, "approval_id": ap}, headers={**AG, "Idempotency-Key": "w2"})
+    assert again.status_code == 200 and again.json()["duplicate_of"] == ok.json()["work_order_id"]  # the guard
+    forced = {**big, "approval_id": ap, "confirm_new": True, "confirm_reason": "test: a second heater"}
+    again = client.post("/api/work-orders", json=forced, headers={**AG, "Idempotency-Key": "w3"})
     assert again.status_code == 409 and again.json()["error"] == "approval_used"
 
 

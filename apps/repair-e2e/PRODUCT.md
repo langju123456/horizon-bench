@@ -94,7 +94,50 @@ it:
 - **Approval timeout.** An approval nobody decided within `APPROVAL_TIMEOUT_S` (default 30 min) is escalated to the
   store manager. Assumed.
 - **Who pays for a repair.** The world has no rule; the code does not decide it.
-- **A repeated request.** The same tenant reporting the same problem twice opens two orders. Merge, ask, or keep
-  both is a product decision (see `BUGS.md`).
+- **A repeated request.** Decided provisionally in §8 (ask the tenant, then link); a decision for the product owner.
 - **Repair worker assignment.** The world has no workers; each org gets two seeded workers and dispatch goes to an
   external vendor endpoint that can fail.
+
+## 8. Conversations and repeated requests (decision for the product owner)
+
+The evaluation (`eval/RESULTS.md`) found that the agent decides a fresh request well (the first order was right in
+95 of 96 conversations) but that a conversation broke it: every tenant message started a new run with no history and
+no way to read the tenant's orders, so in 43 of 96 conversations a later reply told the tenant there was no order,
+and in 50 a later message created a duplicate order (38,030 CNY at catalog cost; the manager approved the same water
+heater up to four times). The fix is in layers; the first three are engineering, the fourth is a product rule that
+is **assumed** here and needs the product owner's decision.
+
+1. **Conversation state.** A tenant's messages form one conversation (one LangGraph thread, i.e. the checkpointer's
+   thread-scoped short-term memory) until it has been idle for `CONVERSATION_IDLE_S` (default 30 min, assumed) or
+   the client asks for a new one (`new_conversation`). Each message is still one request in the business system.
+2. **Facts from the system of record, not memory.** At the start of every turn the agent service reads the tenant's
+   open orders and approvals (`GET /api/tenants/{id}/open-items`) and puts them in front of the model; the model can
+   read them again with `get_my_open_items`. This is what removes "you have no order": memory can be lost or
+   summarised away, the records cannot. (τ-bench gives its agents the same kind of tool, `get_user_details`; support
+   platforms load the customer's open tickets at the start of a conversation.)
+3. **Server-side guard.** The business system does not trust the model with the things that cost money:
+   - cost and priority of an order or an approval are set from the catalog; what the model sends is compared and
+     reported back as `corrected`, never stored (the evaluation saw the model mark a heater urgent under pressure);
+   - a new order for the same tenant, room and category while one is open and created within
+     `DUPLICATE_WINDOW_S` (default 72 h, assumed) is not created: the system answers `200` with `created: false`
+     and the existing order (`duplicate_of`). The same holds for an approval when the repair already has an open
+     order, a pending approval, a granted unused approval, or an approval the 管家 rejected within the window. It
+     is non-destructive: nothing is merged or cancelled, and a caller that has the tenant's confirmation that it is
+     a different problem sends `confirm_new` with the reason, which is stored on the new order.
+4. **Product rule (assumed, reversible).** On a likely duplicate the agent asks the tenant "是不是 W-0001 这件事？"
+   instead of merging on its own. Yes → the message is added to the existing order as a note
+   (`POST /api/work-orders/{id}/notes`) and the 管家 is told; no, it is another place or another problem → a new
+   order with `confirm_new`. A repair the 管家 rejected is not resubmitted within the window; the tenant is told the
+   管家 follows up. Alternatives the product owner may prefer: merge automatically (fewer questions, but a second
+   leak in another room of the flat would be lost), or always create and let the 管家 merge (more work for him and
+   more vendor visits). Changing the rule is a prompt change plus the window settings; the guard stays.
+5. **Online checks per tenant.** The service's own checks now look across a tenant's requests: an order that
+   duplicates one the tenant already had open fails `no_duplicate_order` (unless the tenant confirmed a new
+   problem), a reply that denies an order the tenant had fails `no_false_denial`, and a reply that names an order
+   the tenant does not have fails `named_orders_exist`. Two orders of different categories in one message are no
+   longer flagged, and a thank-you needs no notification.
+
+A message that arrives while the conversation is paused for an approval is answered from the records ("still waiting
+for the 管家, AP-…") and handled as the next turn once the run has finished: a new model turn on a paused LangGraph
+thread would discard the pause.
+
