@@ -3,8 +3,10 @@
     python -m eval.replay eval/regressions/T02-heater-approved__1.json      # one case
     python -m eval.replay --all                                             # every case
 
-Exit code 0 when every case reproduces its recorded outcome (same reward, same kind of reasons). A case that stops
-failing after a change to the agent service or the business system is the change working; update the case then.
+Exit code 0 when every case reproduces its expected outcome (same reward, same kind of reasons). A case that stops
+failing after a change to the agent service or the business system is the change working; update the case then:
+`reward` and `reasons` become the new expected outcome and the original trial's are kept under `recorded`
+(done for the conversation fix: 50 of the 54 recorded failures now end with the goal records).
 """
 
 from __future__ import annotations
@@ -35,7 +37,8 @@ def replay(case_path: Path, work: Path, slot: int = 5) -> dict[str, Any]:
     same = g["reward"] == case["reward"] and [r.split(" [")[0] for r in g["reasons"]] == \
         [r.split(" [")[0] for r in case["reasons"]]
     return {"case": case_path.name, "reward": g["reward"], "reasons": g["reasons"], "reproduced": same,
-            "orders": [(o["id"], o["category"], o["request_id"]) for o in rec["orders"]]}
+            "orders": [(o["id"], o["category"], o["request_id"]) for o in rec["orders"]],
+            "approvals": len(rec["approvals"]), "recorded": case.get("recorded")}
 
 
 def main() -> None:

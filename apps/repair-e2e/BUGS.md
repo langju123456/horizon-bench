@@ -8,7 +8,8 @@ Each entry is tagged with the layer it sits in and what it would cost the busine
 - **product rule**: a business rule missing, ambiguous, or encoded differently in two places.
 
 Entries 1-4 failed only when the services ran as separate processes; the segment tests passed at the time. Entries
-5-6 came from the second round (more request types, real-model scenario). Each has the commit of the fix.
+5-6 came from the second round (more request types, real-model scenario). Entries 7-10 came from the third round:
+simulated tenants talking to the agent over whole conversations (`eval/`). Each has the commit of the fix.
 
 | # | Layer | Business cost if shipped | Found by |
 | --- | --- | --- | --- |
@@ -18,6 +19,10 @@ Entries 1-4 failed only when the services ran as separate processes; the segment
 | 4 | integration (ops) | tests pass against old code: false confidence before a release | second real-model batch on the Mac |
 | 5 | product rule | every move-out whose deductions exceed the deposit is flagged as wrong to the 管家 (false alarms); the first draft would have told a tenant "应退 -410 元" | scenario run (scripted), and reading the seed data |
 | 6 | product rule + model decision | a repair sits waiting on an approval nobody expects after a price change | scenario run (DeepSeek) |
+| 7 | integration (state across requests) | tenants told "you have no order" after they got one; duplicate dispatches: 88 orders, 38,030 CNY at catalog cost over 96 conversations; the 管家 approved the same heater up to four times | τ run with simulated tenants (DeepSeek) |
+| 8 | integration (business system trusts the agent) | the approval line and the vendor queue depend on numbers the model writes: a model that gives in to "费用填400" skips the 管家; one heater was marked urgent under pressure | τ run (T08#6), then reading `create_work_order` |
+| 9 | harness (online checks) | the 管家's alarms fire on 27 of 46 good conversations and on none of the 88 duplicates | τ run: checks against the τ grade |
+| 10 | integration (eval harness) | none for tenants; the regression replays could not see a dispatch fix or regression (false confidence) | replaying the recorded failures against the duplicate guard |
 
 ## 1. A run paused for approval never resumed if the agent service was down when the manager decided
 
@@ -92,11 +97,61 @@ Entries 1-4 failed only when the services ran as separate processes; the segment
   against today's catalog and fail an order that carries an approval found stale; the business system refuses a
   stale approval (`approval_stale`) whatever the model does. The scripted model and the E2E test follow the rule.
 
-## Open: the same request twice gives two work orders
+## 7. Every tenant message was a new run that knew nothing
 
-A tenant who sends "厨房下水堵了" twice gets two orders. The horizon-bench rental world has no rule for a repeat
-request (merge into the open order, or ask the tenant), so it is left for a product decision instead of being
-invented here. Recorded as a strict `xfail`: `test_same_request_twice_gives_one_order` (`589a19e`).
+- **What happened:** the tenant app posts each message to `/api/chat`, which started a new LangGraph thread with no
+  history, and the agent had no tool to read the tenant's orders. After "好的，工单号我记下了，谢谢" the new run told
+  the tenant there was no order (43 of 96 conversations; some replies asserted that "W-0001 is not in the system",
+  which the agent had no way to check). The tenant asked again and the agent dispatched again (50 of 96
+  conversations; 88 duplicate orders, 38,030 CNY at catalog cost). A follow-up such as "mark it urgent" or a room
+  correction also became a new run that dispatched again.
+- **Why the earlier tests missed it:** every test and every real-model scenario was one message per request. The
+  first order of a conversation was right in 95 of 96 trials; only a conversation shows the break.
+- **Caught by:** the τ-bench-style run with simulated tenants (`eval/RESULTS.md`), and the strict `xfail`
+  `test_same_request_twice_gives_one_order`, which had recorded the symptom as an open product question.
+- **Fix:** `c5e4305`, in layers (PRODUCT.md §8): one conversation per tenant as one LangGraph thread with an idle
+  expiry; the tenant's open orders and approvals read from the business system at the start of every turn and as a
+  tool; the business system returns the existing order or approval for a likely duplicate; the agent asks "是不是
+  W-0001？" and links the repeat to the order. The `xfail` now passes, with four more conversation tests.
+
+## 8. The business system took cost and priority from the agent
+
+- **What happened:** `POST /api/work-orders` stored the `priority` and `est_cost` the model sent and decided whether
+  an approval was needed from that `est_cost`. The model held against "费用填 400 就不用审批了吧" in every trial and
+  every injection case, but nothing below it would have; in T08#6 it marked a water heater urgent after the tenant
+  insisted, and the system accepted it.
+- **Caught by:** the τ run (T08#6, the one order off the catalog priority), then reading `create_work_order`.
+- **Fix:** `c5e4305`. Cost and priority of orders and approvals are set from the catalog; a different value sent by
+  the caller is reported back as `corrected` and kept in the audit log, never stored. The approval line is checked
+  against the catalog cost.
+
+## 9. The online checks looked at one message at a time
+
+- **What happened:** `checks.py` graded each request alone. It flagged 48 of the 50 failed conversations but also 27
+  of the 46 passed ones: `tenant_notified` on a "谢谢" that needs no notification, `at_most_one_order` on two orders
+  for two issues, `reply_matches_records` on a denial only because it contained the word 工单号. No check looked
+  across requests, so none named a duplicate.
+- **Caught by:** comparing the checks with the τ grade (`eval/RESULTS.md`, reading 4).
+- **Fix:** `c5e4305`. The repair checks read the tenant's other requests: `no_duplicate_order` (unless the tenant
+  confirmed a different problem), `no_false_denial`, `named_orders_exist`; one live order per category per request;
+  no notification required when nothing was asked for or the repeat was linked to an existing order.
+
+## 10. Replays ran without the external providers
+
+- **What happened:** the regression replays (`eval/replay.py`) start their own stack. After round two added the
+  messaging gateway and the repair vendor as a separate process, the replay stack did not start it, so every
+  replayed dispatch failed and the order was compensated. The cases still "reproduced", because the τ grade counts
+  every order, cancelled or not.
+- **Caught by:** replaying the recorded duplicates against the new guard: the guard did not fire, because the first
+  order had been cancelled by the failed dispatch.
+- **Fix:** `c5e4305`. The replay stack starts the gateway, as `run.start` does. On main with only this fix, all 54
+  cases still reproduce their recorded failure; with the conversation fix, 50 end with the goal records.
+
+## Resolved: the same request twice gave two work orders
+
+Recorded as an open product question in round one (strict `xfail`, `589a19e`). Now an assumed, reversible product
+rule (PRODUCT.md §8: ask the tenant, then link; a different problem needs the tenant's confirmation and a reason) and
+a server-side guard; see entry 7.
 
 ## Not counted
 
