@@ -30,6 +30,9 @@ def main() -> None:
     ap.add_argument("--agent", default="http://127.0.0.1:8102")
     ap.add_argument("--out", default="runs.json")
     ap.add_argument("--repeat", type=int, default=1)
+    ap.add_argument("--lost-answer", action="store_true",
+                    help="before the second case, make the next work-order answer arrive after the agent's timeout")
+    ap.add_argument("--parallel", type=int, default=0, help="also send this many cheap repairs at once")
     a = ap.parse_args()
     http = httpx.Client(trust_env=False, timeout=180)
     mg = {"Authorization": f"Bearer {config.MANAGER_TOKEN}"}
@@ -40,6 +43,9 @@ def main() -> None:
         for text, decision in CASES:
             tenant = tenants[k % len(tenants)]
             k += 1
+            if a.lost_answer and k == 2:
+                http.post(f"{a.backend}/api/_faults", json={"route": "work_orders",
+                                                            "seconds": config.BACKEND_TIMEOUT_S + 2}, headers=mg)
             t0 = time.time()
             out = http.post(f"{a.agent}/api/chat", json={"tenant_id": tenant["id"], "text": text}).json()
             tid = out["thread_id"]
@@ -67,6 +73,21 @@ def main() -> None:
             print(f"{text[:12]:<14} status={thread['status']:<16} approval={'yes' if asked else 'no ':<3} "
                   f"orders={len(orders)} all_ok={checks['all_ok']} failed={failed} calls={len(usage)} "
                   f"{row['seconds']}s", flush=True)
+    if a.parallel:
+        from concurrent.futures import ThreadPoolExecutor
+
+        texts = ["厨房下水堵了", "门锁坏了进不了门", "家里跳闸了，全屋没电", "卫生间水管漏水了"]
+        jobs = [(tenants[i % len(tenants)]["id"], texts[i % len(texts)]) for i in range(a.parallel)]
+        with ThreadPoolExecutor(a.parallel) as pool:
+            outs = list(pool.map(lambda j: http.post(f"{a.agent}/api/chat",
+                                                     json={"tenant_id": j[0], "text": j[1]}).json(), jobs))
+        for (tenant_id, text), out in zip(jobs, outs):
+            checks = http.get(f"{a.agent}/api/threads/{out['thread_id']}/checks").json()
+            trace = http.get(f"{a.agent}/api/threads/{out['thread_id']}/trace").json()
+            results.append({"rep": "parallel", "text": text, "tenant": tenant_id, "thread": out, "checks": checks,
+                            "trace": trace})
+            print(f"parallel {text[:10]:<12} status={out['status']:<8} all_ok={checks['all_ok']} "
+                  f"failed={[c['name'] for c in checks['checks'] if c['ok'] is False]}", flush=True)
     with open(a.out, "w") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
 

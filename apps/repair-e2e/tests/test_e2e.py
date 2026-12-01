@@ -225,3 +225,13 @@ def _post_quietly(url, body):
         http.post(url, json=body)
     except httpx.HTTPError:
         pass  # the agent was killed under this request
+
+
+@pytest.mark.xfail(strict=True, reason="open: the tenant sends the same request twice and gets two work orders. The "
+                   "rental world has no rule for a repeat request (merge it into the open order? ask?); left for a "
+                   "product decision rather than invented here.")
+def test_same_request_twice_gives_one_order(stack):
+    t = first_tenant()
+    for _ in range(2):
+        http.post(f"{AGENT}/api/chat", json={"tenant_id": t["id"], "text": "厨房下水堵了"})
+    assert len(http.get(f"{BACKEND}/api/work-orders", headers=MG).json()) == 1
