@@ -1,0 +1,778 @@
+{
+ "summary": {
+  "label": "mlx-tuned",
+  "examples": 125,
+  "tool_name_accuracy": 0.384,
+  "exact_call_accuracy": 0.272,
+  "no_call": 0.0,
+  "majority_baseline": 0.36,
+  "majority_target": "list_tickets",
+  "predicted": [
+   [
+    "list_tickets",
+    110
+   ],
+   [
+    "get_room",
+    12
+   ],
+   [
+    "list_bills",
+    3
+   ]
+  ],
+  "name_accuracy_without_majority": 0.0375
+ },
+ "items": [
+  {
+   "target": "answer",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "draft_deposit_settlement",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_viewings",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "finish",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "finish",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "create_work_order",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "get_draft",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "find_contract",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "reply",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_room",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_repair_catalog",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "issue_door_code",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_bills",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "query",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "send_contract",
+   "got": "get_room",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "find_contract",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "send_contract",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_room",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "get_room",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "read_notes",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "answer",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "get_inspection",
+   "got": "list_bills",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_viewings",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "get_inspection",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_inspection",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "create_work_order",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_room",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_repair_catalog",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_room",
+   "got": "get_room",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "read_notes",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_repair_catalog",
+   "got": "get_room",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_room",
+   "got": "get_room",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "request_approval",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "reply",
+   "got": "get_room",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_repair_catalog",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "get_repair_catalog",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "get_repair_catalog",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "draft_deposit_settlement",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_bills",
+   "got": "list_bills",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "query",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "escalate",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "answer",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "reply",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "finish",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "send_contract",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "finish",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "request_approval",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_bills",
+   "got": "get_room",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "draft_deposit_settlement",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "draft_deposit_settlement",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_room",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "query",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "send_contract",
+   "got": "get_room",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "issue_door_code",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "draft_deposit_settlement",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "finish",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "request_approval",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_repair_catalog",
+   "got": "get_room",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "create_work_order",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "get_draft",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "schedule_viewing",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "get_room",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_bills",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_viewings",
+   "got": "get_room",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "draft_deposit_settlement",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_bills",
+   "got": "get_room",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "find_contract",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "finish",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "send_contract",
+   "got": "list_bills",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_room",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "answer",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "issue_door_code",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_bills",
+   "got": "get_room",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "reply",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_room",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "draft_deposit_settlement",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "find_contract",
+   "got": "get_room",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": false
+  },
+  {
+   "target": "list_tickets",
+   "got": "list_tickets",
+   "name_ok": true,
+   "exact": true
+  },
+  {
+   "target": "get_draft",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "query",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  },
+  {
+   "target": "get_room",
+   "got": "list_tickets",
+   "name_ok": false,
+   "exact": false
+  }
+ ]
+}

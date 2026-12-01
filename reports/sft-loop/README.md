@@ -121,12 +121,26 @@ temperature 0; the model's first call against the expert's call):
 | model (served by) | tool name right | name and arguments right | no call | tool name right, targets other than `list_tickets` | most predicted |
 | --- | --- | --- | --- | --- | --- |
 | always answer `list_tickets` (majority of the targets) | 0.360 (45/125) | — | — | 0.000 | `list_tickets` 125 |
-| Qwen3-1.7B 4-bit, MLX, LoRA SFT | 0.384 | 0.272 | 0.000 | 0.0375 (about 3 of 80) | `list_tickets` 110, `get_room` 12, `list_bills` 3 |
+| Qwen3-1.7B 4-bit, MLX, base | 0.168 (21/125) | 0.072 (9/125) | 0.272 (34/125) | 0.075 (6 of 80) | no call 34, `list_tickets` 33, `read_notes` 11 |
+| Qwen3-1.7B 4-bit, MLX, LoRA SFT | 0.384 (48/125) | 0.272 (34/125) | 0.000 | 0.0375 (3 of 80) | `list_tickets` 110, `get_room` 12, `list_bills` 3 |
 
-From the summary line the script wrote to `~/.horizon-bench/sft-loop.log` at 03:46. The base model's offline run was
-next in the chain when the session running it stopped (about 04:00), and the Mac was asleep after that, so there is
-no base row yet and `offline-*.json` is not committed. The tuned row alone is enough for the reading below: it is
-two points above always guessing the majority tool.
+Source: `offline-mlx-base.json` and `offline-mlx-tuned.json` in this folder (per-example results, summary first),
+written on the Mac by chain14 on 2026-11-30: tuned 03:40, base 03:57. The chain kept running after the cloud session
+that started it stopped, so the base run was not missing, only unread. Both arms used the committed
+`scripts/sft_offline_eval.py` and `scripts/mlx_serve.py` (same checksums), the same port and the same 125 examples in
+the same order; the base server answered all of its requests with 200 during the run, so its "no call" rows are the
+model's replies, not dropped requests.
+
+Paired by example (tuned − base, tool name right): **+0.216** (bootstrap over examples, 95% +0.128 to +0.304; exact
+McNemar 33 vs 6, p < 0.001). The gain is all on the majority tool. On the 45 steps whose target is `list_tickets`,
+15 → 45 right. On the other 80 steps, 6 → 3 right: −0.0375 (95% −0.113 to +0.038; McNemar 3 vs 6, p = 0.51), no
+gain and if anything a loss. The examples are steps of the same shifts, not independent, so these intervals are
+narrower than they should be.
+
+Ollama's Qwen3-8B and 1.7B were also run offline in chain14 (`~/.horizon-bench/sft/offline/ollama-*.json` on the
+Mac). They are left out: 72% and 75% of their offline replies have no call, against 8% and 12% of replies in their
+whole shifts, so the offline request path does not reproduce how the harness calls Ollama. That gap is not
+explained yet.
 
 ## Reading
 
@@ -138,10 +152,12 @@ two points above always guessing the majority tool.
   `list_tickets`, the majority class of its targets (37%). It learned the most common answer, not to read a ticket
   and act on it: a majority-class collapse. The drop in held-out loss (0.869 to 0.193) fits this, since most of a
   target's tokens are the call template and the commonest tool.
-- **Offline next-action accuracy says the same, at the step level.** On the 125 held-out steps the tuned model
-  names the expert's tool 38% of the time; always answering `list_tickets` would score 36%. On the 80 steps where
-  the expert did something else, it names the right tool about 3 times (0.0375). The shift score and the step score
-  agree: what was learned is the majority call.
+- **Offline next-action accuracy says the same, at the step level.** On the 125 held-out steps the base model names
+  the expert's tool 17% of the time and the tuned model 38%; always answering `list_tickets` would score 36%. The base is
+  far below that constant and the tuned model barely above it. Tuning's whole gain is on the `list_tickets` steps (15 → 45 of 45); on the 80 steps where
+  the expert did something else, the base names the right tool 6 times and the tuned model 3. The shift score and the
+  step score agree: what was learned is the majority call, and the little the base could do on other steps was not
+  kept.
 - **Model sizes: the bench separates strong from weak, not weak from weaker.** DeepSeek completes about 0.85 of
   tickets; Qwen3-8B 6 of 80 (0.075); Qwen3-1.7B 3 of 79 under Ollama and none under MLX. DeepSeek − 8B is +0.80
   (95% +0.71 to +0.89); 8B − 1.7B is +0.04 with an interval that crosses zero (−0.04 to +0.10). All local models sit
@@ -157,8 +173,8 @@ two points above always guessing the majority tool.
   about 11% of one pass; a full pass is about 14 hours on the M4); a base model with little to sharpen (untuned, the 8B
   and the 1.7B each complete only a few tickets); and the data's prior (the expert polls the queue when idle, and the
   8k cut drops the long late-shift turns where decisions are made).
-- **What would move it (not done here):** run the offline accuracy for the base and the 8B too, and use it as the
-  gate before any whole-shift run; down-sample
+- **What would move it (not done here):** run the offline accuracy for the 8B on a request path that matches the shift
+  runs, and use it as the gate before any whole-shift run (beat the constant `list_tickets` on the non-majority steps); down-sample
   `list_tickets` or weight targets by tool, and keep late turns; LoRA on Qwen3-8B on a GPU with a full epoch or more;
   then preference or RL training on the failed shifts (DPO on expert-vs-model steps, or RL with judge v2 as
   the reward, docs/zh/rl-env.md), since SFT on the expert alone never shows the model a penalty for polling.
@@ -170,7 +186,7 @@ two points above always guessing the majority tool.
 - `scripts/mlx_serve.py`: the server wrapper (cache cap; broken tool-call JSON passed on as a malformed call).
 - `scripts/local_eval.sh`: export, train, serve, evaluate.
 - `scripts/sft_results.py`: the tables above. `scripts/sft_offline_eval.py`: next-action accuracy.
-- Per-example offline results: `offline-*.json` on the Mac (not committed yet, see above).
+- Per-example offline results: `offline-mlx-base.json`, `offline-mlx-tuned.json` (this folder).
 - Runs: batches `local-rental-qwen3-8b`, `local-rental-qwen3-1-7b`, `local-rental-mlx-qwen3-1.7b-base`,
   `local-rental-mlx-qwen3-1.7b-sft` in the Mac's `runs/hb.sqlite`; the adapter is not committed (10 MB, in
   `~/.horizon-bench/sft/adapter` on the Mac).
