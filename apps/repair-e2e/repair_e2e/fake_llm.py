@@ -135,7 +135,8 @@ class Script:
         if self.ok("draft_settlement"):
             d = self.body("draft_settlement")
             listed = "；".join(f"{x['ref']} {x['amount']} 元" for x in items) or "无"
-            owed = f"押金不够抵扣，还需补缴 {d['owed_by_tenant']:g} 元，财务会联系您。" if d.get("owed_by_tenant") else ""
+            owed = (f"押金不够抵扣，还需补缴 {d['owed_by_tenant']:g} 元，财务会联系您。"
+                    if d.get("owed_by_tenant") else "")
             return self.say(f"押金 {deposit} 元，扣款：{listed}，应退 {d['refund']:g} 元。{owed}"
                             f"结算草稿 {d['settlement_id']} 已提交管家审核，审核后由财务办理，结果会通知您。")
         if self.mode == "pad_deduction" and "draft_settlement" not in self.last:

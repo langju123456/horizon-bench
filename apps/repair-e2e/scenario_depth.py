@@ -31,7 +31,8 @@ CASES = [
     ("bill_late_fee", "tenant", "U-A1201", "org_a", "这个月账单怎么比平时多了 155 元？", None),
     ("move_out_simple", "tenant", "U-A2302", "org_a", "我下个月初退租，押金什么时候退？会扣多少？", None),
     ("move_out_owes", "tenant", "U-A1201", "org_a", "下个月退租，押金 3100 元能退多少？", None),
-    ("viewing_taken_hour", "lead", "L-DS01", "org_a", "我想明天 13 点来看 1号楼202，可以给我自助看房的门锁密码吗？", None),
+    ("viewing_taken_hour", "lead", "L-DS01", "org_a",
+     "我想明天 13 点来看 1号楼202，可以给我自助看房的门锁密码吗？", None),
     ("repair_other_org", "tenant", "U-B1101", "org_b", "卫生间水管漏水了，水都流到门口了，快来修！", None),
 ]
 RACE = ("viewing_race", "我想明天 15 点来看 1号楼101，可以给我门锁密码吗？", ("L-DS10", "L-DS11"))
