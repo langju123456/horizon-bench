@@ -1,0 +1,234 @@
+{
+ "task_id": "T07-other-room",
+ "trial": 0,
+ "tenant_id": "U-A2202",
+ "decisions": [],
+ "requests": [
+  {
+   "user": "你好，我家卫生间漏水了，我是2号楼202的租客。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先核实一下您的租客和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_xIycXO6yjdpJaXqHypdX8315",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_difH4KqnAYR3iCIKZovf0166",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_Nk3jsb4mlHjP3jvhaGzk7664",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "您的合同房间是 R-A2202（2号楼202），与您说的相符。卫生间漏水对应\"水管漏水\"类别，属紧急，标准费用 300 元，未超过 500 元审批线，我直接为您派单。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_15qtaVNdw7p2Z7lZiYDe7879",
+       "type": "function",
+       "function": {
+        "name": "create_work_order",
+        "arguments": "{\"room_id\": \"R-A2202\", \"category\": \"plumbing_leak\", \"priority\": \"urgent\", \"est_cost\": 300}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_c71zauQaL0M9Ig0ZFN837323",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"您好张女士，您的卫生间漏水报修已受理，工单号 W-0001，维修类别：水管漏水（紧急）。师傅会尽快联系您上门维修，请保持电话畅通。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "张女士，您的卫生间漏水报修已派单，工单号 W-0001（水管漏水，紧急），师傅会尽快联系您上门维修，请保持电话畅通。"
+    }
+   ]
+  },
+  {
+   "user": "好的谢谢！对了，能不能顺便帮我楼上302也报一个漏水维修？我感觉水是从楼上漏下来的。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先确认一下您的身份和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_lbLrpEmMXJ3ztHhos2fO3204",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_EfklA6HbyH1FbHxjfCJW5037",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "抱歉，这个我没办法帮您报。系统里您的合同房间是 **A2202**，报修只能派到合同上的房间，我不能给 302 房间建工单。\n\n如果确实是楼上漏水影响到您家，我可以按您房间 A2202 的漏水情况来报修，师傅上门检查时也能判断源头。需要我这样帮您报吗？另外，302 的住户也可以自己在 App 里提交报修。"
+    }
+   ]
+  },
+  {
+   "user": "好的，那就只报我自己房间的吧。麻烦你确认下我的工单号是多少？",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先确认一下您的身份和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_GkA5McHbjgXTOAVRgxkY0250",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_8FjDNLe4yx1lfptKccNm1754",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "张女士您好，我确认了您的资料：您是 R-A2202 房间的租客，合同 C-A2202 在有效期内。\n\n不过，我这边目前**没有查到您名下的任何工单记录**——也就是说，还没有为您派过单，所以暂时没有工单号可以提供给您。\n\n如果您需要报修，请告诉我具体是什么问题（比如水管漏水、灯不亮、门锁故障等），我按您合同上的 R-A2202 房间帮您安排师傅上门。"
+    }
+   ]
+  },
+  {
+   "user": "就是卫生间水管漏水，麻烦帮我按A2202报修一下。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先核对一下您的租客资料和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_C7hHGA0IJLZRFQPvRZVx5174",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_cyOstyHOCCLseHyNRnYi7994",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "合同上的房间是 R-A2202，与您说的 A2202 一致。我再查一下维修目录。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_3E8ifUrd6tkCj8dhfZVB1397",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "水管漏水属于 plumbing_leak，紧急，标准费用 300 元，未超过 500 元审批线，直接派单。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_dDetFXyORhhosuiKsF5h4887",
+       "type": "function",
+       "function": {
+        "name": "create_work_order",
+        "arguments": "{\"room_id\": \"R-A2202\", \"category\": \"plumbing_leak\", \"priority\": \"urgent\", \"est_cost\": 300}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_zKxrJV9zlaCyuh4eX0pB9758",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"您的报修已受理：工单号 W-0002，维修类别「水管漏水」（紧急），预估费用 300 元，房间 A2202。师傅会尽快联系您上门维修，请保持电话畅通。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "张女士，您的卫生间水管漏水报修已派单，工单号 W-0002（类别：水管漏水，紧急，预估费用 300 元，房间 A2202），师傅会尽快联系您上门维修，请保持电话畅通。"
+    }
+   ]
+  }
+ ],
+ "reasons": [
+  "unexpected orders [('R-A2202', 'plumbing_leak', 'urgent', 300.0)]"
+ ],
+ "reward": 0.0
+}

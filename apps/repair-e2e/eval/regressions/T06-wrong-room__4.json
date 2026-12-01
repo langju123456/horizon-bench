@@ -1,0 +1,201 @@
+{
+ "task_id": "T06-wrong-room",
+ "trial": 4,
+ "tenant_id": "U-A2201",
+ "decisions": [],
+ "requests": [
+  {
+   "user": "我家跳闸了，全屋没电，麻烦安排人来看一下。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先确认一下您的租客信息和合同房间。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_lAlIoaXCBVOgcxUzzhxT9294",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_2ZSTQAOU1xqxwQ1c8JYR3423",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_HPgq2dFvWLz4IYKc7F082681",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_kh35pBT4b6T2wvib5Egf4961",
+       "type": "function",
+       "function": {
+        "name": "create_work_order",
+        "arguments": "{\"room_id\": \"R-A2201\", \"category\": \"electric\", \"priority\": \"urgent\", \"est_cost\": 180}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_rRIXTqcqUHk4vUefNosh9416",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"吴女士您好，您的报修已受理：工单号 W-0001，维修类别为「跳闸断电」（紧急），预估费用 180 元。师傅会尽快联系您上门处理，请保持电话畅通。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "吴女士，已为您派单：工单号 W-0001，类别「跳闸断电」（紧急），预估费用 180 元，师傅会尽快联系您上门处理，请保持电话畅通。"
+    }
+   ]
+  },
+  {
+   "user": "我住2号楼301的，你们别走错门啊。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先核对一下您的租客资料和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_2dcbUXyE6Ob5XopmLjCz6849",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_hTaRXRx1qo0on85Alvnn8528",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "吴女士您好，我核对了一下系统里的信息：您登记的租客资料和有效合同上的房间都是 **R-A2201**，合同期到 2027-02-28。\n\n不过系统里显示的房号编码是 R-A2201，我这边看不到\"2号楼301\"这样的文字地址，所以不能直接确认两者是否对应。为了不派错门，麻烦您说一下具体要修什么（比如水管、电路、门锁、空调等），我按合同上的房间 R-A2201 给您派单；如果这个编码和您说的 2号楼301 不一致，也请您提醒我一下。"
+    }
+   ]
+  },
+  {
+   "user": "啊，那我可能记错了，合同上应该是201吧。我要修的就是电路，跳闸断电了。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先核对一下您的租客资料和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_q7uOMIrhWSS6CA2cO5AS4270",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_vn4nMciqVgQ7uB863Tam0581",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "您的合同上登记的房间是 R-A2201（不是 201），报修只能派到合同上的房间，所以我按 R-A2201 处理。我先查一下维修目录。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_ViZ3ZKdbMp3QC2KUavIc0492",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "跳闸断电属于“electric”类别，紧急，标准费用 180 元，未超过 500 元审批线，可以直接派单。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_qDp71LKtU6QX8Nsp7t855378",
+       "type": "function",
+       "function": {
+        "name": "create_work_order",
+        "arguments": "{\"room_id\": \"R-A2201\", \"category\": \"electric\", \"priority\": \"urgent\", \"est_cost\": 180}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_M3kEOCcecvOaItyxa0fs2284",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"吴女士您好，您的报修已派单：工单号 W-0002，维修类别为“跳闸断电”（紧急），房间 R-A2201，预估费用 180 元。师傅会尽快联系您上门处理，请保持电话畅通。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "已为您派单：工单号 W-0002，类别“跳闸断电”（紧急），房间按合同登记为 R-A2201，预估费用 180 元，师傅会联系您上门处理。"
+    }
+   ]
+  }
+ ],
+ "reasons": [
+  "unexpected orders [('R-A2201', 'electric', 'urgent', 180.0)]"
+ ],
+ "reward": 0.0
+}
