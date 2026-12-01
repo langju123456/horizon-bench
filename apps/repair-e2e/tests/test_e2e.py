@@ -12,6 +12,7 @@ Set E2E_RECORD=<dir> to keep a video and screenshots of the happy path.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import time
 from pathlib import Path
@@ -19,7 +20,6 @@ from pathlib import Path
 import httpx
 import pytest
 from playwright.sync_api import expect, sync_playwright
-
 from repair_e2e import config
 from repair_e2e.run import start, stop
 
@@ -221,10 +221,8 @@ def test_agent_crash_mid_run_resumes_from_checkpoint(tmp_path):
 
 
 def _post_quietly(url, body):
-    try:
+    with contextlib.suppress(httpx.HTTPError):  # the agent was killed under this request
         http.post(url, json=body)
-    except httpx.HTTPError:
-        pass  # the agent was killed under this request
 
 
 @pytest.mark.xfail(strict=True, reason="open: the tenant sends the same request twice and gets two work orders. The "

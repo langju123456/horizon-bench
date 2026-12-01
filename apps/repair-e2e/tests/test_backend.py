@@ -2,7 +2,6 @@
 
 import pytest
 from fastapi.testclient import TestClient
-
 from repair_e2e import config
 from repair_e2e.backend import create_app
 

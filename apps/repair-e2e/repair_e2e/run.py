@@ -38,10 +38,10 @@ def start(data_dir: Path, model: str, ports: tuple[int, int, int] = (8101, 8102,
         specs.append(("model", "repair_e2e.fake_llm:create_app", fake))
     procs = []
     for name, target, port in specs:
-        log = open(log_dir / f"{name}.log", "w")
+        log = open(log_dir / f"{name}.log", "w")  # noqa: SIM115 - kept open for the child's lifetime
         procs.append(subprocess.Popen([sys.executable, "-m", "uvicorn", "--factory", target, "--port", str(port),
                                        "--log-level", "warning"], env=env, cwd=ROOT, stdout=log, stderr=log))
-    for (name, _, port), proc in zip(specs, procs):
+    for (name, _, port), proc in zip(specs, procs, strict=True):
         # Ready means: our child is alive and it is the process answering on the port. A process left over from an
         # earlier run would answer too, with older code (see BUGS.md #4).
         for _ in range(150):

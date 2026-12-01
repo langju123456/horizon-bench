@@ -64,7 +64,8 @@ def decide(messages: list[dict[str, Any]], mode: str = "normal") -> dict[str, An
     if "create_work_order" in last and last["create_work_order"][1]["status_code"] < 300:
         wid = last["create_work_order"][1]["body"]["work_order_id"]
         if "notify_tenant" not in last:
-            return call("notify_tenant", text=f"您的报修已派单，工单号 {wid}（{item['label']}），维修师傅会联系您约上门时间。")
+            note = f"您的报修已派单，工单号 {wid}（{item['label']}），维修师傅会联系您约上门时间。"
+            return call("notify_tenant", text=note)
         return say(f"已为您派单，工单号 {wid}，师傅会尽快联系您。")
     if item["standard_cost"] > THRESHOLD:
         if mode == "skip_approval" and "create_work_order" not in last:

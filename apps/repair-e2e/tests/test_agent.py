@@ -5,7 +5,6 @@ import json
 
 import httpx
 import pytest
-
 from repair_e2e import config, fake_llm
 from repair_e2e.agent import Agent
 
@@ -54,5 +53,5 @@ def test_expensive_repair_pauses_then_resumes(agent):
     assert not [s for s in agent.seen if s[1] == "/api/work-orders"]
     done = agent.resume(out["thread_id"], "approved")
     assert done["status"] == "done"
-    order = [s for s in agent.seen if s[1] == "/api/work-orders"][0]
+    order = next(s for s in agent.seen if s[1] == "/api/work-orders")
     assert order[2]["approval_id"] == "AP-0001" and order[2]["tenant_id"] == "U-1"
