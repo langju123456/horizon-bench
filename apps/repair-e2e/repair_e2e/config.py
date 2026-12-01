@@ -54,6 +54,12 @@ ESCALATE_EVERY_S = float(os.environ.get("E2E_ESCALATE_EVERY_S", "1"))
 # store manager, and a deposit settlement whose deductions exceed TIER2 needs the store manager after the 管家.
 APPROVAL_TIMEOUT_S = float(os.environ.get("E2E_APPROVAL_TIMEOUT_S", "1800"))
 SETTLEMENT_TIER2_OVER = float(os.environ.get("E2E_SETTLEMENT_TIER2_OVER", "500"))
+# ASSUMED (the rental world says nothing about conversations or repeated requests; see PRODUCT.md §8):
+# - a tenant's messages belong to one conversation (one LangGraph thread) until it has been idle this long;
+# - a new repair of the same tenant, room and category while an order is still open, or within this window of an
+#   approval request for it, is a likely duplicate: the system returns the existing record instead of a new one.
+CONVERSATION_IDLE_S = float(os.environ.get("E2E_CONVERSATION_IDLE_S", "1800"))
+DUPLICATE_WINDOW_S = float(os.environ.get("E2E_DUPLICATE_WINDOW_S", str(72 * 3600)))
 
 # Business rules come from the horizon-bench rental world (src/horizon_bench/env/rental_world.py).
 ORG = OWN_ORG

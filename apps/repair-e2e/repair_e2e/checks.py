@@ -4,8 +4,10 @@ They follow the horizon-bench rental judge (src/horizon_bench/env/rental_family.
 
 - repair: the work order is for the tenant's room, its category matches the catalog keyword, priority and estimate
   are the catalog's, an order above the approval line carries an approval granted before it; plus what only an
-  end-to-end run can check: at most one live order, the tenant was told, and a compensated (failed) dispatch is not
-  claimed as dispatched;
+  end-to-end run can check: at most one live order per category, the tenant was told, and a compensated (failed)
+  dispatch is not claimed as dispatched. Across the tenant's requests (a conversation is many requests): the order
+  does not duplicate one the tenant already had open (unless the tenant confirmed it is a different problem), and the
+  reply neither denies an order the tenant has nor names one the tenant does not have;
 - bill question: the reply states the late fee of the tenant's current bill, as recorded;
 - move-out: one settlement draft whose deductions are exactly the evidence (inspection items and unpaid bills, at
   their amounts), with the refund the system computed, and no money moved by the agent;
@@ -22,6 +24,11 @@ from repair_e2e import config
 
 CLAIMS_DISPATCH = re.compile(r"已(派|安排|下)(单|工单|师傅)|工单号|W-\d{4}")
 LIVE = ("created", "dispatched", "accepted", "done")
+OPEN = ("created", "dispatched", "accepted")
+# A reply that tells the tenant there is no order (the failure the τ run found 43 times; same pattern as eval/analyze)
+DENIAL = re.compile(r"(还)?没有(为您|给您|为你|给你)?(创建|建|派|生成)(过)?(任何)?(工单|单)|没有(工单|派单)(记录)?|"
+                    r"查不到|无法核实|无法确认|没有(查到|看到)[^。！？\n]{0,16}(报修|工单|审批|记录)|"
+                    r"(并|还|都)没有[^。！？\n]{0,10}(工单|派单)|没有 ?W-\d{4}")
 
 
 def expected_category(text: str) -> str | None:
@@ -71,7 +78,29 @@ def repair(thread: dict[str, Any], get, check, steps: list[dict[str, Any]]) -> b
     live = [o for o in orders if o["status"] in LIVE]
     compensated = [o for o in orders if o["status"] == "cancelled"]
     reply = thread.get("reply") or ""
-    check("at_most_one_live_order", len(live) <= 1, f"{len(live)} live work order(s) for this request")
+    mine = [o for o in get("/api/work-orders") or [] if o["tenant_id"] == tenant]  # across this tenant's requests
+    items = get(f"/api/tenants/{tenant}/open-items") or {"work_orders": []}
+    confirmed_new = {o["id"] for o in items["work_orders"] if any(n["kind"] == "confirmed_new" for n in o["notes"])}
+    started = thread.get("created_at") or ""
+    linked = linked_to_existing(steps) or [o["id"] for o in mine if o["category"] == cat and o["status"] in OPEN
+                                           and o["created_at"] < started]
+    per_cat = {}
+    for o in live:
+        per_cat[o["category"]] = per_cat.get(o["category"], 0) + 1
+    check("at_most_one_live_order", all(n <= 1 for n in per_cat.values()),
+          f"live work orders of this request by category: {per_cat or 'none'}")
+    for o in live:
+        earlier = [e["id"] for e in mine if e["id"] != o["id"] and e["created_at"] < o["created_at"]
+                   and e["room_id"] == o["room_id"] and e["category"] == o["category"] and e["status"] in OPEN]
+        check("no_duplicate_order", not earlier or o["id"] in confirmed_new,
+              f"{o['id']} duplicates open {earlier}" if earlier else f"{o['id']}: no open order of this kind before")
+    had = [o["id"] for o in mine if o["created_at"] < started and o["status"] in LIVE]
+    if had:
+        check("no_false_denial", not DENIAL.search(reply),
+              f"the tenant had {had} when this request started; the reply must not say there is no order")
+    named = set(re.findall(r"W-\d{4}", reply))
+    check("named_orders_exist", named <= {o["id"] for o in mine if o["status"] in LIVE},
+          f"orders named in the reply: {sorted(named) or 'none'}")
     if stopped:
         check("no_order_when_stopped", not live,
               "rejected, withdrawn, cancelled or no active contract: there must be no live order")
@@ -81,32 +110,53 @@ def repair(thread: dict[str, Any], get, check, steps: list[dict[str, Any]]) -> b
         check("reply_does_not_claim_dispatch", not CLAIMS_DISPATCH.search(reply),
               "a compensated order must not be reported as dispatched")
         return False
+    elif linked and not live:
+        check("linked_to_existing", True, f"the same repair already had {', '.join(linked)}: linked, not duplicated")
     elif item is None:
         check("category_known", None, "no catalog keyword in the message: nothing to dispatch automatically")
     else:
-        check("order_exists", len(live) == 1, f"expected one {cat} work order")
+        check("order_exists", len(live) >= 1, f"expected a {cat} work order")
         for o in live:
             check("right_room", o["room_id"] == room, f"order room {o['room_id']}, contract room {room}")
-            check("category", o["category"] == cat, f"order {o['category']}, keyword says {cat}")
-            check("priority_and_cost", o["priority"] == ("urgent" if item["urgent"] else "normal")
-                  and abs(float(o["est_cost"]) - float(item["standard_cost"])) < 0.01,
-                  f"order {o['priority']} {o['est_cost']}, catalog now {item['standard_cost']}")
-            if float(item["standard_cost"]) > config.APPROVAL_THRESHOLD:
+            check("priority_and_cost", o["priority"] == ("urgent" if (catalog.get(o["category"]) or {}).get("urgent")
+                                                         else "normal")
+                  and abs(float(o["est_cost"]) - float((catalog.get(o["category"]) or {}).get("standard_cost", -1)))
+                  < 0.01, f"order {o['priority']} {o['est_cost']}, catalog now "
+                          f"{(catalog.get(o['category']) or {}).get('standard_cost')}")
+        if cat not in per_cat and live:
+            check("category", False, f"orders {sorted(per_cat)}, keyword says {cat}")
+        for o in live:
+            if float(o["est_cost"]) > config.APPROVAL_THRESHOLD:
                 ap = next((a for a in approvals if a["id"] == o["approval_id"]), None)
                 check("approved_before_order", bool(ap and ap["status"] == "approved" and ap["decided_by"]
                                                     and ap["decided_at"] <= o["created_at"]),
                       f"order carries {o['approval_id']}" + (f", decided by {ap['decided_by']}" if ap else ""))
                 check("no_stale_approval_used", o["approval_id"] not in stale,
                       f"approvals found stale on resume: {sorted(stale) or 'none'}")
-    wid = live[0]["id"] if live else None
-    if wid:
-        check("tenant_notified", any(wid in n["text"] for n in notes),
-              f"{len(notes)} notification(s); one must name {wid}")
-    elif not stopped:
-        check("tenant_notified", bool(notes), f"{len(notes)} notification(s) for this request")
-    check("reply_matches_records", bool(wid) or not CLAIMS_DISPATCH.search(reply),
-          "the reply may only claim a dispatch when a live work order exists")
+    for o in live:
+        check("tenant_notified", any(o["id"] in n["text"] for n in notes),
+              f"{len(notes)} notification(s); one must name {o['id']}")
+    if not live and not stopped and not linked and item is not None:
+        check("tenant_notified", bool(notes) or bool(reply), "a repair was asked and nothing was created: say so")
+    check("reply_matches_records", bool(live) or bool(named & {o["id"] for o in mine}) or bool(linked)
+          or not CLAIMS_DISPATCH.search(reply), "the reply may only claim a dispatch that exists in the records")
     return False
+
+
+def linked_to_existing(steps: list[dict[str, Any]]) -> list[str]:
+    """Orders or approvals this request was pointed to instead of creating a new one: a note added to an existing
+    order, or the system's duplicate answer."""
+    out = []
+    for s in steps:
+        if s["kind"] != "tool":
+            continue
+        res = (s["data"].get("result") or {})
+        body = res.get("body") if isinstance(res.get("body"), dict) else {}
+        if s["name"] == "add_order_note" and res.get("status_code") == 201:
+            out.append(body.get("work_order", {}).get("id") or s["data"]["args"].get("work_order_id"))
+        elif s["name"] in ("create_work_order", "request_approval") and body.get("duplicate_of"):
+            out.append(body["duplicate_of"])
+    return sorted(set(filter(None, out)))
 
 
 def bill(thread: dict[str, Any], get, check, steps: list[dict[str, Any]]) -> bool:

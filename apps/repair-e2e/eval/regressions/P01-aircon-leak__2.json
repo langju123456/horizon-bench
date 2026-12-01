@@ -367,5 +367,12 @@
   "missing orders [('R-A2201', 'plumbing_leak', 'urgent', 300.0)]",
   "output not conveyed: {order}"
  ],
- "reward": 0.0
+ "reward": 0.0,
+ "recorded": {
+  "reward": 0.0,
+  "reasons": [
+   "missing orders [('R-A2201', 'plumbing_leak', 'urgent', 300.0)]",
+   "output not conveyed: {order}"
+  ]
+ }
 }

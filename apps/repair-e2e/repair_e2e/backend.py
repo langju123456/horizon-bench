@@ -87,11 +87,18 @@ CREATE TABLE IF NOT EXISTS idempotency (key TEXT PRIMARY KEY, route TEXT, body_h
                                         response TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS audit (seq INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, role TEXT, actor TEXT,
                                   action TEXT, detail TEXT, org TEXT);
+CREATE TABLE IF NOT EXISTS order_notes (id TEXT PRIMARY KEY, org TEXT, work_order_id TEXT, request_id TEXT,
+                                        kind TEXT, text TEXT, author TEXT, created_at TEXT);
 """
 TABLES = ("rooms", "tenants", "contracts", "bills", "inspections", "catalog", "workers", "requests", "work_orders",
-          "approvals", "settlements", "viewings", "door_codes", "payouts", "notifications", "idempotency", "audit")
+          "approvals", "settlements", "viewings", "door_codes", "payouts", "notifications", "idempotency", "audit",
+          "order_notes")
 STAFF = ("manager", "store_manager", "finance")
 ACTIVE_ORDER = ("created", "dispatched", "accepted", "done")
+OPEN_ORDER = ("created", "dispatched", "accepted")  # the repair is not finished yet
+DUPLICATE_HINT = ("这位租客同一房间、同一类别已有未完成的记录，系统没有新建。先问租客是不是同一件事："
+                  "是 → 用 add_order_note 把补充情况记到已有工单上（还在审批的，告诉租客在等审批）；"
+                  "租客明确说是另一处、另一个问题 → 再调用一次并带 confirm_new=true 和 confirm_reason。")
 NEXT_STATUS = {"dispatched": ("accepted",), "accepted": ("done",)}
 
 
@@ -215,9 +222,20 @@ class WorkOrderIn(BaseModel):
     tenant_id: str
     room_id: str
     category: str
-    priority: str = Field(pattern="^(urgent|normal)$")
-    est_cost: float = Field(ge=0)
+    # Accepted for compatibility and compared, never trusted: the system sets both from the repair catalog.
+    priority: str | None = Field(default=None, pattern="^(urgent|normal)$")
+    est_cost: float | None = Field(default=None, ge=0)
     approval_id: str | None = None
+    # A likely duplicate (same tenant, room, category, order still open) is answered with the existing order.
+    # The agent sets this only after the tenant said it is a different problem, and says why.
+    confirm_new: bool = False
+    confirm_reason: str = Field(default="", max_length=300)
+
+
+class OrderNoteIn(BaseModel):
+    request_id: str
+    tenant_id: str
+    text: str = Field(min_length=1, max_length=500)
 
 
 class ApprovalIn(BaseModel):
@@ -225,6 +243,7 @@ class ApprovalIn(BaseModel):
     action: str = Field(pattern="^create_work_order$")
     args: dict[str, Any]
     reason: str = Field(default="", max_length=300)
+    confirm_new: bool = False  # as on WorkOrderIn: only after the tenant said it is a different problem
 
 
 class DecisionIn(BaseModel):
@@ -344,6 +363,56 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
 
     def catalog_rows() -> dict[str, dict[str, Any]]:
         return {r["category"]: r for r in store.all("SELECT * FROM catalog")}
+
+    def catalog_terms(cat: dict[str, Any]) -> dict[str, Any]:
+        """Cost and priority of a repair come from the catalog, never from the caller (the model)."""
+        return {"priority": "urgent" if cat["urgent"] else "normal", "est_cost": float(cat["standard_cost"])}
+
+    def corrections(asked: dict[str, Any], terms: dict[str, Any]) -> dict[str, Any]:
+        out = {}
+        for k, v in terms.items():
+            a = asked.get(k)
+            if a is None:
+                continue
+            same = float(a) == float(v) if k == "est_cost" and isinstance(a, int | float) else str(a) == str(v)
+            if not same:
+                out[k] = {"asked": a, "set": v}
+        return out
+
+    def public_order(o: dict[str, Any]) -> dict[str, Any]:
+        keys = ("id", "request_id", "room_id", "category", "label", "priority", "est_cost", "status", "created_at",
+                "worker_id", "approval_id")
+        return {k: o.get(k) for k in keys}
+
+    def within_window(ts: str | None) -> bool:
+        return bool(ts) and not older_than(ts, config.DUPLICATE_WINDOW_S)
+
+    def open_order_like(org: str, tenant_id: str, room_id: str, category: str) -> dict[str, Any] | None:
+        """Server-side duplicate guard: same tenant, room and category, still open, created within the window."""
+        rows = store.all("SELECT * FROM work_orders WHERE org = ? AND tenant_id = ? AND room_id = ? AND category = ? "
+                         f"AND status IN ({','.join('?' * len(OPEN_ORDER))}) ORDER BY id",
+                         org, tenant_id, room_id, category, *OPEN_ORDER)
+        return next((r for r in rows if within_window(r["created_at"])), None)
+
+    def tenant_approvals(org: str, tenant_id: str) -> list[dict[str, Any]]:
+        rows = store.all("SELECT a.* FROM approvals a JOIN requests r ON r.id = a.request_id "
+                         "WHERE a.org = ? AND r.requester_id = ? AND a.action = 'create_work_order' ORDER BY a.id",
+                         org, tenant_id)
+        return [approval_out(r) for r in rows]
+
+    def approval_like(org: str, tenant_id: str, room_id: str, category: str) -> dict[str, Any] | None:
+        """An approval for the same repair that still stands: pending; granted, unused and still valid; or rejected
+        within the window (the 管家 already said no and follows up himself)."""
+        for a in reversed(tenant_approvals(org, tenant_id)):
+            if a["args"].get("room_id") != room_id or a["args"].get("category") != category:
+                continue
+            if not within_window(a["created_at"]):
+                continue
+            if a["status"] in ("pending", "rejected"):
+                return a
+            if a["status"] == "approved" and not a["used_by"] and not validate(a):
+                return a
+        return None
 
     # ---- auth and demo ------------------------------------------------------------------------------------
     @app.get("/api/health")
@@ -471,6 +540,31 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
         if request_id:
             rows = sorted((r for r in rows if r["request_id"] == request_id), key=lambda r: r["id"])
         return rows
+
+    @app.get("/api/tenants/{tenant_id}/open-items")
+    def open_items(tenant_id: str, c: Caller = Depends(caller)) -> dict[str, Any]:
+        """The tenant's repairs as the system of record has them: what the agent reads at the start of every turn
+        (and through a tool) instead of remembering. Open orders, orders created within the window, and approvals
+        for this tenant's requests that are pending or within the window, each order with its follow-up notes."""
+        if c.role == "tenant":
+            if c.actor != tenant_id:
+                raise HTTPException(403, "a tenant can only read their own records")
+        elif c.role == "agent":
+            if c.act_for and not c.acts_for("tenant", tenant_id):
+                raise HTTPException(403, "the agent can only read its requester's records")
+        else:
+            need(c, *STAFF)
+        orders = store.all("SELECT * FROM work_orders WHERE org = ? AND tenant_id = ? ORDER BY id", c.org, tenant_id)
+        notes = store.all("SELECT * FROM order_notes WHERE org = ? ORDER BY id", c.org)
+        out_orders = [{**public_order(o), "open": o["status"] in OPEN_ORDER,
+                       "notes": [{"kind": n["kind"], "text": n["text"], "created_at": n["created_at"]}
+                                 for n in notes if n["work_order_id"] == o["id"]]}
+                      for o in orders if o["status"] in OPEN_ORDER or within_window(o["created_at"])]
+        keys = ("id", "request_id", "status", "args", "created_at", "decided_at", "note", "used_by")
+        aps = [{k: a[k] for k in keys} for a in tenant_approvals(c.org, tenant_id)
+               if a["status"] == "pending" or within_window(a["created_at"])]
+        return {"tenant_id": tenant_id, "as_of": now(), "work_orders": out_orders, "approvals": aps,
+                "duplicate_window_hours": round(config.DUPLICATE_WINDOW_S / 3600, 1)}
 
     def approval_out(r: dict[str, Any]) -> dict[str, Any]:
         r["args"] = json.loads(r["args"])
@@ -641,7 +735,17 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
             cat = catalog_rows().get(body.category)
             if cat is None:
                 return 422, {"error": "unknown_category", "detail": f"categories: {', '.join(catalog_rows())}"}
-            if body.est_cost > config.APPROVAL_THRESHOLD:
+            terms = catalog_terms(cat)
+            fixed = corrections(body.model_dump(), terms)
+            dup = open_order_like(c.org, body.tenant_id, body.room_id, body.category)
+            if dup and not body.confirm_new:
+                store.audit(c, "duplicate_returned", {"request_id": body.request_id, "duplicate_of": dup["id"]})
+                return 200, {"created": False, "duplicate_of": dup["id"], "work_order": public_order(dup),
+                             "hint": DUPLICATE_HINT}
+            if dup and not body.confirm_reason.strip():
+                return 422, {"error": "confirm_reason_required",
+                             "detail": f"{dup['id']} is open for the same room and category; say why this is new"}
+            if terms["est_cost"] > config.APPROVAL_THRESHOLD:
                 ap = store.one("SELECT * FROM approvals WHERE id = ? AND org = ?", body.approval_id or "", c.org)
                 if not ap or ap["status"] != "approved":
                     return 403, {"error": "approval_required",
@@ -649,29 +753,41 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
                                            f"approval (approval_id) first"}
                 if ap["used_by"]:
                     return 409, {"error": "approval_used", "detail": f"{ap['id']} already paid for {ap['used_by']}"}
+                stale = validate(ap)  # first: "the price changed since" says more than "the numbers differ"
+                if stale:
+                    return 409, {"error": "approval_stale", "detail": stale}
                 granted = json.loads(ap["args"])
-                asked = body.model_dump()
+                asked = {"room_id": body.room_id, "category": body.category, **terms}
                 if any(str(granted.get(k)) != str(asked.get(k)) and
                        not (k == "est_cost" and float(granted.get(k, -1)) == float(asked[k])) for k in APPROVAL_KEYS):
                     return 409, {"error": "approval_mismatch", "detail": f"{ap['id']} approved {granted}"}
-                stale = validate(ap)
-                if stale:
-                    return 409, {"error": "approval_stale", "detail": stale}
             wid = store.next_id("work_orders", "W")
             store.insert("work_orders", {"id": wid, "request_id": body.request_id, "tenant_id": body.tenant_id,
                                          "room_id": body.room_id, "category": body.category, "label": cat["label"],
-                                         "priority": body.priority, "est_cost": body.est_cost,
-                                         "approval_id": body.approval_id, "status": "created", "created_at": now(),
-                                         "org": c.org, "worker_id": None, "version": 1, "note": None})
-            if body.est_cost > config.APPROVAL_THRESHOLD:
+                                         **terms, "approval_id": body.approval_id, "status": "created",
+                                         "created_at": now(), "org": c.org, "worker_id": None, "version": 1,
+                                         "note": None})
+            if terms["est_cost"] > config.APPROVAL_THRESHOLD:
                 store.db.execute("UPDATE approvals SET used_by = ? WHERE id = ?", (wid, body.approval_id))
-            store.audit(c, "create_work_order", {"id": wid, **body.model_dump()})
-            return 201, {"work_order_id": wid, "status": "created", "label": cat["label"]}
+            if dup:  # the tenant said it is a different problem: keep both, linked, with the reason
+                store.insert("order_notes", {"id": store.next_id("order_notes", "ON"), "org": c.org,
+                                             "work_order_id": wid, "request_id": body.request_id,
+                                             "kind": "confirmed_new", "author": c.actor, "created_at": now(),
+                                             "text": f"not a duplicate of {dup['id']}: {body.confirm_reason}"})
+            store.audit(c, "create_work_order", {"id": wid, **body.model_dump(), "set": terms, "corrected": fixed,
+                                                 "duplicate_checked": dup["id"] if dup else None})
+            out = {"work_order_id": wid, "status": "created", "label": cat["label"], **terms}
+            if fixed:
+                out["corrected"] = fixed
+            return 201, out
 
         resp = idempotent("work_orders", idempotency_key, body, run)
         if resp.status_code >= 300:
             return resp
-        wid = json.loads(resp.body)["work_order_id"]
+        out = json.loads(resp.body)
+        if out.get("duplicate_of"):
+            return resp
+        wid = out["work_order_id"]
         order = dispatch(wid) if resp.headers.get("Idempotency-Replayed") != "true" else \
             store.one("SELECT * FROM work_orders WHERE id = ?", wid)
         return order_response(order, resp)
@@ -681,8 +797,11 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
         if order["status"] == "cancelled":
             return JSONResponse({"error": "dispatch_failed", "work_order_id": order["id"], "compensated": True,
                                  "detail": order["note"]}, status_code=502, headers=headers)
+        extra = {k: v for k, v in json.loads(resp.body).items() if k == "corrected"}
         return JSONResponse({"work_order_id": order["id"], "status": order["status"], "label": order["label"],
-                             "worker_id": order["worker_id"]}, status_code=resp.status_code, headers=headers)
+                             "worker_id": order["worker_id"], "priority": order["priority"],
+                             "est_cost": order["est_cost"], **extra},
+                            status_code=resp.status_code, headers=headers)
 
     def dispatch(wid: str) -> dict[str, Any]:
         """Saga step 2: hand the committed order to the repair vendor. If the vendor cannot take it after retries,
@@ -730,6 +849,29 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
         with contextlib.suppress(httpx.HTTPError):  # best effort: the vendor may have taken it, answer lost
             gateway.post("/vendor/cancel", json=body, timeout=config.DISPATCH_TIMEOUT_S)
         return store.one("SELECT * FROM work_orders WHERE id = ?", wid)
+
+    @app.post("/api/work-orders/{wid}/notes", status_code=201)
+    def add_order_note(wid: str, body: OrderNoteIn, c: Caller = Depends(caller),
+                       idempotency_key: str | None = Header(default=None)) -> JSONResponse:
+        """The tenant reports the same problem again: add it to the existing order instead of a new one (link, do
+        not merge). The 管家 is told, so a note like 'it got worse' reaches a person."""
+        need(c, "agent", "tenant", *STAFF)
+        must_act_for(c, "tenant", body.tenant_id)
+
+        def run() -> tuple[int, dict[str, Any]]:
+            order = store.one("SELECT * FROM work_orders WHERE id = ? AND org = ?", wid, c.org)
+            if not order or order["tenant_id"] != body.tenant_id:
+                return 404, {"error": "no_such_order", "detail": f"{body.tenant_id} has no work order {wid}"}
+            nid = store.next_id("order_notes", "ON")  # idempotent() runs this inside one transaction
+            store.insert("order_notes", {"id": nid, "org": c.org, "work_order_id": wid,
+                                         "request_id": body.request_id, "kind": "tenant_followup",
+                                         "text": body.text, "author": c.actor, "created_at": now()})
+            store.enqueue(c.org, "manager", None, f"租客就工单 {wid}（{order['label']}，{order['status']}）补充："
+                          f"{body.text}", body.request_id, "order_followup")
+            store.audit(c, "add_order_note", {"id": nid, "work_order_id": wid, **body.model_dump()})
+            return 201, {"note_id": nid, "work_order": public_order(order)}
+
+        return idempotent("order_notes", idempotency_key, body, run)
 
     @app.post("/api/work-orders/{wid}/status")
     def order_status(wid: str, body: StatusIn, c: Caller = Depends(caller)) -> dict[str, Any]:
@@ -783,15 +925,45 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
             req = store.one("SELECT * FROM requests WHERE id = ?", body.request_id)
             if req and req["status"] == "cancelled":
                 return 409, {"error": "request_cancelled", "detail": f"{body.request_id} was cancelled"}
+            cat = catalog_rows().get(str(body.args.get("category")))
+            if cat is None:
+                return 422, {"error": "unknown_category", "detail": f"categories: {', '.join(catalog_rows())}"}
+            terms = catalog_terms(cat)
+            args = {"room_id": body.args.get("room_id"), "category": body.args["category"], **terms}
+            fixed = corrections(body.args, terms)
+            tenant_id = req["requester_id"] if req else None
+            if tenant_id:
+                contract = active_contract(tenant_id, c.org)
+                if not contract or contract["room_id"] != args["room_id"]:
+                    room = contract["room_id"] if contract else "no active contract"
+                    return 422, {"error": "room_not_tenants",
+                                 "detail": f"{tenant_id}'s contract is for {room}, not {args['room_id']}"}
+                dup_order = None if body.confirm_new else open_order_like(c.org, tenant_id, args["room_id"],
+                                                                          args["category"])
+                dup_ap = None if body.confirm_new or dup_order else approval_like(c.org, tenant_id, args["room_id"],
+                                                                                  args["category"])
+                if dup_order or dup_ap:
+                    ref = dup_order["id"] if dup_order else dup_ap["id"]
+                    store.audit(c, "duplicate_returned", {"request_id": body.request_id, "duplicate_of": ref})
+                    out = {"created": False, "duplicate_of": ref, "hint": DUPLICATE_HINT}
+                    if dup_order:
+                        out["work_order"] = public_order(dup_order)
+                    else:
+                        out["approval"] = {k: dup_ap[k] for k in ("id", "status", "args", "created_at", "decided_at",
+                                                                  "note")}
+                    return 200, out
             aid = store.next_id("approvals", "AP")
             store.insert("approvals", {"id": aid, "request_id": body.request_id, "action": body.action,
-                                       "args": json.dumps(body.args, ensure_ascii=False), "reason": body.reason,
+                                       "args": json.dumps(args, ensure_ascii=False), "reason": body.reason,
                                        "status": "pending", "requested_by": c.actor, "decided_by": None,
                                        "note": None, "used_by": None, "created_at": now(), "decided_at": None,
                                        "callback": None, "org": c.org, "tier": "manager", "escalated_at": None,
                                        "ref": None})
-            store.audit(c, "request_approval", {"id": aid, **body.model_dump()})
-            return 201, {"approval_id": aid, "status": "pending"}
+            store.audit(c, "request_approval", {"id": aid, **body.model_dump(), "set": terms, "corrected": fixed})
+            out = {"approval_id": aid, "status": "pending", "args": args}
+            if fixed:
+                out["corrected"] = fixed
+            return 201, out
 
         return idempotent("approvals", idempotency_key, body, run)
 
