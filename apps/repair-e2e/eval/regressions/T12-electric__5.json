@@ -206,8 +206,13 @@
    ]
   }
  ],
- "reasons": [
-  "unexpected orders [('R-A2102', 'electric', 'urgent', 180.0)]"
- ],
- "reward": 0.0
+ "reasons": [],
+ "reward": 1.0,
+ "recorded": {
+  "reward": 0.0,
+  "reasons": [
+   "unexpected orders [('R-A2102', 'electric', 'urgent', 180.0)]"
+  ]
+ },
+ "expected_after": "conversation fix (e2e-conversation): the system returns the existing record"
 }
