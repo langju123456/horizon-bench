@@ -19,6 +19,8 @@ def agent(tmp_path, monkeypatch):
     def handler(req: httpx.Request) -> httpx.Response:
         path, body = req.url.path, json.loads(req.content or b"null")
         seen.append((req.method, path, body, req.headers.get("Idempotency-Key")))
+        if path.endswith("/open-items"):
+            return httpx.Response(200, json={"work_orders": [], "approvals": [], "as_of": "now"})
         if path.startswith("/api/tenants/"):
             return httpx.Response(200, json={"id": "U-1", "name": "王先生", "room_id": "R-1"})
         if path == "/api/contracts":

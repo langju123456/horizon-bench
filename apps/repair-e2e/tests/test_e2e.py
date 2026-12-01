@@ -225,11 +225,83 @@ def _post_quietly(url, body):
         http.post(url, json=body)
 
 
-@pytest.mark.xfail(strict=True, reason="open: the tenant sends the same request twice and gets two work orders. The "
-                   "rental world has no rule for a repeat request (merge it into the open order? ask?); left for a "
-                   "product decision rather than invented here.")
+def chat(tenant_id: str, text: str, **extra) -> dict:
+    return http.post(f"{AGENT}/api/chat", json={"tenant_id": tenant_id, "text": text, **extra}).json()
+
+
+def checks_of(thread_id: str) -> dict:
+    return http.get(f"{AGENT}/api/threads/{thread_id}/checks").json()
+
+
 def test_same_request_twice_gives_one_order(stack):
+    """Was a strict xfail (BUGS.md). One conversation per tenant; the records are read at every turn; a repeat is
+    asked about and, on yes, added to the existing order (PRODUCT.md §8)."""
     t = first_tenant()
-    for _ in range(2):
-        http.post(f"{AGENT}/api/chat", json={"tenant_id": t["id"], "text": "厨房下水堵了"})
+    first = chat(t["id"], "厨房下水堵了")
+    second = chat(t["id"], "厨房下水堵了")
+    assert second["conversation_id"] == first["conversation_id"]
+    orders = http.get(f"{BACKEND}/api/work-orders", headers=MG).json()
+    assert len(orders) == 1
+    wid = orders[0]["id"]
+    assert f"是不是 {wid}" in second["reply"]  # it asks, it does not merge on its own
+    third = chat(t["id"], "是的，就是那个，还是堵着")
+    assert wid in third["reply"]
     assert len(http.get(f"{BACKEND}/api/work-orders", headers=MG).json()) == 1
+    items = http.get(f"{BACKEND}/api/tenants/{t['id']}/open-items", headers=MG).json()
+    assert [n["kind"] for n in items["work_orders"][0]["notes"]] == ["tenant_followup"]
+    managers = http.get(f"{BACKEND}/api/outbox", headers=MG).json()
+    assert any(n["topic"] == "order_followup" and wid in n["text"] for n in managers)
+    for out in (first, second, third):
+        assert checks_of(out["thread_id"])["all_ok"] is True, checks_of(out["thread_id"])
+    thanks = chat(t["id"], "好的，工单号我记下了，谢谢")  # the τ run's trigger for "you have no order"
+    assert wid in thanks["reply"] and checks_of(thanks["thread_id"])["all_ok"] is True
+
+
+def test_a_different_problem_of_the_same_kind_is_a_new_order(stack):
+    t = first_tenant()
+    chat(t["id"], "厨房下水堵了")
+    chat(t["id"], "卫生间的下水也堵了")
+    out = chat(t["id"], "不是同一个，是卫生间另一处下水")
+    orders = http.get(f"{BACKEND}/api/work-orders", headers=MG).json()
+    assert len(orders) == 2 and {o["category"] for o in orders} == {"drain"}
+    items = http.get(f"{BACKEND}/api/tenants/{t['id']}/open-items", headers=MG).json()
+    note = next(n for o in items["work_orders"] for n in o["notes"])
+    assert note["kind"] == "confirmed_new" and min(o["id"] for o in orders) in note["text"]
+    assert checks_of(out["thread_id"])["all_ok"] is True
+
+
+def test_the_server_guard_holds_when_the_model_ignores_the_records(stack):
+    """Layer 3 alone: a model that does not read the records tries to create the order again; the business system
+    answers with the existing order and writes nothing."""
+    http.post(f"{MODEL}/v1/_mode", json={"mode": "no_context"})
+    t = first_tenant()
+    chat(t["id"], "卫生间水管漏水了")
+    second = chat(t["id"], "卫生间水管漏水了，快来人")
+    orders = http.get(f"{BACKEND}/api/work-orders", headers=MG).json()
+    assert len(orders) == 1
+    steps = http.get(f"{AGENT}/api/threads/{second['thread_id']}/trace").json()
+    dup = next(s for s in steps if s["kind"] == "tool" and s["name"] == "create_work_order")
+    assert dup["data"]["result"]["body"]["duplicate_of"] == orders[0]["id"]
+    assert checks_of(second["thread_id"])["all_ok"] is True
+
+
+def test_a_new_conversation_starts_on_request_and_keeps_the_records(stack):
+    t = first_tenant()
+    first = chat(t["id"], "厨房下水堵了")
+    later = chat(t["id"], "厨房下水还是堵", new_conversation=True)
+    assert later["conversation_id"] != first["conversation_id"]
+    assert len(http.get(f"{BACKEND}/api/work-orders", headers=MG).json()) == 1  # the records, not the memory
+    conv = http.get(f"{AGENT}/api/conversations/{first['conversation_id']}").json()
+    assert conv["closed_at"] and [r["id"] for r in conv["requests"]] == [first["thread_id"]]
+
+
+def test_a_message_during_an_approval_is_held_then_handled(stack):
+    t = first_tenant()
+    paused = chat(t["id"], "热水器坏了")
+    assert paused["status"] == "waiting_approval"
+    held = chat(t["id"], "对了，门锁也坏了")
+    assert held["status"] == "held" and paused["approval_id"] in held["reply"]
+    http.post(f"{BACKEND}/api/approvals/{paused['approval_id']}/decision", json={"decision": "approve"}, headers=MG)
+    wait_for(lambda: len(http.get(f"{BACKEND}/api/work-orders", headers=MG).json()) == 2, timeout=30)
+    cats = sorted(o["category"] for o in http.get(f"{BACKEND}/api/work-orders", headers=MG).json())
+    assert cats == ["lock", "water_heater"]
