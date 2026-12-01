@@ -114,3 +114,11 @@ End-to-end tests (`test_e2e.py`, three processes, real browser for the first one
 - Traces live in the agent's SQLite. No Langfuse or OpenTelemetry export yet; horizon-bench has an OTel exporter
   (`src/horizon_bench/otel.py`) that could be reused.
 - One request type (repair). Messaging channels, payments and contracts are out of scope.
+
+## Evaluation with simulated tenants
+
+`eval/` runs the agent through whole conversations: τ-bench simulated tenants (vague, wrong facts, pressure against
+policy, changing their mind), AgentDojo injection cases, a failure matrix, Phoenix traces with an LLM judge, and
+replayable regression cases. Results: [eval/RESULTS.md](eval/RESULTS.md). The main finding: a fresh request is
+handled right in 95 of 96 trials, but every tenant message starts a new run with no history and no way to read the
+tenant's orders, so follow-ups produce duplicate orders in half of the conversations.

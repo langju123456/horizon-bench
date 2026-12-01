@@ -42,7 +42,14 @@ def _ns(ts: str) -> int:
 
 
 def load(path: str) -> list[dict[str, Any]]:
-    rows = [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+    import gzip
+
+    if path.endswith(".gz"):
+        with gzip.open(path, "rt") as fh:
+            text = fh.read()
+    else:
+        text = Path(path).read_text()
+    rows = [json.loads(line) for line in text.splitlines() if line.strip()]
     return [r for r in rows if r.get("reward") is not None]
 
 

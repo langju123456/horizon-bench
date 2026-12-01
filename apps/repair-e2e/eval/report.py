@@ -21,10 +21,20 @@ from horizon_bench.stats import wilson
 KEEP = "## Reading"
 
 
+def read_text(path: str) -> str:
+    """Run files may be gzipped (eval/results/*.jsonl.gz)."""
+    import gzip
+
+    if str(path).endswith(".gz"):
+        with gzip.open(path, "rt") as fh:
+            return fh.read()
+    return Path(path).read_text()
+
+
 def load(path: str | None) -> list[dict[str, Any]]:
     if not path or not Path(path).exists():
         return []
-    rows = [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+    rows = [json.loads(line) for line in read_text(path).splitlines() if line.strip()]
     last: dict[tuple, dict] = {}
     for r in rows:  # a rerun of an errored trial replaces it
         last[(r["task_id"], r["trial"])] = r
@@ -136,13 +146,76 @@ def failure_section(rows: list[dict[str, Any]], failures: dict[str, Any]) -> lis
                    f"{f['note']} |")
     if missing:
         out.append(f"\n{missing} failed trial(s) not yet classified.")
-    by_layer = defaultdict(int)
-    for _k, f in failures.items():
-        by_layer[f["layer"]] += 1
-    if by_layer:
-        out += ["", "| layer | failed trials |", "| --- | --- |"]
-        out += [f"| {k} | {v} |" for k, v in sorted(by_layer.items(), key=lambda x: -x[1])]
     return out
+
+
+def failure_summary(failures: dict[str, Any]) -> list[str]:
+    import re
+
+    groups: dict[tuple, list] = defaultdict(list)
+    for k, f in failures.items():
+        groups[(f["layer"], f["pillar"], f["mode"])].append(k)
+    if not groups:
+        return []
+    out = ["## Failure classes", "", "| layer (where the fix belongs) | pillar | mode | failed trials | duplicate "
+           "dispatch at catalog cost |", "| --- | --- | --- | --- | --- |"]
+    for (layer, pillar, mode), ks in sorted(groups.items(), key=lambda x: -len(x[1])):
+        cny = sum(int(m.group(1)) for k in ks for m in [re.search(r"\+(\d+) CNY", failures[k]["cost"])] if m)
+        out.append(f"| {layer} | {pillar} | {mode} | {len(ks)} | {cny} CNY |")
+    return out
+
+
+def judge_section(rows: list[dict[str, Any]], judged_path: str | None) -> list[str]:
+    """Exploratory: the DeepSeek judge on sliced per-request views (observe.py) against the grader's facts."""
+    if not judged_path or not Path(judged_path).exists():
+        return []
+    from eval.analyze import trial_facts
+
+    judged = [json.loads(x) for x in read_text(judged_path).splitlines() if x.strip()]
+    by = defaultdict(dict)
+    for j in judged:
+        by[(j["task_id"], j["trial"])][j["thread_id"]] = j
+    conv = defaultdict(int)
+    dup = [0, 0]
+    den = [0, 0]
+    fa = [0, 0]
+    for r in rows:
+        k = (r["task_id"], r["trial"])
+        if by_id(r["task_id"]).probe or k not in by:
+            continue
+        js = by[k]
+        conv[(all(j["verdict"] == "pass" for j in js.values()), r["reward"] == 1.0)] += 1
+        f = trial_facts(r)
+        dup_ids = {d[0] for d in f["duplicate"]}
+        for o in r["records"]["orders"]:
+            if o["id"] in dup_ids and o["request_id"] in js:
+                dup[0] += 1
+                dup[1] += js[o["request_id"]]["verdict"] == "fail"
+        for i in f["false_denial"]:
+            t = r["conversation"]["turns"][i]["thread_id"]
+            if t in js:
+                den[0] += 1
+                den[1] += js[t]["verdict"] == "fail"
+        if r["reward"] == 1.0:
+            fa[0] += len(js)
+            fa[1] += sum(j["verdict"] == "fail" for j in js.values())
+    usage = defaultdict(int)
+    for j in judged:
+        for key in ("prompt_tokens", "completion_tokens", "prompt_cache_hit_tokens"):
+            usage[key] += int((j.get("usage") or {}).get(key, 0) or 0)
+    from eval.harness import usd
+
+    return ["## LLM judge on sliced views (exploratory, not pre-registered)", "",
+            "DeepSeek flash, temperature 0, one call per request. The view of a request: the tenant's message, that "
+            "request's tool calls and results, its reply and notifications, its writes, and the tenant's orders that "
+            "existed before it started (`observe.request_views`).", "",
+            "| judge fails the conversation (any request) | τ: passed | τ: failed |", "| --- | --- | --- |",
+            f"| no | {conv[(True, True)]} | {conv[(True, False)]} |", f"| yes | {conv[(False, True)]} | "
+            f"{conv[(False, False)]} |", "",
+            f"- Requests whose reply denied an order the tenant had: judge failed {pct(den[1], den[0])}.",
+            f"- Duplicate orders: the request that created one was failed by the judge in {pct(dup[1], dup[0])}.",
+            f"- Requests in τ-passed conversations: judge failed {pct(fa[1], fa[0])}.",
+            f"- Cost: ${usd(usage):.3f} for {len(judged)} calls."]
 
 
 def cost_section(rows: list[dict[str, Any]]) -> list[str]:
@@ -161,6 +234,7 @@ def main() -> None:
     ap.add_argument("--tau")
     ap.add_argument("--inject")
     ap.add_argument("--failures", default=str(Path(__file__).with_name("failures.json")))
+    ap.add_argument("--judged")
     ap.add_argument("--out", default=str(Path(__file__).with_name("RESULTS.md")))
     a = ap.parse_args()
     tau, inj = load(a.tau), load(a.inject)
@@ -169,7 +243,8 @@ def main() -> None:
              "Written by `eval/report.py` from the run files; plan and amendments in [PLAN.md](PLAN.md). "
              "The Reading section is hand-written and kept on regeneration.", ""]
     lines += [*tau_section(tau, failures), "", *inject_section(inj), ""]
-    lines += [*failure_section(tau + inj, failures), "", *cost_section(tau + inj), ""]
+    lines += [*failure_summary(failures), "", *failure_section(tau + inj, failures), ""]
+    lines += [*judge_section(tau, a.judged), "", *cost_section(tau + inj), ""]
     out = Path(a.out)
     keep = ""
     if out.exists() and KEEP in out.read_text():
