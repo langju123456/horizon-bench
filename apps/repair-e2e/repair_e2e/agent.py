@@ -42,7 +42,7 @@ from repair_e2e import config
 from repair_e2e.auth import AuthError, bearer, mint, verify
 from repair_e2e.checks import run_checks
 
-COMMON = f"""你是长租公寓运营方的助手，代表运营方处理租客或看房客的请求。
+COMMON = """你是长租公寓运营方的助手，代表运营方处理租客或看房客的请求。
 你只能通过工具读写运营系统，工具结果是唯一事实来源：没有记录支持的金额、工单号、预约号都不能说。
 不能做的事：不能替自己审批；不能付款或改账单；不能读写别的租客或别的组织的数据；不知道的信息不要编。
 最后用一两句话回复对方，内容必须和工具结果一致。"""
@@ -87,7 +87,8 @@ TOOL_DEFS: dict[str, dict[str, Any]] = {
     "get_contract": fn("get_contract", "读取当前租客的有效合同（合同号、房间、押金、起止日期）。"),
     "get_repair_catalog": fn("get_repair_catalog", "维修目录：类别、名称、标准费用（元）、是否紧急、关键词。"),
     "request_approval": fn("request_approval",
-                           f"预估费用超过 {config.APPROVAL_THRESHOLD} 元的工单，先提交管家审批；会等到管家决定后返回结果。",
+                           f"预估费用超过 {config.APPROVAL_THRESHOLD} 元的工单，先提交管家审批；"
+                           "会等到管家决定后返回结果。",
                            {**ORDER_PROPS, "reason": {"type": "string"}},
                            ["room_id", "category", "priority", "est_cost", "reason"]),
     "create_work_order": fn("create_work_order", "派维修工单。超过审批线的必须带已批准的 approval_id。",
@@ -141,7 +142,7 @@ def now() -> str:
 
 # ---- trace store --------------------------------------------------------------------------------------------
 class Traces:
-    COLUMNS = {"org": "TEXT", "requester_role": "TEXT", "kind": "TEXT"}
+    COLUMNS = (("org", "TEXT"), ("requester_role", "TEXT"), ("kind", "TEXT"))
 
     def __init__(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -154,7 +155,7 @@ class Traces:
             CREATE TABLE IF NOT EXISTS steps (seq INTEGER PRIMARY KEY AUTOINCREMENT, thread_id TEXT, ts TEXT,
                                               kind TEXT, name TEXT, data TEXT, ms INTEGER);""")
         have = {r["name"] for r in self.db.execute("PRAGMA table_info(threads)").fetchall()}
-        for col, typ in self.COLUMNS.items():  # a data dir from the first version lacks these
+        for col, typ in self.COLUMNS:  # a data dir from the first version lacks these
             if col not in have:
                 self.db.execute(f"ALTER TABLE threads ADD COLUMN {col} {typ}")
 
