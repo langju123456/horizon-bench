@@ -46,7 +46,7 @@ in and the commit that fixed it.
   stack as ready. The batch then talked to the previous version of the code until it crashed on a bad response.
 - **Why no test caught it earlier:** the test fixtures stop the services themselves; only a second run on a machine
   where a first run had been killed shows it.
-- **Fix:** see the commit after this file's first version. The launcher turns SIGTERM into its normal shutdown, and
+- **Fix:** `ddca160`. The launcher turns SIGTERM into its normal shutdown, and
   ready now means "my child process is alive and is the process answering on the port" (`/api/health` returns the
   pid, compared with the child's pid). A taken port now fails the start with the service's log path.
 
