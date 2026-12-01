@@ -85,6 +85,10 @@ def create_app() -> FastAPI:
     app = FastAPI(title="scripted model")
     app.state.mode = os.environ.get("E2E_FAKE_MODE", "normal")
 
+    @app.get("/api/health")
+    async def health() -> dict[str, Any]:
+        return {"ok": True, "pid": os.getpid()}
+
     @app.post("/v1/_mode")
     async def set_mode(request: Request) -> dict[str, Any]:
         app.state.mode = (await request.json())["mode"]

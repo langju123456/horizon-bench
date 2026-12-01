@@ -17,6 +17,7 @@ Harness rules (code, not prompt):
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import threading
 import time
@@ -390,6 +391,10 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     @app.get("/console")
     def console_page() -> FileResponse:
         return FileResponse(static / "console.html")
+
+    @app.get("/api/health")
+    def health() -> dict[str, Any]:
+        return {"ok": True, "pid": os.getpid()}
 
     @app.get("/api/info")
     def info() -> dict[str, Any]:

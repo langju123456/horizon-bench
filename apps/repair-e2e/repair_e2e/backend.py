@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
 import threading
 import time
@@ -205,7 +206,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     # ---- reads ----------------------------------------------------------------------------------------------
     @app.get("/api/health")
     def health() -> dict[str, Any]:
-        return {"ok": True, "org": config.ORG_NAME}
+        return {"ok": True, "org": config.ORG_NAME, "pid": os.getpid()}
 
     @app.get("/api/repair-catalog")
     def catalog(c: Caller = Depends(caller)) -> list[dict[str, Any]]:
