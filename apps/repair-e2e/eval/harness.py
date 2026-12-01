@@ -19,6 +19,13 @@ from repair_e2e.run import start, stop
 from eval.user_sim import LLMUser, ScriptedUser, is_stop
 
 MG = {"Authorization": f"Bearer {config.MANAGER_TOKEN}"}
+ACTIVE: set[Stack] = set()  # stacks that are up; run.py stops them on exit or on a signal
+
+
+def stop_all() -> None:
+    for s in list(ACTIVE):
+        stop(s.procs)
+        ACTIVE.discard(s)
 MAX_USER_TURNS = 6
 SETTLE_S = 240
 
@@ -37,10 +44,12 @@ class Stack:
     def __enter__(self) -> Stack:
         shutil.rmtree(self.dir, ignore_errors=True)
         self.procs = start(self.dir / "data", self.model, self.ports, log_dir=self.dir / "logs")
+        ACTIVE.add(self)
         return self
 
     def __exit__(self, *exc: object) -> None:
         stop(self.procs)
+        ACTIVE.discard(self)
 
     # business-system fixtures (the test hook a real system would not have: write a record directly)
     def set_tenant_name(self, tenant_id: str, name: str) -> None:
