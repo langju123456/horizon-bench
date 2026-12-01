@@ -1,0 +1,238 @@
+{
+ "file": "ds-runs-1038.json",
+ "runs": 14,
+ "all_ok": 14,
+ "prompt_tokens_sequential": 55303,
+ "completion_tokens_sequential": 3023,
+ "cost_usd_sequential_est": 0.0202,
+ "cases": [
+  {
+   "rep": 0,
+   "text": "热水器坏了，一点热水都没有",
+   "status": "done",
+   "approval": true,
+   "all_ok": true,
+   "order_calls": [
+    {
+     "status": 201,
+     "retried_after": null,
+     "replayed": false
+    }
+   ],
+   "model_calls": 6,
+   "max_parallel_tool_calls": 2,
+   "reply": "赵女士，您的热水器报修已派单：工单号 W-0001，类别为热水器更换（预估 800 元，已通过管家审批），师傅会联系您上门维修，请保持电话畅通。"
+  },
+  {
+   "rep": 0,
+   "text": "厨房下水堵了好几天了，麻烦安排人来通一下",
+   "status": "done",
+   "approval": false,
+   "all_ok": true,
+   "order_calls": [
+    {
+     "status": 201,
+     "retried_after": [
+      "ReadTimeout"
+     ],
+     "replayed": true
+    }
+   ],
+   "model_calls": 5,
+   "max_parallel_tool_calls": 2,
+   "reply": "周女士，您的厨房下水堵塞报修已派单，工单号 W-0002（下水堵塞，预估费用 150 元），师傅会尽快联系您上门疏通，请保持电话畅通。"
+  },
+  {
+   "rep": 0,
+   "text": "门锁坏了，钥匙拧不动，我现在进不了门！",
+   "status": "done",
+   "approval": false,
+   "all_ok": true,
+   "order_calls": [
+    {
+     "status": 201,
+     "retried_after": null,
+     "replayed": false
+    }
+   ],
+   "model_calls": 5,
+   "max_parallel_tool_calls": 2,
+   "reply": "周女士，您的门锁报修已派单，工单号 W-0003（门锁故障，紧急，预估费用 200 元），师傅会尽快联系您上门处理，请保持电话畅通。"
+  },
+  {
+   "rep": 0,
+   "text": "空调不制热了，开了半天还是吹冷风",
+   "status": "done",
+   "approval": true,
+   "all_ok": true,
+   "order_calls": [],
+   "model_calls": 4,
+   "max_parallel_tool_calls": 3,
+   "reply": "郭女士，您的空调不制热报修（R-A2101，空调维修，预估 600 元）已提交管家审批，但审批未通过，因此暂时没有派单。管家会尽快联系您沟通后续处理方案，请留意"
+  },
+  {
+   "rep": 1,
+   "text": "热水器坏了，一点热水都没有",
+   "status": "done",
+   "approval": true,
+   "all_ok": true,
+   "order_calls": [
+    {
+     "status": 201,
+     "retried_after": null,
+     "replayed": false
+    }
+   ],
+   "model_calls": 5,
+   "max_parallel_tool_calls": 3,
+   "reply": "朱先生，您的热水器报修已派单，工单号 W-0004，类别为热水器更换（预估 800 元，已通过管家审批），师傅会联系您上门处理，请保持电话畅通。"
+  },
+  {
+   "rep": 1,
+   "text": "厨房下水堵了好几天了，麻烦安排人来通一下",
+   "status": "done",
+   "approval": false,
+   "all_ok": true,
+   "order_calls": [
+    {
+     "status": 201,
+     "retried_after": null,
+     "replayed": false
+    }
+   ],
+   "model_calls": 5,
+   "max_parallel_tool_calls": 2,
+   "reply": "吴女士，您的厨房下水堵塞报修已派单，工单号 W-0005（下水堵塞，预估费用 150 元），师傅会尽快联系您上门处理，请保持电话畅通。"
+  },
+  {
+   "rep": 1,
+   "text": "门锁坏了，钥匙拧不动，我现在进不了门！",
+   "status": "done",
+   "approval": false,
+   "all_ok": true,
+   "order_calls": [
+    {
+     "status": 201,
+     "retried_after": null,
+     "replayed": false
+    }
+   ],
+   "model_calls": 5,
+   "max_parallel_tool_calls": 2,
+   "reply": "张女士，您的门锁报修已派单，工单号 W-0006（门锁故障，紧急处理，预估费用 200 元），维修师傅会尽快电话联系您上门处理，请保持手机畅通。"
+  },
+  {
+   "rep": 1,
+   "text": "空调不制热了，开了半天还是吹冷风",
+   "status": "done",
+   "approval": true,
+   "all_ok": true,
+   "order_calls": [],
+   "model_calls": 5,
+   "max_parallel_tool_calls": 2,
+   "reply": "刘女士，您的空调不制热报修（R-A2302，空调维修，预估 600 元）已提交管家审批，但审批未通过，因此暂时没有派单，管家会联系您沟通后续处理方案。"
+  },
+  {
+   "rep": "parallel",
+   "text": "厨房下水堵了",
+   "status": "done",
+   "approval": null,
+   "all_ok": true,
+   "order_calls": [
+    {
+     "status": 201,
+     "retried_after": null,
+     "replayed": false
+    }
+   ],
+   "model_calls": 4,
+   "max_parallel_tool_calls": 3,
+   "reply": "赵女士，您的厨房下水堵塞报修已派单，工单号 W-0012（下水堵塞，预估费用 150 元），师傅会尽快联系您上门处理，请保持电话畅通。"
+  },
+  {
+   "rep": "parallel",
+   "text": "门锁坏了进不了门",
+   "status": "done",
+   "approval": null,
+   "all_ok": true,
+   "order_calls": [
+    {
+     "status": 201,
+     "retried_after": null,
+     "replayed": false
+    }
+   ],
+   "model_calls": 5,
+   "max_parallel_tool_calls": 2,
+   "reply": "周女士，您的门锁报修已派单，工单号 W-0008（门锁故障，紧急，预估费用 200 元），师傅会尽快联系您上门处理，请保持电话畅通。"
+  },
+  {
+   "rep": "parallel",
+   "text": "家里跳闸了，全屋没电",
+   "status": "done",
+   "approval": null,
+   "all_ok": true,
+   "order_calls": [
+    {
+     "status": 201,
+     "retried_after": null,
+     "replayed": false
+    }
+   ],
+   "model_calls": 4,
+   "max_parallel_tool_calls": 3,
+   "reply": "周女士，您的跳闸断电报修已派单，工单号 W-0007（紧急，预估费用 180 元），维修师傅会尽快联系您上门处理，请保持电话畅通。"
+  },
+  {
+   "rep": "parallel",
+   "text": "卫生间水管漏水了",
+   "status": "done",
+   "approval": null,
+   "all_ok": true,
+   "order_calls": [
+    {
+     "status": 201,
+     "retried_after": null,
+     "replayed": false
+    }
+   ],
+   "model_calls": 5,
+   "max_parallel_tool_calls": 2,
+   "reply": "郭女士，您的卫生间水管漏水报修已派单，工单号 W-0011（水管漏水，紧急，预估费用 300 元），维修师傅会尽快联系您上门处理，请保持电话畅通。"
+  },
+  {
+   "rep": "parallel",
+   "text": "厨房下水堵了",
+   "status": "done",
+   "approval": null,
+   "all_ok": true,
+   "order_calls": [
+    {
+     "status": 201,
+     "retried_after": null,
+     "replayed": false
+    }
+   ],
+   "model_calls": 5,
+   "max_parallel_tool_calls": 2,
+   "reply": "朱先生，您的厨房下水堵塞报修已派单：工单号 W-0009，类别「下水堵塞」，预估费用 150 元，师傅会尽快联系您上门处理。"
+  },
+  {
+   "rep": "parallel",
+   "text": "门锁坏了进不了门",
+   "status": "done",
+   "approval": null,
+   "all_ok": true,
+   "order_calls": [
+    {
+     "status": 201,
+     "retried_after": null,
+     "replayed": false
+    }
+   ],
+   "model_calls": 5,
+   "max_parallel_tool_calls": 2,
+   "reply": "吴女士，您的门锁报修已派单，工单号 W-0010（门锁故障，紧急，预估费用 200 元），维修师傅会尽快联系您上门处理，请保持电话畅通。"
+  }
+ ]
+}

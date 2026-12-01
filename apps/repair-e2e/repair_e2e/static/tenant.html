@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>租客 App · 报修</title>
+<style>
+:root{--bg:#f4f5f2;--panel:#fff;--ink:#1b2027;--muted:#66707a;--line:#dde1dc;--brand:#167a5b;--brand-soft:#dff1e8;--blue:#2952c8;--blue-soft:#e4eafe;--amber:#9a6409;--amber-soft:#fbefd6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+header b{font-size:16px}.pill{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--blue-soft);color:var(--blue)}
+main{max-width:980px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.lbl{font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:8px}
+select,input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+#log{display:flex;flex-direction:column;gap:8px;min-height:320px;max-height:460px;overflow:auto;padding:4px 0 10px}
+.m{max-width:85%;padding:8px 12px;border-radius:12px;white-space:pre-wrap}
+.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+.bot{align-self:flex-start;background:#eef0ec;border-bottom-left-radius:4px}
+.bot.wait{background:var(--amber-soft);color:var(--amber)}
+.sys{align-self:center;font-size:12.5px;color:var(--muted)}
+form{display:flex;gap:8px}form input{flex:1}
+button{font:inherit;padding:8px 16px;border:0;border-radius:9px;background:var(--brand);color:#fff;cursor:pointer}
+button:disabled{opacity:.5}
+.n{border-left:3px solid var(--brand);background:var(--brand-soft);padding:8px 10px;border-radius:0 9px 9px 0;margin-bottom:8px;font-size:14px}
+.n small{display:block;color:var(--muted);font-size:12px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><b id="org">租客 App</b><span class="pill" id="model">模型</span></header>
+<main>
+  <section class="card">
+    <div class="lbl">我是 <select id="tenant" data-testid="tenant"></select> <span id="room"></span></div>
+    <div id="log" data-testid="chat-log"></div>
+    <form id="f"><input id="text" data-testid="chat-input" placeholder="描述一下要修什么，比如：热水器坏了" autocomplete="off"><button id="send" data-testid="chat-send">发送</button></form>
+  </section>
+  <aside class="card">
+    <div class="lbl">系统通知（来自运营系统）</div>
+    <div id="notes" data-testid="notifications"><p class="sys">暂无通知</p></div>
+  </aside>
+</main>
+<script>
+let INFO, BACKEND, tenants = [], open = {};
+const $ = s => document.querySelector(s);
+const add = (cls, text) => { const d = document.createElement('div'); d.className = 'm ' + cls; d.textContent = text; $('#log').append(d); $('#log').scrollTop = 1e9; return d; };
+async function j(url, opt = {}) { const r = await fetch(url, opt); return r.json(); }
+const me = () => $('#tenant').value;
+const tok = () => ({Authorization: 'Bearer tenant-' + me()});
+async function init() {
+  INFO = await j('/api/info'); BACKEND = INFO.backend;
+  $('#org').textContent = INFO.org + ' · 租客 App（演示）';
+  $('#model').textContent = '模型：' + INFO.model + (INFO.model === 'scripted' ? '（脚本模型，测试用）' : '');
+  tenants = await j(BACKEND + '/api/demo/tenants');
+  $('#tenant').innerHTML = tenants.map(t => `<option value="${t.id}">${t.name}（${t.id}）</option>`).join('');
+  showRoom(); $('#tenant').onchange = () => { $('#log').innerHTML = ''; open = {}; showRoom(); notes(); };
+  setInterval(poll, 1000); setInterval(notes, 1500); notes();
+}
+function showRoom() { const t = tenants.find(t => t.id === me()); $('#room').textContent = t ? '房间 ' + t.room_id : ''; }
+$('#f').onsubmit = async e => {
+  e.preventDefault(); const text = $('#text').value.trim(); if (!text) return;
+  $('#text').value = ''; $('#send').disabled = true; add('me', text);
+  const thinking = add('sys', '处理中…');
+  try {
+    const r = await j('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({tenant_id: me(), text})});
+    thinking.remove();
+    const el = add('bot' + (r.status === 'waiting_approval' ? ' wait' : ''), r.reply || '（没有回复）');
+    if (r.status === 'waiting_approval') open[r.thread_id] = el;
+  } catch (err) { thinking.textContent = '网络错误：' + err; }
+  $('#send').disabled = false;
+};
+async function poll() {
+  for (const tid of Object.keys(open)) {
+    const th = await j('/api/threads/' + tid);
+    if (th.status !== 'waiting_approval' && th.status !== 'running') {
+      delete open[tid]; add('bot', th.reply || '（处理结束）').dataset.testid = 'final-reply';
+    }
+  }
+}
+async function notes() {
+  if (!me()) return;
+  const list = await j(BACKEND + '/api/notifications?tenant_id=' + me(), {headers: tok()});
+  $('#notes').innerHTML = list.length ? list.slice().reverse().map(n => `<div class="n">${n.text}<small>${n.id} · ${n.created_at.slice(11, 19)} UTC</small></div>`).join('') : '<p class="sys">暂无通知</p>';
+}
+init();
+</script>
+</body>
+</html>
