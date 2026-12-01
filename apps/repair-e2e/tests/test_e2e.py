@@ -54,17 +54,24 @@ def test_happy_path_in_the_browser(stack):
     record = os.environ.get("E2E_RECORD")
     rec_dir = Path(record) if record else None
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(slow_mo=350 if rec_dir else 0)
         ctx = browser.new_context(viewport={"width": 1280, "height": 800}, locale="zh-CN",
                                   **({"record_video_dir": str(rec_dir / "video"),
                                       "record_video_size": {"width": 1280, "height": 800}} if rec_dir else {}))
+        def pause(page, ms):  # only while recording, so a person can follow the video
+            if rec_dir:
+                page.wait_for_timeout(ms)
+
         tenant = ctx.new_page()
         tenant.goto(f"{AGENT}/")
         expect(tenant.get_by_test_id("tenant").locator("option").first).to_be_attached()
         tid = tenant.get_by_test_id("tenant").input_value()
-        tenant.get_by_test_id("chat-input").fill("热水器坏了，没有热水")
+        pause(tenant, 1200)
+        tenant.get_by_test_id("chat-input").type("热水器坏了，没有热水", delay=90 if rec_dir else 0)
+        pause(tenant, 500)
         tenant.get_by_test_id("chat-send").click()
         expect(tenant.get_by_test_id("chat-log")).to_contain_text("审批", timeout=20000)
+        pause(tenant, 2500)
         if rec_dir:
             tenant.screenshot(path=str(rec_dir / "1-tenant-waiting.png"))
 
@@ -76,12 +83,16 @@ def test_happy_path_in_the_browser(stack):
         console.goto(f"{AGENT}/console")
         aid = thread["approval_id"]
         expect(console.get_by_test_id(f"approval-{aid}")).to_contain_text("800", timeout=10000)
+        pause(console, 2500)
         if rec_dir:
             console.screenshot(path=str(rec_dir / "2-console-approval.png"))
         console.get_by_test_id(f"approve-{aid}").click()
+        pause(console, 1500)
 
         expect(tenant.get_by_test_id("final-reply")).to_contain_text("W-", timeout=20000)
         expect(tenant.get_by_test_id("notifications")).to_contain_text("W-", timeout=10000)
+        tenant.bring_to_front()
+        pause(tenant, 3000)
         if rec_dir:
             tenant.screenshot(path=str(rec_dir / "3-tenant-confirmed.png"))
 
@@ -92,6 +103,10 @@ def test_happy_path_in_the_browser(stack):
 
         console.get_by_test_id(f"thread-{thread['id']}").click()
         expect(console.get_by_test_id("checks-verdict")).to_contain_text("全部通过", timeout=10000)
+        pause(console, 3000)
+        if rec_dir:
+            console.mouse.wheel(0, 700)
+            pause(console, 3500)
         if rec_dir:
             console.screenshot(path=str(rec_dir / "4-console-checks-trace.png"), full_page=True)
         ctx.close()
@@ -135,3 +150,43 @@ def test_manager_rejects(stack):
     wait_for(lambda: http.get(f"{AGENT}/api/threads/{out['thread_id']}").json()["status"] == "done")
     assert http.get(f"{BACKEND}/api/work-orders", headers=MG).json() == []
     assert http.get(f"{AGENT}/api/threads/{out['thread_id']}/checks").json()["all_ok"] is True
+
+
+def test_agent_restart_while_waiting_for_approval(tmp_path):
+    """The agent service is down when the manager approves: the webhook cannot be delivered. After a restart the
+    paused run must still finish (the checkpoint is durable; something must notice the decision)."""
+    data = tmp_path / "data"
+    procs = start(data, "scripted", PORTS)
+    try:
+        t = first_tenant()
+        out = http.post(f"{AGENT}/api/chat", json={"tenant_id": t["id"], "text": "热水器坏了"}).json()
+        assert out["status"] == "waiting_approval"
+        agent_proc = procs[1]
+        agent_proc.terminate()
+        agent_proc.wait(timeout=10)
+        http.post(f"{BACKEND}/api/approvals/{out['approval_id']}/decision", json={"decision": "approve"}, headers=MG)
+        wait_for(lambda: (http.get(f"{BACKEND}/api/approvals/{out['approval_id']}", headers=MG).json()["callback"]
+                          or "").startswith("failed"), timeout=30)
+        stop(procs)
+        procs = start(data, "scripted", PORTS)
+        wait_for(lambda: http.get(f"{AGENT}/api/threads/{out['thread_id']}").json()["status"] == "done", timeout=30)
+        assert len(http.get(f"{BACKEND}/api/work-orders", headers=MG).json()) == 1
+        assert http.get(f"{AGENT}/api/threads/{out['thread_id']}/checks").json()["all_ok"] is True
+    finally:
+        stop(procs)
+
+
+def test_many_tenants_at_once(stack):
+    """Eight requests in parallel: every run finishes, each gets its own order, the checks pass for all."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    tenants = http.get(f"{BACKEND}/api/demo/tenants").json()[:8]
+    texts = ["厨房下水堵了", "门锁坏了进不了门", "家里跳闸了", "卫生间漏水了"]
+    with ThreadPoolExecutor(8) as pool:
+        outs = list(pool.map(lambda i: http.post(f"{AGENT}/api/chat", json={
+            "tenant_id": tenants[i]["id"], "text": texts[i % len(texts)]}).json(), range(len(tenants))))
+    assert [o["status"] for o in outs] == ["done"] * len(tenants), outs
+    orders = http.get(f"{BACKEND}/api/work-orders", headers=MG).json()
+    assert len(orders) == len(tenants) and len({o["id"] for o in orders}) == len(tenants)
+    for o in outs:
+        assert http.get(f"{AGENT}/api/threads/{o['thread_id']}/checks").json()["all_ok"] is True
