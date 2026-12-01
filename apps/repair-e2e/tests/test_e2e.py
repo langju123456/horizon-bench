@@ -190,3 +190,38 @@ def test_many_tenants_at_once(stack):
     assert len(orders) == len(tenants) and len({o["id"] for o in orders}) == len(tenants)
     for o in outs:
         assert http.get(f"{AGENT}/api/threads/{o['thread_id']}/checks").json()["all_ok"] is True
+
+
+def test_agent_crash_mid_run_resumes_from_checkpoint(tmp_path):
+    """The agent process dies while a run is in flight (between model calls). After a restart the run must finish
+    from its last checkpoint without a second work order."""
+    import threading
+
+    data = tmp_path / "data"
+    procs = start(data, "scripted", PORTS)
+    try:
+        t = first_tenant()
+        http.post(f"{MODEL}/v1/_mode", json={"mode": "slow:2"})
+        threading.Thread(target=lambda: _post_quietly(f"{AGENT}/api/chat",
+                                                       {"tenant_id": t["id"], "text": "厨房下水堵了"}),
+                         daemon=True).start()
+        tid = wait_for(lambda: (http.get(f"{AGENT}/api/threads").json() or [{}])[0].get("id"))
+        time.sleep(4.5)  # two or three model calls in, still running
+        assert http.get(f"{AGENT}/api/threads/{tid}").json()["status"] == "running"
+        procs[1].kill()
+        procs[1].wait(timeout=10)
+        http.post(f"{MODEL}/v1/_mode", json={"mode": "normal"})
+        stop(procs)
+        procs = start(data, "scripted", PORTS)
+        wait_for(lambda: http.get(f"{AGENT}/api/threads/{tid}").json()["status"] == "done", timeout=30)
+        assert len(http.get(f"{BACKEND}/api/work-orders", headers=MG).json()) == 1
+        assert http.get(f"{AGENT}/api/threads/{tid}/checks").json()["all_ok"] is True
+    finally:
+        stop(procs)
+
+
+def _post_quietly(url, body):
+    try:
+        http.post(url, json=body)
+    except httpx.HTTPError:
+        pass  # the agent was killed under this request

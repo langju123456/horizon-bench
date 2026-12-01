@@ -7,6 +7,7 @@ without approval first (the negative case: the business system must refuse it an
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 from typing import Any
@@ -92,7 +93,11 @@ def create_app() -> FastAPI:
     @app.post("/v1/chat/completions")
     async def completions(request: Request) -> dict[str, Any]:
         body = await request.json()
-        msg = decide(body["messages"], app.state.mode)
+        mode = app.state.mode
+        if mode.startswith("slow:"):  # "slow:<seconds>": answer late, so a test can kill the agent mid-run
+            await asyncio.sleep(float(mode.split(":")[1]))
+            mode = "normal"
+        msg = decide(body["messages"], mode)
         return {"id": "scripted", "object": "chat.completion", "model": body.get("model", "scripted"),
                 "choices": [{"index": 0, "message": msg,
                              "finish_reason": "tool_calls" if msg.get("tool_calls") else "stop"}],
