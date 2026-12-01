@@ -118,6 +118,19 @@ Same models, same seeds, paired.
   weak from weaker: Qwen3-8B completes 6/80 locally (5/80 on SiliconFlow) against Flash's 71/84.
   [sft-loop](reports/sft-loop/README.md)
 
+## 5. End to end: one repair request through real services
+
+- **[apps/repair-e2e](apps/repair-e2e/README.md)** connects the rental family's repair rules to a working chain.
+  - Tenant chat page → LangGraph agent → FastAPI business system → manager approval → tenant notification →
+    online checks.
+  - Three processes talk HTTP: idempotency keys on every write, and a durable approval pause (`interrupt` + SQLite
+    checkpoints).
+  - Browser E2E tests cover the happy path, a refused unapproved order, a lost answer after commit, a rejection, an
+    agent restart during the approval wait, an agent crash mid-run, and eight tenants at once.
+  - DeepSeek: 22 requests on the Mac, all checks passed.
+  - The E2E runs caught four bugs the segment tests could not see. Each is listed with its failing-test and fix
+    commits in [BUGS.md](apps/repair-e2e/BUGS.md).
+
 ## Task families
 
 | Family | What the agent does | What decides a pass |
@@ -156,6 +169,7 @@ reports/             every experiment: pre-registered plan, raw results, compari
 docs/findings.md     full results and method notes
 docs/zh/             Chinese notes per topic
 tests/               pytest suite
+apps/repair-e2e/     end-to-end repair chain: business system, agent service, pages, E2E tests
 ```
 
 ## License

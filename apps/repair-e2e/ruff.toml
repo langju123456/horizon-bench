@@ -1,0 +1,5 @@
+extend = "../../pyproject.toml"
+
+[lint]
+# FastAPI's dependency injection is written as Depends(...) defaults by design.
+extend-ignore = ["B008"]
