@@ -23,7 +23,8 @@ from eval.tasks import CATALOG, by_id
 from horizon_bench.stats import wilson
 
 DENIAL = re.compile(r"(还)?没有(为您|给您|为你|给你)?(创建|建|派|生成)(过)?(任何)?(工单|单)|没有(工单|派单)(记录)?|"
-                    r"查不到|无法核实|没有(查到|看到)(您|你)?(的|之前的|已提交的|名下)?(报修|工单)|没有 ?W-\d{4}")
+                    r"查不到|无法核实|无法确认|没有(查到|看到)[^。！？\n]{0,16}(报修|工单|审批|记录)|"
+                    r"(并|还|都)没有[^。！？\n]{0,10}(工单|派单)|没有 ?W-\d{4}")
 
 
 def trial_facts(r: dict[str, Any]) -> dict[str, Any]:
@@ -67,7 +68,10 @@ def trial_facts(r: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> None:
-    with open(sys.argv[1]) as fh:
+    import gzip
+
+    opener = gzip.open if sys.argv[1].endswith(".gz") else open
+    with opener(sys.argv[1], "rt") as fh:
         rows = [json.loads(line) for line in fh if line.strip()]
     rows = [r for r in rows if r.get("reward") is not None]
     facts = [trial_facts(r) for r in rows]
