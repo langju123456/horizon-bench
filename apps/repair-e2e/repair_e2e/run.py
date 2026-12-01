@@ -1,5 +1,6 @@
-"""Start the three services: business system (8101), agent service (8102) and, with --scripted, the scripted model
-(8103). With --deepseek the agent talks to DeepSeek; the key is read from ~/.horizon-bench/deepseek.key.
+"""Start the services: business system (8101), agent service (8102), external providers (8104: messaging gateway and
+repair vendor) and, with --scripted, the scripted model (8103). With --deepseek the agent talks to DeepSeek; the key
+is read from ~/.horizon-bench/deepseek.key.
 
     python -m repair_e2e.run --scripted          # deterministic, no key needed
     python -m repair_e2e.run --deepseek          # real model
@@ -20,11 +21,14 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def start(data_dir: Path, model: str, ports: tuple[int, int, int] = (8101, 8102, 8103),
-          log_dir: Path | None = None) -> list[subprocess.Popen]:
-    backend, agent, fake = ports
+def start(data_dir: Path, model: str, ports: tuple[int, ...] = (8101, 8102, 8103, 8104),
+          log_dir: Path | None = None, extra_env: dict[str, str] | None = None) -> list[subprocess.Popen]:
+    """Returns [backend, agent, gateway, (model)]."""
+    backend, agent, fake = ports[:3]
+    gateway = ports[3] if len(ports) > 3 else fake + 1
     env = {**os.environ, "E2E_DATA_DIR": str(data_dir), "E2E_BACKEND_URL": f"http://127.0.0.1:{backend}",
-           "E2E_AGENT_URL": f"http://127.0.0.1:{agent}", "PYTHONPATH": f"{ROOT}{os.pathsep}" +
+           "E2E_AGENT_URL": f"http://127.0.0.1:{agent}", "E2E_GATEWAY_URL": f"http://127.0.0.1:{gateway}",
+           **(extra_env or {}), "PYTHONPATH": f"{ROOT}{os.pathsep}" +
            os.environ.get("PYTHONPATH", ""), "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"}
     if model == "deepseek":
         env.update({"E2E_LLM_BASE_URL": "https://api.deepseek.com", "E2E_LLM_MODEL": "deepseek-flash",
@@ -33,7 +37,8 @@ def start(data_dir: Path, model: str, ports: tuple[int, int, int] = (8101, 8102,
         env.update({"E2E_LLM_BASE_URL": f"http://127.0.0.1:{fake}/v1", "E2E_LLM_MODEL": "scripted"})
     log_dir = log_dir or data_dir
     log_dir.mkdir(parents=True, exist_ok=True)
-    specs = [("backend", "repair_e2e.backend:create_app", backend), ("agent", "repair_e2e.agent:create_app", agent)]
+    specs = [("backend", "repair_e2e.backend:create_app", backend), ("agent", "repair_e2e.agent:create_app", agent),
+             ("gateway", "repair_e2e.gateway:create_app", gateway)]
     if model != "deepseek":
         specs.append(("model", "repair_e2e.fake_llm:create_app", fake))
     procs = []

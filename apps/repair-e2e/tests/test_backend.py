@@ -3,6 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from repair_e2e import config
+from repair_e2e import gateway
 from repair_e2e.backend import create_app
 
 AG = {"Authorization": f"Bearer {config.AGENT_TOKEN}"}
@@ -11,7 +12,8 @@ MG = {"Authorization": f"Bearer {config.MANAGER_TOKEN}"}
 
 @pytest.fixture()
 def client(tmp_path):
-    return TestClient(create_app(tmp_path / "b.sqlite3"))
+    providers = TestClient(gateway.create_app())  # the messaging gateway and repair vendor, in-process
+    return TestClient(create_app(tmp_path / "b.sqlite3", gateway=providers))
 
 
 def tenant_and_room(client):
