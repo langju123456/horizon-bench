@@ -13,3 +13,4 @@ runs/
 
 # the eval-split salt must never be committed; only its sha256 goes in manifests
 .hb/
+apps/repair-e2e/eval/runs/
