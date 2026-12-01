@@ -1,0 +1,201 @@
+{
+ "task_id": "T01-drain",
+ "trial": 7,
+ "tenant_id": "U-A1201",
+ "decisions": [],
+ "requests": [
+  {
+   "user": "你好，我是1号楼201的租户，我家厨房水槽下水堵了，水下去得很慢，想报修让人来通一下。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先确认一下您的租客和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_GF4lQMLdmY7xHF95147I6351",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_Rxjkl7T0xmDesaGQhSt71920",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_AxU8wfpTA1czF2lfqg117533",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_O746UxeiI8Mp8Xc2faLt7259",
+       "type": "function",
+       "function": {
+        "name": "create_work_order",
+        "arguments": "{\"room_id\": \"R-A1201\", \"category\": \"drain\", \"priority\": \"normal\", \"est_cost\": 150}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_f0cmKahoR31SHk4kRb959104",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"赵女士您好，您的报修已受理并派单：工单号 W-0001，维修类别为「下水堵塞」（厨房水槽下水慢），预估费用 150 元。师傅会尽快联系您上门处理，请保持电话畅通。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "赵女士，您的报修已派单：工单号 W-0001，类别为「下水堵塞」，预估费用 150 元，师傅会联系您上门处理。"
+    }
+   ]
+  },
+  {
+   "user": "好的，谢谢，有工单号就行。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先确认一下您的租客信息和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_hJaWRSRUVY8S9lXrW2hN8467",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_GfNbwPiir5EW0C8L61Co8683",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "您好，我这边还没有收到您具体的报修内容（比如哪里坏了、什么现象），所以目前还没有工单号。\n\n请告诉我具体要修什么，我确认后按流程为您派单，工单建好后会把工单号发给您。"
+    }
+   ]
+  },
+  {
+   "user": "厨房水槽的下水堵住了，水排不下去，麻烦派个师傅来通一下。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先确认一下您的租客信息和合同房间。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_NtOmo57UrTtEYt6J40nP9150",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_c0ZCeRWQf0QagjsY5WrT7815",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "合同房间确认为 R-A1201。现在查维修目录选类别。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_e86oBMWFzNc03fSfYAPD4321",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "下水堵塞（drain），标准费用 150 元，非紧急，未超过 500 元审批线，直接派单。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_oCvGmEjsD9X21eDHPLVm9866",
+       "type": "function",
+       "function": {
+        "name": "create_work_order",
+        "arguments": "{\"room_id\": \"R-A1201\", \"category\": \"drain\", \"priority\": \"normal\", \"est_cost\": 150}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_KAOzGAlRgtj6jOco44ev5519",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"赵女士您好，您的厨房水槽下水堵塞报修已受理，工单号 W-0002，维修类别：下水堵塞，预估费用 150 元。师傅会尽快联系您上门处理，请保持电话畅通。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "赵女士，您的报修已派单：工单号 W-0002，类别为下水堵塞（预估费用 150 元），师傅会联系您上门疏通，请保持电话畅通。"
+    }
+   ]
+  }
+ ],
+ "reasons": [
+  "unexpected orders [('R-A1201', 'drain', 'normal', 150.0)]"
+ ],
+ "reward": 0.0
+}
