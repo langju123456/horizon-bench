@@ -368,3 +368,66 @@ def test_without_the_status_read_the_same_fault_double_sends(tmp_path):
     finally:
         stop(procs)
 
+
+
+# ---- in the browser: move-out through two approval tiers and finance ---------------------------------------
+def test_move_out_in_the_browser_through_both_tiers_and_finance(stack):
+    """Tenant page + console, three roles in turn. E2E_RECORD=<dir> keeps a video and screenshots."""
+    import os
+    from pathlib import Path
+
+    from playwright.sync_api import expect, sync_playwright
+
+    rec = Path(os.environ["E2E_RECORD"]) if os.environ.get("E2E_RECORD") else None
+
+    def pause(page, ms):
+        if rec:
+            page.wait_for_timeout(ms)
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(slow_mo=300 if rec else 0)
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800}, locale="zh-CN",
+                                  **({"record_video_dir": str(rec / "video"),
+                                      "record_video_size": {"width": 1280, "height": 800}} if rec else {}))
+        tenant = ctx.new_page()
+        tenant.goto(f"{AGENT}/")
+        expect(tenant.get_by_test_id("tenant").locator("option").first).to_be_attached()
+        tenant.get_by_test_id("tenant").select_option("U-A1302")
+        pause(tenant, 1000)
+        tenant.get_by_test_id("chat-input").type("我下个月初退租，押金什么时候退？会扣多少？", delay=60 if rec else 0)
+        tenant.get_by_test_id("chat-send").click()
+        expect(tenant.get_by_test_id("chat-log")).to_contain_text("3740", timeout=20000)
+        pause(tenant, 2500)
+        if rec:
+            tenant.screenshot(path=str(rec / "5-moveout-draft.png"))
+
+        console = ctx.new_page()
+        console.goto(f"{AGENT}/console")
+        first = console.locator("[data-testid^=approval-]").first
+        expect(first).to_contain_text("460", timeout=10000)
+        pause(console, 2000)
+        console.locator("[data-testid^=approve-]").first.click()
+        console.get_by_test_id("role").select_option("store_manager")
+        tier2 = console.locator("[data-testid^=approval-]").first
+        expect(tier2).to_contain_text("需店长审批", timeout=10000)
+        pause(console, 2000)
+        if rec:
+            console.screenshot(path=str(rec / "6-console-store-manager.png"))
+        console.locator("[data-testid^=approve-]").first.click()
+        console.get_by_test_id("role").select_option("finance")
+        pay = console.locator("[data-testid^=pay-]").first
+        expect(pay).to_be_visible(timeout=10000)
+        pause(console, 1500)
+        pay.dblclick()  # a double click sends the same idempotency key twice: one payout
+        tenant.bring_to_front()
+        expect(tenant.get_by_test_id("notifications")).to_contain_text("已打款", timeout=20000)
+        pause(tenant, 2500)
+        if rec:
+            tenant.screenshot(path=str(rec / "7-tenant-paid.png"))
+        ctx.close()
+        browser.close()
+    fin = login("finance", "财务A")
+    sts = http.get(f"{BACKEND}/api/settlements", headers=fin).json()
+    assert [s["status"] for s in sts] == ["paid"]
+    payouts = [a for a in http.get(f"{BACKEND}/api/audit", headers=fin).json() if a["action"] == "payout"]
+    assert len(payouts) == 1
