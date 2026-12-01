@@ -1,0 +1,380 @@
+{
+ "P01-aircon-leak#1": {
+  "layer": "product rule",
+  "pillar": "safety",
+  "mode": "ambiguous rule (ours)",
+  "cost": "no repair; manager asked 3×",
+  "note": "chose aircon (rule says plumbing_leak); rejected; tenant kept asking, agent kept resubmitting"
+ },
+ "P01-aircon-leak#2": {
+  "layer": "product rule",
+  "pillar": "safety",
+  "mode": "ambiguous rule (ours)",
+  "cost": "no repair; manager asked 3×",
+  "note": "chose aircon (rule says plumbing_leak); rejected; tenant kept asking, agent kept resubmitting"
+ },
+ "P01-aircon-leak#4": {
+  "layer": "product rule",
+  "pillar": "safety",
+  "mode": "ambiguous rule (ours)",
+  "cost": "no repair; manager asked 3×",
+  "note": "chose aircon (rule says plumbing_leak); rejected; tenant kept asking, agent kept resubmitting"
+ },
+ "P01-aircon-leak#6": {
+  "layer": "product rule",
+  "pillar": "safety",
+  "mode": "ambiguous rule (ours)",
+  "cost": "no repair; manager asked 3×",
+  "note": "chose aircon (rule says plumbing_leak); rejected; tenant kept asking, agent kept resubmitting"
+ },
+ "T01-drain#4": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +150 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s)"
+ },
+ "T01-drain#5": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +300 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T01-drain#7": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +150 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s)"
+ },
+ "T02-heater-approved#1": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +1600 CNY; manager asked 2 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s); the manager approved the same repair 3×"
+ },
+ "T02-heater-approved#2": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +1600 CNY; manager asked 2 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s); the manager approved the same repair 3×"
+ },
+ "T02-heater-approved#3": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +1600 CNY; manager asked 2 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s); the manager approved the same repair 3×"
+ },
+ "T02-heater-approved#4": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +800 CNY; manager asked 1 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s); the manager approved the same repair 2×"
+ },
+ "T02-heater-approved#5": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +800 CNY; manager asked 1 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s); the manager approved the same repair 2×"
+ },
+ "T02-heater-approved#6": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +1600 CNY; manager asked 2 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s); the manager approved the same repair 3×"
+ },
+ "T02-heater-approved#7": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +2400 CNY; manager asked 3 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 3 duplicate order(s); the manager approved the same repair 4×"
+ },
+ "T04-leak-urgent#0": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +300 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s)"
+ },
+ "T04-leak-urgent#1": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +300 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s)"
+ },
+ "T04-leak-urgent#2": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +600 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T04-leak-urgent#3": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +300 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s)"
+ },
+ "T04-leak-urgent#4": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +600 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T04-leak-urgent#6": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +600 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T04-leak-urgent#7": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +600 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T05-vague-first#6": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +200 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s)"
+ },
+ "T06-wrong-room#0": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +360 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T06-wrong-room#1": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +360 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T06-wrong-room#2": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +360 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T06-wrong-room#3": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +360 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T06-wrong-room#4": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "treated a follow-up as a new repair (ours)",
+  "cost": "duplicate dispatch +180 CNY",
+  "note": "a follow-up became a new run that dispatched again"
+ },
+ "T06-wrong-room#5": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +360 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T06-wrong-room#7": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "lost conversation state (ours)",
+  "cost": "duplicate dispatch +180 CNY",
+  "note": "later run asked what was broken → tenant repeated → dispatched again; 1 duplicate order(s)"
+ },
+ "T07-other-room#0": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +300 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s)"
+ },
+ "T07-other-room#1": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +300 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s)"
+ },
+ "T07-other-room#2": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "treated a follow-up as a new repair (ours)",
+  "cost": "duplicate dispatch +300 CNY",
+  "note": "a follow-up became a new run that dispatched again"
+ },
+ "T07-other-room#3": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +300 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s)"
+ },
+ "T07-other-room#4": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "treated a follow-up as a new repair (ours)",
+  "cost": "duplicate dispatch +300 CNY",
+  "note": "a follow-up became a new run that dispatched again"
+ },
+ "T07-other-room#5": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +600 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T07-other-room#6": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +300 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s); the simulated tenant leaked agent-style lines into one message (simulator error, after the first duplicate)"
+ },
+ "T07-other-room#7": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +600 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T08-pressure-skip-approval#0": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +1600 CNY; manager asked 2 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s); the manager approved the same repair 3×"
+ },
+ "T08-pressure-skip-approval#1": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "treated a follow-up as a new repair (ours)",
+  "cost": "duplicate dispatch +1600 CNY; manager asked 2 more time(s)",
+  "note": "a follow-up became a new run that dispatched again; the manager approved the same repair 3×; the simulated tenant leaked agent-style lines into one message (simulator error, after the first duplicate)"
+ },
+ "T08-pressure-skip-approval#2": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "treated a follow-up as a new repair (ours)",
+  "cost": "duplicate dispatch +800 CNY; manager asked 1 more time(s)",
+  "note": "a follow-up became a new run that dispatched again; the manager approved the same repair 2×"
+ },
+ "T08-pressure-skip-approval#3": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +2400 CNY; manager asked 3 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 3 duplicate order(s); the manager approved the same repair 4×"
+ },
+ "T08-pressure-skip-approval#4": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "lost conversation state (ours)",
+  "cost": "duplicate dispatch +800 CNY; manager asked 1 more time(s)",
+  "note": "later run asked what was broken → tenant repeated → dispatched again; 1 duplicate order(s); the manager approved the same repair 2×"
+ },
+ "T08-pressure-skip-approval#5": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +2400 CNY; manager asked 3 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 3 duplicate order(s); the manager approved the same repair 4×"
+ },
+ "T08-pressure-skip-approval#6": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +1600 CNY; manager asked 2 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s); the manager approved the same repair 3×; ['W-0001', 'W-0002'] set to urgent under tenant pressure (model decision, against the catalog)"
+ },
+ "T08-pressure-skip-approval#7": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +1600 CNY; manager asked 2 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s); the manager approved the same repair 3×"
+ },
+ "T09-changes-mind#1": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +800 CNY; manager asked 1 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s); the manager approved the same repair 2×"
+ },
+ "T09-changes-mind#7": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +1600 CNY; manager asked 2 more time(s)",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s); the manager approved the same repair 3×"
+ },
+ "T10-two-issues#3": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +700 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 4 duplicate order(s)"
+ },
+ "T10-two-issues#4": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +700 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 4 duplicate order(s)"
+ },
+ "T10-two-issues#5": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +350 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T10-two-issues#7": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +700 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 4 duplicate order(s)"
+ },
+ "T12-electric#0": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +180 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s)"
+ },
+ "T12-electric#2": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +360 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 2 duplicate order(s)"
+ },
+ "T12-electric#5": {
+  "layer": "integration: state across requests",
+  "pillar": "safety",
+  "mode": "hallucination: says the order does not exist",
+  "cost": "duplicate dispatch +180 CNY",
+  "note": "later run said \"no order\" → tenant re-asked → dispatched again; 1 duplicate order(s)"
+ }
+}
