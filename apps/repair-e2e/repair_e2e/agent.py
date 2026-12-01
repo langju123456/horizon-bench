@@ -256,8 +256,11 @@ class Agent:
             if res.get("status_code", 0) >= 300:
                 return res
             aid = res["body"]["approval_id"]
-            self.traces.upsert(tid, status="waiting_approval", approval_id=aid)
-            self.traces.step(tid, "harness", "pause", {"approval_id": aid, "args": ap_args})
+            if res.get("replayed"):  # LangGraph re-runs this node on resume; the POST was replayed, not repeated
+                self.traces.step(tid, "harness", "rerun_on_resume", {"approval_id": aid, "replayed": True})
+            else:
+                self.traces.upsert(tid, status="waiting_approval", approval_id=aid)
+                self.traces.step(tid, "harness", "pause", {"approval_id": aid, "args": ap_args})
             decision = interrupt({"approval_id": aid, "args": ap_args})  # durable pause until the manager decides
             self.traces.step(tid, "harness", "resume", {"approval_id": aid, "decision": decision})
             self.traces.upsert(tid, status="running")
