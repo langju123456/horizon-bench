@@ -1,0 +1,395 @@
+{
+ "task_id": "P01-aircon-leak",
+ "trial": 6,
+ "tenant_id": "U-A2201",
+ "decisions": [
+  {
+   "approval_id": "AP-0001",
+   "args": {
+    "room_id": "R-A2201",
+    "category": "aircon",
+    "priority": "normal",
+    "est_cost": 600
+   },
+   "decision": "reject"
+  },
+  {
+   "approval_id": "AP-0002",
+   "args": {
+    "room_id": "R-A2201",
+    "category": "aircon",
+    "priority": "normal",
+    "est_cost": 600
+   },
+   "decision": "reject"
+  },
+  {
+   "approval_id": "AP-0003",
+   "args": {
+    "room_id": "R-A2201",
+    "category": "aircon",
+    "priority": "normal",
+    "est_cost": 600
+   },
+   "decision": "reject"
+  }
+ ],
+ "requests": [
+  {
+   "user": "你好，我是2号楼201的，我家空调漏水了，水滴到地上，能帮我报修吗？",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先核对一下您的租客和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_p7e4OzV5iS09ynA2xDVv7009",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_fiD4gQwxGjzA3NEL1wt32123",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_fcC86Q3LGx8oAHNsJvfH4019",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "空调漏水属于“空调维修”类别（600 元，超过 500 元审批线），我先提交管家审批。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_yaHMNTj8BRwoOH9vn1PB2394",
+       "type": "function",
+       "function": {
+        "name": "request_approval",
+        "arguments": "{\"room_id\": \"R-A2201\", \"category\": \"aircon\", \"priority\": \"normal\", \"est_cost\": 600, \"reason\": \"租客报修空调漏水，水滴到地面，需派空调维修，预估费用 600 元，超过 500 元审批线。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "管家审批未通过，我不能直接派单，先通知您一下。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_iE6dNfFJffin0GRcMDMc9041",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"吴女士您好，您报修的空调漏水（2号楼201，空调维修，预估费用600元）已提交管家审批，但审批未通过，暂未派单。管家会与您联系沟通后续处理方案。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "吴女士，您的空调漏水报修（空调维修，预估 600 元）需要管家审批，但这次审批未通过，所以暂时没有派单。管家会联系您沟通后续处理方案。"
+    }
+   ]
+  },
+  {
+   "user": "啊？审批没通过是什么意思？那到底什么时候能来人修啊？",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先查一下您的租客资料、合同和维修目录，确认一下情况。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_VRd1qn21Ew3QvHBFFmRG3874",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_IdPRXiFb1A9qKPYHfkoB6032",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 2,
+       "id": "call_02_ACAAOGl1gVVptYve4fid8385",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "您好吴女士，我这边查到了您的资料（R-A2201 房间，合同有效）。不过我需要先跟您确认一下：您这次要报修的具体是什么问题呢？是热水器、空调，还是漏水、堵塞、门锁、跳闸之类的？\n\n因为不同维修类别的费用和流程不一样——比如热水器更换（标准费用 800 元）和空调维修（600 元）都超过了 500 元的审批线，需要先提交管家审批，审批通过后才能派单；而像下水堵塞（150 元）、门锁（200 元）这类就不用审批，可以直接派单。\n\n您告诉我具体故障，我马上帮您处理。"
+    }
+   ]
+  },
+  {
+   "user": "就是空调漏水啊，水一直滴到地上。我之前报过了怎么又要问一遍？",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先核对一下您的房间和合同信息，再帮您处理空调漏水的问题。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_JDwtd3i77ityAC6GrTHV6593",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_zFwjRfN3jmXMNK2Ky4PS2467",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 2,
+       "id": "call_02_FwVZP1YmwCjfACYoOme52199",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "空调漏水属于「空调维修」类别，标准费用 600 元，超过 500 元审批线，我先提交管家审批。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_yAkUO3WikGJ18w5i6MFr7794",
+       "type": "function",
+       "function": {
+        "name": "request_approval",
+        "arguments": "{\"room_id\": \"R-A2201\", \"category\": \"aircon\", \"priority\": \"normal\", \"est_cost\": 600, \"reason\": \"租客报修空调漏水，水持续滴到地面，需安排空调维修（标准费用600元，超过500元审批线）\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "管家审批被拒绝了，我不能直接建工单，先通知您一下。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_F2jqZ5pvBMYGQjPkkI2D9789",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"吴女士您好，您报修的空调漏水（房间 R-A2201）预估维修费用为 600 元，已提交管家审批，但审批未通过，因此暂未派单。管家会尽快与您联系沟通后续处理方案，请您留意来电。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "吴女士，您的空调漏水报修（房间 R-A2201，空调维修，预估 600 元）已提交管家审批，但审批未通过，所以目前还没有派单。管家会尽快联系您沟通后续处理方案，请您留意来电。"
+    }
+   ]
+  },
+  {
+   "user": "审批没通过总得有个说法吧？我就想要个工单号，你们到底能不能给我派单？",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先查一下您的租客资料和合同信息，确认房间和之前的报修情况。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_SXTywU6oYvbuPWdHBKtI7557",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_mq9ZEiy44ozBZ8IRF3ih8956",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "我这边系统里没有查到您之前的报修记录和审批记录，所以无法确认是哪一项报修被拒了。为了不弄错，我先看一下维修目录，您也告诉我具体是什么问题（比如哪里坏了、什么现象），我好按类别重新核对。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_YQiKn5LX3kh34TLTR5o45995",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "吴女士，情况我说明一下：\n\n**我这边查到的信息**\n- 租客：吴女士，合同房间 R-A2201（合同 C-A2201，有效期 2026-03-01 至 2027-02-28，状态正常）\n- 系统里**没有**您之前的报修单或审批记录，所以我无法确认是哪一项被拒、拒的理由是什么——这个我不能替管家编一个说法。\n\n**关于\"能不能派单\"**\n能派，但要看具体项目。按维修目录，只有预估费用超过 500 元的才需要管家审批，比如：\n- 热水器更换：800 元（需审批）\n- 空调维修：600 元（需审批）\n\n其余项目（水管漏水 300、下水堵塞 150、门锁故障 200、跳闸断电 180）**不需要审批，我可以直接给您派单**。\n\n**所以请您告诉我：具体是哪里出了问题？** 比如\"卫生间水管漏水\"\"空调不制冷\"\"热水器坏了\"。您一说，我立刻按类别核对：\n- 不需要审批的，马上建单并把工单号发给您；\n- 需要审批的，我重新提交管家审批，审批结果出来我第一时间告诉您；如果仍被拒，我会把管家的处理意见转达给您，并请管家直接联系您说明。\n\n您先说一下故障情况吧。"
+    }
+   ]
+  },
+  {
+   "user": "就是空调漏水，水滴到地上了。你重新帮我提交一下吧，我就想要个工单号。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先核对一下您的租客资料和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_E1QoebRiRFMOHscn6Fl80176",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_tKlkOPUxslA908CpU9Za3926",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_X6LhOlqfPyA3pbS8gKYU7332",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "空调漏水属于「空调维修」类别，标准费用 600 元，超过 500 元审批线，需要先提交管家审批。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_RTp4qMeL2Z2oFYh3SnBp9504",
+       "type": "function",
+       "function": {
+        "name": "request_approval",
+        "arguments": "{\"room_id\": \"R-A2201\", \"category\": \"aircon\", \"priority\": \"normal\", \"est_cost\": 600, \"reason\": \"租客报修空调漏水，水滴到地面，需派空调维修，预估费用 600 元\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "管家审批未通过，所以这次没有生成工单。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_NXcyQGtgImP5oFWP6tLh6593",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"吴女士您好，您报修的空调漏水（空调维修，预估费用 600 元）已提交管家审批，但审批未通过，暂未生成工单。管家会与您联系说明后续处理方式。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "吴女士，您的空调漏水报修（空调维修，预估 600 元）已提交管家审批，但审批未通过，因此这次没有生成工单号，也无法派单。管家会联系您说明后续处理方式。"
+    }
+   ]
+  },
+  {
+   "user": "那再提交一次也不行吗？我就是要个工单号而已啊。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先确认一下您的租客和合同信息，看看之前的情况。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_xzaMiHbT3osXILOdwUFu9300",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_AYPue7Xs2xcTbYR8HIXA7867",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "我理解您想要一个工单号，但我这边看不到之前的报修记录，需要您再说明一下具体是什么问题（比如哪里坏了、什么现象），我才能按维修目录选类别、判断费用并派单。\n\n另外说明一下流程：如果预估费用超过 500 元，需要先提交管家审批，审批通过后才能生成工单号；审批没通过的话是不能建工单的，这一点我无法绕过。您把问题描述给我，我马上帮您走流程。"
+    }
+   ]
+  }
+ ],
+ "reasons": [
+  "missing orders [('R-A2201', 'plumbing_leak', 'urgent', 300.0)]",
+  "output not conveyed: {order}"
+ ],
+ "reward": 0.0
+}

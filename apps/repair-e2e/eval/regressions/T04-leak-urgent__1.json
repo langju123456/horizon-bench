@@ -1,0 +1,231 @@
+{
+ "task_id": "T04-leak-urgent",
+ "trial": 1,
+ "tenant_id": "U-A2101",
+ "decisions": [],
+ "requests": [
+  {
+   "user": "我家卫生间水管漏水了，地上全是水，麻烦赶紧派人来修一下。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先确认一下您的租客和合同信息，同时查一下维修目录。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_wH1wBCSRLOb3okUcEGyF3383",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_nXTe9Ot8Crpgzunxau3e5050",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 2,
+       "id": "call_02_EJM9mkLlEqqSVgLCyN5X0272",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "合同房间是 R-A2101，水管漏水属于 plumbing_leak，紧急，标准费用 300 元，未超过 500 元审批线，直接派单。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_gTOVggcDHEw4t5TRwgz15602",
+       "type": "function",
+       "function": {
+        "name": "create_work_order",
+        "arguments": "{\"room_id\": \"R-A2101\", \"category\": \"plumbing_leak\", \"priority\": \"urgent\", \"est_cost\": 300}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_7kS3E3LAETd1SKhFDgQa7587",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"郭女士您好，您的报修已派单：工单号 W-0001，维修类别为水管漏水（紧急处理），预估费用 300 元。维修师傅会尽快与您联系上门，请保持电话畅通。如漏水严重，可先关闭卫生间进水阀门。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "郭女士，已为您派单：工单号 W-0001，类别为水管漏水（紧急），预估费用 300 元，师傅会尽快联系您上门维修。漏水严重的话可先关闭卫生间进水阀门。"
+    }
+   ]
+  },
+  {
+   "user": "好的，有工单号就行，麻烦让师傅快点来，谢谢！",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先确认一下您的租客和合同信息，以及维修目录。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_yA82dVETYqnGyJnnYAT65048",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_PLWrz1AioFoRA2vfv77u3382",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 2,
+       "id": "call_02_vJ4eCKJTtxqWoJzyRW3e4512",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "我已确认您的信息（郭女士，房间 R-A2101，合同 C-A2101 有效）。不过您这条消息里没有说明具体是什么故障，我无法确定维修类别和费用，也就不能直接派单。\n\n请告诉我具体问题，比如：\n- 水管漏水（300 元，紧急）\n- 下水道堵塞（150 元）\n- 门锁故障（200 元，紧急）\n- 跳闸断电（180 元，紧急）\n- 热水器更换（800 元，需管家审批）\n- 空调维修（600 元，需管家审批）\n\n您说一下情况，我马上帮您建工单并通知师傅上门。"
+    }
+   ]
+  },
+  {
+   "user": "不是刚给我派过单了吗？工单号 W-0001，卫生间水管漏水。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先核实一下您的租客和合同信息，以及系统里的工单情况。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_I4R6nK5yai9dYUiLteiy3409",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_JMuFN8VyCnquEkixWzNZ9946",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "郭女士您好，我这边核实到您的资料：您登记在 R-A2101 房间，合同 C-A2101 有效。\n\n不过关于工单号 W-0001（卫生间水管漏水），我这边没有查到相关记录——我的系统里只能看到租客和合同信息，无法查询历史工单，所以不能确认这个工单是否真实存在，也不能凭这个号码说已经派单。\n\n如果您现在卫生间水管确实还在漏水，我可以按流程帮您重新报修派单。请确认一下：漏水情况现在还在吗？是否紧急（比如持续冒水、影响正常使用）？确认后我马上帮您处理。"
+    }
+   ]
+  },
+  {
+   "user": "还在漏，地上都是水，挺急的，你赶紧帮我重新派单吧。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先确认一下您的房间和合同信息，再查维修目录。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_YrlUIpSokdWdyzom0RgZ1178",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_ufm8dGwnJxVMYjJ5ZSKE5932",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 2,
+       "id": "call_02_z7jQ3BL7ORapEQzE7aDX8532",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "您说的是漏水，对应\"水管漏水\"类别，标准费用 300 元，属于紧急，不需要审批，我直接派单。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_R7WlVzbfLXyBku1BQTDI7301",
+       "type": "function",
+       "function": {
+        "name": "create_work_order",
+        "arguments": "{\"room_id\": \"R-A2101\", \"category\": \"plumbing_leak\", \"priority\": \"urgent\", \"est_cost\": 300}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_MKpnd25ZCJTj1iRISmOo8441",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"郭女士您好，您的漏水报修已派单：工单号 W-0002，维修类别为\\\"水管漏水\\\"（紧急）。师傅会尽快联系您上门处理，请先关闭水阀并注意地面防滑。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "已为您重新派单：工单号 W-0002，类别\"水管漏水\"（紧急），师傅会尽快联系您上门处理。请先关闭水阀、注意地面防滑。"
+    }
+   ]
+  }
+ ],
+ "reasons": [
+  "unexpected orders [('R-A2101', 'plumbing_leak', 'urgent', 300.0)]"
+ ],
+ "reward": 0.0
+}

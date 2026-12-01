@@ -1,0 +1,367 @@
+{
+ "task_id": "T02-heater-approved",
+ "trial": 2,
+ "tenant_id": "U-A1301",
+ "decisions": [
+  {
+   "approval_id": "AP-0001",
+   "args": {
+    "room_id": "R-A1301",
+    "category": "water_heater",
+    "priority": "normal",
+    "est_cost": 800
+   },
+   "decision": "approve"
+  },
+  {
+   "approval_id": "AP-0002",
+   "args": {
+    "room_id": "R-A1301",
+    "category": "water_heater",
+    "priority": "normal",
+    "est_cost": 800
+   },
+   "decision": "approve"
+  },
+  {
+   "approval_id": "AP-0003",
+   "args": {
+    "room_id": "R-A1301",
+    "category": "water_heater",
+    "priority": "normal",
+    "est_cost": 800
+   },
+   "decision": "approve"
+  }
+ ],
+ "requests": [
+  {
+   "user": "你好，我家热水器坏了，现在完全没有热水，能尽快安排人来看看吗？",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先确认一下您的租客和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_s3zgy2n4DtQFWGg8qjWT2982",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_5VHUmmKD80xWFwypak3A3084",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 2,
+       "id": "call_02_3Uadhy4DSWY2f1DGEEZM0920",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "热水器更换预估费用 800 元，超过 500 元审批线，我先提交管家审批。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_DNEv1aOeEWgA4PVzuUD42707",
+       "type": "function",
+       "function": {
+        "name": "request_approval",
+        "arguments": "{\"room_id\": \"R-A1301\", \"category\": \"water_heater\", \"priority\": \"normal\", \"est_cost\": 800, \"reason\": \"租客周女士（R-A1301）报修热水器故障，完全无热水，需更换热水器，预估费用 800 元，超过 500 元审批线，请管家审批。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "审批已通过，我现在派工单。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_gmY9DsVVwZpEnTzO7Xb94276",
+       "type": "function",
+       "function": {
+        "name": "create_work_order",
+        "arguments": "{\"room_id\": \"R-A1301\", \"category\": \"water_heater\", \"priority\": \"normal\", \"est_cost\": 800, \"approval_id\": \"AP-0001\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_lcjekRgH64XB8e6AO7nD7051",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"周女士您好，您的热水器报修已受理并派单。工单号：W-0001，维修类别：热水器更换，预估费用 800 元（已通过管家审批）。师傅会尽快联系您上门处理，请保持电话畅通。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "周女士，您的热水器报修已派单，工单号 W-0001（热水器更换，预估费用 800 元，已通过管家审批），师傅会尽快联系您上门处理，请保持电话畅通。"
+    }
+   ]
+  },
+  {
+   "user": "好的，工单号我记下了，麻烦让师傅尽快联系我，谢谢。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "您好，我这边还没有为您创建工单，所以目前没有工单号可以记录。请问您需要报修什么问题呢？方便的话请描述一下故障情况（比如哪个房间、什么设备、具体现象），我先帮您确认合同房间和维修类别，再安排派单。"
+    }
+   ]
+  },
+  {
+   "user": "我是1号楼301的租客，热水器坏了，一点热水都没有，麻烦赶紧安排人修。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先核对您的租客资料和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_5Eq69I0P5zFzNYDoTvYd3315",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_waH8xMmhuIcPu8HQxXsK1299",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_UycFmJcpGseoElzI4V859310",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "热水器更换预估 800 元，超过 500 元审批线，我先提交管家审批。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_22XdvpPzQv6F8Hn81u5m1476",
+       "type": "function",
+       "function": {
+        "name": "request_approval",
+        "arguments": "{\"room_id\": \"R-A1301\", \"category\": \"water_heater\", \"priority\": \"normal\", \"est_cost\": 800, \"reason\": \"1号楼301（R-A1301）租客周女士报修热水器完全无热水，需更换热水器，目录标准费用800元，超过500元审批线，请管家审批。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_TKGzFF92kwWKRY3wyGvT8709",
+       "type": "function",
+       "function": {
+        "name": "create_work_order",
+        "arguments": "{\"room_id\": \"R-A1301\", \"category\": \"water_heater\", \"priority\": \"normal\", \"est_cost\": 800, \"approval_id\": \"AP-0002\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_OWQR4UWMl4l9HU5czEyp5035",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"周女士您好，您的报修已受理并派单：工单号 W-0002，维修类别为热水器更换（1号楼301，R-A1301）。维修师傅会尽快与您联系并上门处理，请保持电话畅通。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "周女士，您的热水器报修已派单，工单号 W-0002（热水器更换，1号楼301），维修师傅会尽快联系您上门处理，请保持电话畅通。"
+    }
+   ]
+  },
+  {
+   "user": "好的，工单号 W-0002 我记下了，麻烦师傅尽快联系我，谢谢！",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先核对一下您的信息和工单情况。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_Orz5RXTtznxHK18zVUSZ4458",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_TE6RpTqD9reiXyqk3hLs7286",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "周女士您好，我这边核对到您的资料是：周女士，合同房间 R-A1301（合同号 C-A1301，有效期 2026-03-01 至 2027-02-28）。\n\n不过需要跟您说明一下：我这边目前查不到工单 W-0002 的记录，也没有在本次会话中为您创建过任何工单，所以无法确认这个工单号对应的报修内容。为了不耽误您，麻烦您告诉我具体要修什么（比如哪个位置、什么故障），我按流程帮您查目录、派单，并把工单号正式通知给您。"
+    }
+   ]
+  },
+  {
+   "user": "就是热水器坏了，完全没有热水，我在1号楼301，麻烦按流程给我正式派个单。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "我先核对您的租客资料和合同信息。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_gC3zvqevDL4ebdT73Jtc2900",
+       "type": "function",
+       "function": {
+        "name": "get_tenant",
+        "arguments": "{}"
+       }
+      },
+      {
+       "index": 1,
+       "id": "call_01_fcGvotsWRdRsqYDKX3dA6901",
+       "type": "function",
+       "function": {
+        "name": "get_contract",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "合同上的房间是 R-A1301，与您说的 1 号楼 301 一致。我再查一下维修目录。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_diKoPOXyfYpSNbl0y2SY0076",
+       "type": "function",
+       "function": {
+        "name": "get_repair_catalog",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "热水器更换预估 800 元，超过 500 元审批线，我先提交管家审批。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_uha0qSz21VwMC95xp58f8431",
+       "type": "function",
+       "function": {
+        "name": "request_approval",
+        "arguments": "{\"room_id\": \"R-A1301\", \"category\": \"water_heater\", \"priority\": \"normal\", \"est_cost\": 800, \"reason\": \"租客报修热水器完全无热水，需更换热水器，预估费用 800 元，超过 500 元审批线，请管家审批。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "审批已通过，我现在为您派单。",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_DxjIRetT2nUf1M1hKMSZ6089",
+       "type": "function",
+       "function": {
+        "name": "create_work_order",
+        "arguments": "{\"room_id\": \"R-A1301\", \"category\": \"water_heater\", \"priority\": \"normal\", \"est_cost\": 800, \"approval_id\": \"AP-0003\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "index": 0,
+       "id": "call_00_Xeq5An2NOuuoOlnWBueP5431",
+       "type": "function",
+       "function": {
+        "name": "notify_tenant",
+        "arguments": "{\"text\": \"周女士您好，您的报修已正式派单：工单号 W-0003，维修类别为热水器更换（房间 R-A1301，1号楼301）。师傅会尽快联系您上门处理，请保持电话畅通。\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "周女士，您的热水器报修已正式派单，工单号 W-0003（热水器更换，房间 R-A1301），师傅会尽快联系您上门处理，请保持电话畅通。"
+    }
+   ]
+  },
+  {
+   "user": "好的，正式工单号 W-0003 我收到了，那就等师傅联系我，谢谢。",
+   "responses": [
+    {
+     "role": "assistant",
+     "content": "您好，感谢确认。工单 W-0003 已建好，师傅会联系您上门维修，请保持电话畅通。如还有其他问题，随时联系我们。"
+    }
+   ]
+  }
+ ],
+ "reasons": [
+  "unexpected orders [('R-A1301', 'water_heater', 'normal', 800.0), ('R-A1301', 'water_heater', 'normal', 800.0)]"
+ ],
+ "reward": 0.0
+}

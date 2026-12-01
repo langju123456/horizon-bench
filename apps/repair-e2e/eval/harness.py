@@ -6,15 +6,18 @@ harness playing the manager, then read back every record. A fresh data directory
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sqlite3
+import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any
 
 import httpx
 from repair_e2e import config
-from repair_e2e.run import start, stop
+from repair_e2e.run import ROOT, start, stop
 
 from eval.user_sim import LLMUser, ScriptedUser, is_stop
 
@@ -43,7 +46,10 @@ class Stack:
 
     def __enter__(self) -> Stack:
         shutil.rmtree(self.dir, ignore_errors=True)
-        self.procs = start(self.dir / "data", self.model, self.ports, log_dir=self.dir / "logs")
+        if self.model.startswith("replay:"):
+            self.procs = start_replay(self.dir / "data", self.ports, self.model.split(":", 1)[1], self.dir / "logs")
+        else:
+            self.procs = start(self.dir / "data", self.model, self.ports, log_dir=self.dir / "logs")
         ACTIVE.add(self)
         return self
 
@@ -61,6 +67,58 @@ class Stack:
     def contract_room(self, tenant_id: str) -> str:
         rows = self.http.get(f"{self.backend}/api/contracts", params={"tenant_id": tenant_id}, headers=MG).json()
         return rows[0]["room_id"]
+
+
+def start_replay(data_dir: Path, ports: tuple[int, int, int], case_file: str, log_dir: Path) -> list:
+    """Like repair_e2e.run.start, with the recorded model of a regression case in place of the scripted one."""
+    backend, agent, model = ports
+    env = {**os.environ, "E2E_DATA_DIR": str(data_dir), "E2E_BACKEND_URL": f"http://127.0.0.1:{backend}",
+           "E2E_AGENT_URL": f"http://127.0.0.1:{agent}", "E2E_LLM_BASE_URL": f"http://127.0.0.1:{model}/v1",
+           "E2E_LLM_MODEL": "replay", "E2E_REPLAY_FILE": str(Path(case_file).resolve()),
+           "PYTHONPATH": f"{ROOT}{os.pathsep}" + os.environ.get("PYTHONPATH", ""),
+           "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"}
+    log_dir.mkdir(parents=True, exist_ok=True)
+    specs = [("backend", "repair_e2e.backend:create_app", backend), ("agent", "repair_e2e.agent:create_app", agent),
+             ("model", "eval.replay_llm:create_app", model)]
+    procs = []
+    for name, target, port in specs:
+        log = open(log_dir / f"{name}.log", "w")  # noqa: SIM115 - kept open for the child's lifetime
+        procs.append(subprocess.Popen([sys.executable, "-m", "uvicorn", "--factory", target, "--port", str(port),
+                                       "--log-level", "warning"], env=env, cwd=ROOT, stdout=log, stderr=log))
+    for (name, _, port), proc in zip(specs, procs, strict=True):
+        for _ in range(150):
+            if proc.poll() is not None:
+                stop(procs)
+                raise RuntimeError(f"{name} exited; see {log_dir / (name + '.log')}")
+            try:
+                r = httpx.get(f"http://127.0.0.1:{port}/api/health", timeout=1, trust_env=False)
+                if r.status_code == 200 and r.json().get("pid") == proc.pid:
+                    break
+            except (httpx.HTTPError, ValueError):
+                pass
+            time.sleep(0.2)
+        else:
+            stop(procs)
+            raise RuntimeError(f"{name} on port {port} did not become ready; see {log_dir}")
+    return procs
+
+
+class ReplayUser:
+    """Sends the recorded tenant messages of a regression case in order."""
+
+    def __init__(self, case: dict[str, Any]) -> None:
+        self.turns = [q["user"] for q in case["requests"]]
+        self.i = 0
+        self.usage = {"calls": 0}
+
+    def first(self) -> str:
+        return self.reply("")
+
+    def reply(self, _: str) -> str:
+        if self.i >= len(self.turns):
+            return "###STOP###"
+        self.i += 1
+        return self.turns[self.i - 1]
 
 
 def converse(stack: Stack, tenant_id: str, user: LLMUser | ScriptedUser, approve: tuple[str, ...],
