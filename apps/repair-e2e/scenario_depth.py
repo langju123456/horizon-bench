@@ -65,6 +65,12 @@ def run_case(name: str, role: str, who: str, org: str, text: str, then: str | No
             http.put(f"{B}/api/repair-catalog/{ap['args']['category']}",
                      json={"standard_cost": float(ap["args"]["est_cost"]) + 100}, headers=mg)
         http.post(f"{B}/api/approvals/{out['approval_id']}/decision", json={"decision": "approve"}, headers=mg)
+        for _ in range(2):  # the run may ask again (e.g. at a changed price): the 管家 approves that one too
+            time.sleep(3)
+            again = [x for x in http.get(f"{B}/api/approvals", params={"status": "pending"}, headers=mg).json()
+                     if x["request_id"] == tid]
+            for x in again:
+                http.post(f"{B}/api/approvals/{x['id']}/decision", json={"decision": "approve"}, headers=mg)
     th = wait(tid, me) if tid else out
     checks = http.get(f"{A}/api/threads/{tid}/checks", headers=me).json() if tid else {}
     trace = http.get(f"{A}/api/threads/{tid}/trace", headers=me).json() if tid else []

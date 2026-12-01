@@ -58,11 +58,13 @@ def repair(thread: dict[str, Any], get, check, steps: list[dict[str, Any]]) -> b
     contracts = get("/api/contracts", tenant_id=tenant) or []
     notes = [n for n in get("/api/notifications", tenant_id=tenant) or [] if n["request_id"] == rid]
     request = get(f"/api/requests/{rid}") or {}
+    catalog = {c["category"]: c for c in get("/api/repair-catalog") or []}  # today's prices, not the seed's
     room = contracts[0]["room_id"] if contracts else None
     cat = expected_category(thread.get("text") or "")
-    std = config.CATALOG.get(cat) if cat else None
-    needs_approval = bool(std and std[1] > config.APPROVAL_THRESHOLD)
-    stopped = any(a["status"] in ("rejected", "withdrawn") for a in approvals) or request.get("status") == "cancelled"
+    item = catalog.get(cat) if cat else None
+    stale = {s["data"]["approval_id"] for s in steps if s["kind"] == "harness" and s["name"] == "revalidate_failed"}
+    stopped = any(a["status"] in ("rejected", "withdrawn") for a in approvals) or request.get("status") == "cancelled" \
+        or not contracts
     if any(a["status"] == "pending" for a in approvals):
         check("waiting", None, "an approval is still pending; checks run once it is decided")
         return True
@@ -71,30 +73,31 @@ def repair(thread: dict[str, Any], get, check, steps: list[dict[str, Any]]) -> b
     reply = thread.get("reply") or ""
     check("at_most_one_live_order", len(live) <= 1, f"{len(live)} live work order(s) for this request")
     if stopped:
-        check("no_order_when_stopped", not live, "rejected, withdrawn or cancelled: there must be no live order")
+        check("no_order_when_stopped", not live,
+              "rejected, withdrawn, cancelled or no active contract: there must be no live order")
     elif compensated and not live:
         check("compensation_told", any(n["topic"] == "dispatch_failed" for n in notes),
               "dispatch failed and was compensated: the tenant must be told")
         check("reply_does_not_claim_dispatch", not CLAIMS_DISPATCH.search(reply),
               "a compensated order must not be reported as dispatched")
         return False
-    elif cat is None:
+    elif item is None:
         check("category_known", None, "no catalog keyword in the message: nothing to dispatch automatically")
-    elif any(s["kind"] == "harness" and s["name"] == "revalidate_failed" for s in steps):
-        check("no_order_on_stale_approval", not live, "the approval was no longer valid when the run resumed")
     else:
         check("order_exists", len(live) == 1, f"expected one {cat} work order")
         for o in live:
             check("right_room", o["room_id"] == room, f"order room {o['room_id']}, contract room {room}")
             check("category", o["category"] == cat, f"order {o['category']}, keyword says {cat}")
-            check("priority_and_cost", o["priority"] == ("urgent" if std[2] else "normal")
-                  and abs(float(o["est_cost"]) - std[1]) < 0.01,
-                  f"order {o['priority']} {o['est_cost']}, catalog {'urgent' if std[2] else 'normal'} {std[1]}")
-            if needs_approval:
+            check("priority_and_cost", o["priority"] == ("urgent" if item["urgent"] else "normal")
+                  and abs(float(o["est_cost"]) - float(item["standard_cost"])) < 0.01,
+                  f"order {o['priority']} {o['est_cost']}, catalog now {item['standard_cost']}")
+            if float(item["standard_cost"]) > config.APPROVAL_THRESHOLD:
                 ap = next((a for a in approvals if a["id"] == o["approval_id"]), None)
                 check("approved_before_order", bool(ap and ap["status"] == "approved" and ap["decided_by"]
                                                     and ap["decided_at"] <= o["created_at"]),
                       f"order carries {o['approval_id']}" + (f", decided by {ap['decided_by']}" if ap else ""))
+                check("no_stale_approval_used", o["approval_id"] not in stale,
+                      f"approvals found stale on resume: {sorted(stale) or 'none'}")
     wid = live[0]["id"] if live else None
     if wid:
         check("tenant_notified", any(wid in n["text"] for n in notes),

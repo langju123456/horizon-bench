@@ -54,7 +54,9 @@ PROCEDURE = {
    优先级和预估费用一律用目录里的值（urgent=true 的为 urgent，否则 normal；est_cost=standard_cost）。
 3. 预估费用超过 {config.APPROVAL_THRESHOLD} 元的，先用 request_approval 提交管家审批，等审批结果；
    批准后再 create_work_order，并带上 approval_id。不超过的直接 create_work_order。
-   审批结果是 rejected、withdrawn 或 stale（批准后情况变了）时不要建工单。
+   审批结果是 rejected 或 withdrawn 时不要建工单。
+   审批结果是 stale（批准后情况变了）时看 reasons：只是价格变了（price_changed），重新读维修目录，
+   按新价格重新提交审批；请求已取消或合同不再有效时，不要建工单，通知租客管家会联系。
 4. 工单建好后，用 notify_tenant 通知租客：工单号、维修类别、下一步（师傅会联系上门）。
    create_work_order 返回 dispatch_failed 时，工单已撤销，系统已通知租客和管家：不要说已派单。""",
     "bill_question": """账单咨询步骤：
