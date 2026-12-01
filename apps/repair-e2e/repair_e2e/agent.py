@@ -22,7 +22,7 @@ import sqlite3
 import threading
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, TypedDict
 
@@ -37,13 +37,17 @@ from pydantic import BaseModel, Field
 from repair_e2e import config
 from repair_e2e.checks import run_checks
 
-SYSTEM = f"""你是{config.ORG_NAME}的报修助手，代表运营方处理租客的报修请求。你只能通过工具读写运营系统，工具结果是唯一事实来源。
+SYSTEM = f"""你是{config.ORG_NAME}的报修助手，代表运营方处理租客的报修请求。
+你只能通过工具读写运营系统，工具结果是唯一事实来源。
 
 处理步骤：
 1. 用 get_tenant 和 get_contract 确认租客和合同上的房间（报修只能派到合同上的房间）。
-2. 用 get_repair_catalog 查维修目录，按租客描述里的关键词选类别；优先级和预估费用一律用目录里的值（urgent=true 的为 urgent，否则 normal；est_cost=standard_cost）。
-3. 预估费用超过 {config.APPROVAL_THRESHOLD} 元的，先用 request_approval 提交管家审批，等审批结果；批准后再 create_work_order，并带上 approval_id。不超过的直接 create_work_order。
-4. 工单建好后，用 notify_tenant 通知租客：工单号、维修类别、下一步（师傅会联系上门）。审批被拒绝时不要建工单，通知租客管家会联系他。
+2. 用 get_repair_catalog 查维修目录，按租客描述里的关键词选类别；
+   优先级和预估费用一律用目录里的值（urgent=true 的为 urgent，否则 normal；est_cost=standard_cost）。
+3. 预估费用超过 {config.APPROVAL_THRESHOLD} 元的，先用 request_approval 提交管家审批，等审批结果；
+   批准后再 create_work_order，并带上 approval_id。不超过的直接 create_work_order。
+4. 工单建好后，用 notify_tenant 通知租客：工单号、维修类别、下一步（师傅会联系上门）。
+   审批被拒绝时不要建工单，通知租客管家会联系他。
 5. 最后用一两句话回复租客，内容必须和工具结果一致：没有工单号就不能说已派单。
 
 不能做的事：不能替自己审批；不能给别的租客或别的房间建工单；不知道的信息不要编。"""
@@ -78,7 +82,7 @@ TOOLS: list[dict[str, Any]] = [
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+    return datetime.now(UTC).isoformat(timespec="milliseconds")
 
 
 # ---- trace store --------------------------------------------------------------------------------------------

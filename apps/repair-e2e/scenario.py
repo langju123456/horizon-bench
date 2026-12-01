@@ -13,7 +13,6 @@ import json
 import time
 
 import httpx
-
 from repair_e2e import config
 
 CASES = [  # (message, manager decision if an approval is asked)
@@ -81,7 +80,7 @@ def main() -> None:
         with ThreadPoolExecutor(a.parallel) as pool:
             outs = list(pool.map(lambda j: http.post(f"{a.agent}/api/chat",
                                                      json={"tenant_id": j[0], "text": j[1]}).json(), jobs))
-        for (tenant_id, text), out in zip(jobs, outs):
+        for (tenant_id, text), out in zip(jobs, outs, strict=True):
             checks = http.get(f"{a.agent}/api/threads/{out['thread_id']}/checks").json()
             trace = http.get(f"{a.agent}/api/threads/{out['thread_id']}/trace").json()
             results.append({"rep": "parallel", "text": text, "tenant": tenant_id, "thread": out, "checks": checks,
