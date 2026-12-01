@@ -277,6 +277,20 @@ class Agent:
             out["replayed"] = True
         return out
 
+    def reconcile(self) -> list[str]:
+        """Resume every paused run whose approval the business system has already decided. The webhook is the fast
+        path; this is the safety net for a callback that never arrived (the agent service was down or restarting)."""
+        resumed = []
+        for th in self.traces.threads():
+            if th["status"] != "waiting_approval" or not th.get("approval_id"):
+                continue
+            status, ap, _ = self.backend.call("GET", f"/api/approvals/{th['approval_id']}")
+            if status == 200 and ap["status"] in ("approved", "rejected"):
+                self.traces.step(th["id"], "harness", "reconcile", {"approval_id": ap["id"], "status": ap["status"]})
+                self.resume(th["id"], ap["status"])
+                resumed.append(th["id"])
+        return resumed
+
     # driving the graph
     def lock(self, tid: str) -> threading.Lock:
         return self.locks.setdefault(tid, threading.Lock())
@@ -334,6 +348,16 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     agent = Agent(data_dir or config.DATA_DIR)
     app = FastAPI(title="repair agent service")
     app.state.agent = agent
+
+    def reconcile_loop() -> None:
+        while True:
+            try:
+                agent.reconcile()
+            except Exception as e:  # the backend may be down too; try again on the next tick
+                agent.traces.step("-", "error", "reconcile", {"detail": str(e)[:300]})
+            time.sleep(config.RECONCILE_EVERY_S)
+
+    threading.Thread(target=reconcile_loop, name="reconcile", daemon=True).start()
     static = Path(__file__).resolve().parent / "static"
 
     @app.get("/")

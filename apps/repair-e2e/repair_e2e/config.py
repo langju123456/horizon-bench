@@ -29,6 +29,7 @@ LLM_EXTRA = {"thinking": {"type": "disabled"}} if "deepseek" in LLM_BASE_URL els
 MAX_MODEL_TURNS = int(os.environ.get("E2E_MAX_MODEL_TURNS", "12"))
 BACKEND_TIMEOUT_S = float(os.environ.get("E2E_BACKEND_TIMEOUT_S", "3"))
 BACKEND_RETRIES = int(os.environ.get("E2E_BACKEND_RETRIES", "2"))
+RECONCILE_EVERY_S = float(os.environ.get("E2E_RECONCILE_EVERY_S", "5"))  # look for decided approvals
 
 # Business rules come from the horizon-bench rental world (src/horizon_bench/env/rental_world.py).
 ORG = OWN_ORG
