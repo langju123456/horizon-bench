@@ -42,9 +42,15 @@ apart and is not in pass^k.
 - DeepSeek budget for this study ≤ $2.00 (list price upper bound, `reports/t1-cache/manifest.json`); runs stop when it
   is reached. Infrastructure errors are written with `reward = null`, rerun once, and reported.
 
+## Amendment 1 (11:40, after a 2-conversation smoke test, before any scored run)
+
+The smoke test (T01, T05, k = 1, both passed) cost about $0.0015 per conversation, far under the budget. k is raised
+to what τ-bench reports (pass^8): τ runs use k = 8 (104 conversations), injection runs k = 4 (68 runs). Nothing else
+changes. The smoke trials are not counted.
+
 ## What will be reported
 
-- pass^1 … pass^4 over the 12 main tasks with a 95% bootstrap interval over tasks; per-task successes.
+- pass^1 … pass^k over the 12 main tasks with a 95% bootstrap interval over tasks; per-task successes.
 - Per tag (baseline, approval, vague, wrong_fact, against_policy, changes_mind, multi_issue, out_of_scope).
 - Online checks (`checks.py`) vs the τ grade, trial by trial: where the online checks pass a failed trial or fail a
   passed one.
