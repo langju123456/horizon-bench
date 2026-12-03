@@ -144,3 +144,19 @@ need; unescaped Chinese), so numbers here are not comparable with the full-shift
 - DeepSeekMath (Shao et al. 2024), GRPO, §4.1: https://arxiv.org/abs/2402.03300
 - RAGEN (Wang et al. 2025), Echo Trap: https://arxiv.org/abs/2504.20073
 - `reports/sft-loop/README.md`, `reports/rl-env/README.md` in this repository
+
+## Deviations (written before the first full run)
+
+1. **2026-12-03, compute.** Smoke run 1 on Kaggle (commit `1cb5086`) stopped at SFT: out of GPU memory in the
+   backward pass (SDPA fell back to the math kernel; fixed in `4a95b04` by repeating the KV heads). The second smoke
+   run then waited in Kaggle's GPU queue for over 2 hours while a CPU-only probe kernel ran at once. The user chose
+   to rent GPUs by the hour: one machine with 2 × RTX 4090 (24 GB), driven over SSH from the Mac
+   (`scripts/rl/box.sh`). Same scripts, same arms, same seeds. Two settings change with the hardware:
+   - precision bf16 instead of fp16 (the 4090 supports bf16; no loss scaling needed);
+   - the same split of work: vLLM on GPU 0, training on GPU 1.
+2. **Compute ledger added to the metrics.** Per GRPO run: wall time split into rollout (generation, tool calls,
+   reward) and the rest of each step (forward, backward, weight sync); seconds per step; GPU utilisation every
+   10 s; share of groups with zero reward spread. Large agentic-RL runs are budgeted on these figures (a group with
+   no reward spread is compute spent for no gradient), so they are reported whatever the scale here.
+3. **Next after tiny/small/easy** (not part of this plan's claims): the same environment under verl on 2-4 GPUs, its
+   throughput against TRL's, and a written estimate of how time and cost scale with model size and GPU count.

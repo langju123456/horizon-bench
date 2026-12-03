@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Push scripts/rl/kaggle_main.py as a Kaggle script kernel (GPU T4 x2, Internet on), pinned to a commit.
+# Push scripts/rl/stage_main.py as a Kaggle script kernel (GPU T4 x2, Internet on), pinned to a commit.
 # Runs on the user's Mac (through mac-bridge), where the Kaggle CLI and its token live.
 #
 #   bash scripts/rl/kaggle_push.sh <slug> <mode> [commit]
 #     slug    kernel name, e.g. hb-arl-smoke (becomes <user>/<slug>)
-#     mode    MODE in kaggle_main.py (smoke, ...)
+#     mode    MODE in stage_main.py (smoke, ...)
 #     commit  horizon-bench commit the kernel checks out (default: this checkout's HEAD)
 # Env: KAGGLE_USER (default billina), KAGGLE_BIN (default kaggle on PATH, else ~/.local/bin/kaggle),
 #      KERNEL_SOURCES (comma-separated <user>/<slug> whose outputs the kernel reads).
@@ -17,7 +17,7 @@ KAGGLE="${KAGGLE_BIN:-$(command -v kaggle || echo "$HOME/.local/bin/kaggle")}"
 BUILD="$(mktemp -d)/$SLUG"
 mkdir -p "$BUILD"
 sed -e "s/^MODE = \"smoke\"/MODE = \"$MODE\"/" -e "s/^COMMIT = \"main\"/COMMIT = \"$COMMIT\"/" \
-  "$HERE/kaggle_main.py" > "$BUILD/main.py"
+  "$HERE/stage_main.py" > "$BUILD/main.py"
 grep -q "^MODE = \"$MODE\"" "$BUILD/main.py" && grep -q "^COMMIT = \"$COMMIT\"" "$BUILD/main.py"
 SOURCES="[]"
 if [ -n "${KERNEL_SOURCES:-}" ]; then

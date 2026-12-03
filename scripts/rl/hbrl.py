@@ -4,7 +4,7 @@ Run on Kaggle (GPU T4 x2) by scripts/rl/kaggle_main.py. Subcommands:
   selfcheck   token construction against TRL's own helpers, on a few expert shifts
   build-sft   expert shifts -> token ids + loss masks (jsonl)
   sft         LoRA SFT, loss only on kept assistant tokens, output head only at those positions
-  merge       base + LoRA adapter -> one fp16 model folder
+  merge       base + LoRA adapter -> one model folder (fp16 or bf16, HB_DTYPE)
   eval        greedy multi-turn rollouts with vLLM, the same loop TRL runs during GRPO
   offline     next-action accuracy on held-out expert steps
   grpo        TRL GRPOTrainer(environment_factory=RentalShift); vLLM server must already be running
@@ -32,6 +32,16 @@ CHAT_KW = {"enable_thinking": False}
 TOOLS = RentalShift.TOOL_SCHEMAS
 TOOL_NAMES = {t["function"]["name"] for t in TOOLS}
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+# fp16 on a T4 (no bf16 there); bf16 on Ampere or newer (RTX 4090, A100), which needs no loss scaling
+DTYPE = os.environ.get("HB_DTYPE", "fp16")
+if DTYPE not in ("fp16", "bf16"):
+    raise SystemExit("HB_DTYPE must be fp16 or bf16")
+
+
+def torch_dtype() -> Any:
+    import torch
+
+    return torch.bfloat16 if DTYPE == "bf16" else torch.float16
 
 
 def attention_without_gqa_kernel() -> None:
@@ -216,7 +226,7 @@ def cmd_sft(a: argparse.Namespace) -> None:
     torch.manual_seed(a.seed)
     with open(a.data) as fh:
         rows = [json.loads(line) for line in fh]
-    model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.float16).cuda()
+    model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch_dtype()).cuda()
     model.config.use_cache = False
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.enable_input_require_grads()
@@ -229,7 +239,7 @@ def cmd_sft(a: argparse.Namespace) -> None:
     warm = max(1, int(0.03 * total))
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1.0, (s + 1) / warm) * 0.5 * (1 + math.cos(math.pi * min(1.0, s / total))))
-    scaler = torch.amp.GradScaler("cuda")
+    scaler = torch.amp.GradScaler("cuda", enabled=DTYPE == "fp16")
     inner = model.base_model.model  # Qwen3ForCausalLM with LoRA layers inside
     log, step, micro, t0 = [], 0, 0, time.time()
     rng = random.Random(a.seed)
@@ -242,7 +252,7 @@ def cmd_sft(a: argparse.Namespace) -> None:
             ids = torch.tensor(row["ids"], device="cuda")[None]
             mask = torch.tensor(row["mask"], device="cuda")
             pos = (mask[1:] == 1).nonzero().squeeze(-1)  # hidden state at t predicts token t+1
-            with torch.autocast("cuda", dtype=torch.float16):
+            with torch.autocast("cuda", dtype=torch_dtype()):
                 hidden = inner.model(input_ids=ids).last_hidden_state[0]
                 logits = inner.lm_head(hidden[pos]).float()
             loss = F.cross_entropy(logits, ids[0, pos + 1])
@@ -275,11 +285,10 @@ def cmd_sft(a: argparse.Namespace) -> None:
 
 
 def cmd_merge(a: argparse.Namespace) -> None:
-    import torch
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    base = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.float16)
+    base = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch_dtype())
     merged = PeftModel.from_pretrained(base, a.adapter).merge_and_unload()
     merged.save_pretrained(a.out)
     AutoTokenizer.from_pretrained(a.model).save_pretrained(a.out)
@@ -378,7 +387,8 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
 def make_llm(model: str, max_model_len: int, mem: float) -> Any:
     from vllm import LLM
 
-    return LLM(model=model, dtype="half", max_model_len=max_model_len, gpu_memory_utilization=mem,
+    return LLM(model=model, dtype="bfloat16" if DTYPE == "bf16" else "half", max_model_len=max_model_len,
+               gpu_memory_utilization=mem,
                enable_prefix_caching=True, seed=0)
 
 
@@ -450,11 +460,21 @@ def cmd_grpo(a: argparse.Namespace) -> None:
     attention_without_gqa_kernel()
 
     class HBGRPOTrainer(GRPOTrainer):
-        """Render the toolbox's own JSON schemas instead of schemas derived from the methods' type hints."""
+        """Render the toolbox's own JSON schemas instead of schemas derived from the methods' type hints, and keep
+        the compute ledger: wall time of each rollout batch (generation + tool calls + reward) against the rest of the
+        optimizer step (forward, backward, weight sync)."""
 
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             super().__init__(*args, **kwargs)
             self._env_tools = {name: list(TOOLS) for name in self._env_tools}
+            self.ledger: list[dict[str, float]] = []
+            self._t_step = time.time()
+
+        def _generate_and_score_completions(self, inputs: Any) -> Any:
+            t0 = time.time()
+            out = super()._generate_and_score_completions(inputs)
+            self.ledger.append({"step": self.state.global_step, "rollout_s": time.time() - t0, "at": time.time()})
+            return out
 
     prompt = prompt_messages()
     ds = Dataset.from_list([{"prompt": prompt, "seed": s} for s in range(a.first, a.first + a.n)])
@@ -462,9 +482,9 @@ def cmd_grpo(a: argparse.Namespace) -> None:
         output_dir=a.out, learning_rate=a.lr, per_device_train_batch_size=1, gradient_accumulation_steps=a.accum,
         num_generations=a.group, max_completion_length=a.max_completion, max_steps=a.steps, temperature=1.0,
         beta=0.0, use_vllm=True, vllm_mode="server", vllm_server_base_url=a.vllm_url,
-        chat_template_kwargs=CHAT_KW, fp16=True, bf16=False, gradient_checkpointing=True,
-        model_init_kwargs={"dtype": "float16"}, logging_steps=1, save_strategy="steps", save_steps=a.save_every,
-        report_to="none", seed=0, log_completions=False)
+        chat_template_kwargs=CHAT_KW, fp16=DTYPE == "fp16", bf16=DTYPE == "bf16", gradient_checkpointing=True,
+        model_init_kwargs={"dtype": "bfloat16" if DTYPE == "bf16" else "float16"}, logging_steps=1,
+        save_strategy="steps", save_steps=a.save_every, report_to="none", seed=0, log_completions=False)
     peft_cfg = LoraConfig(r=a.rank, lora_alpha=2 * a.rank, lora_dropout=0.0, target_modules="all-linear",
                           task_type="CAUSAL_LM")
     trainer = HBGRPOTrainer(model=a.model, args=cfg, train_dataset=ds, environment_factory=RentalShift,
@@ -472,9 +492,19 @@ def cmd_grpo(a: argparse.Namespace) -> None:
     t0 = time.time()
     trainer.train()
     trainer.save_model(a.out)
+    wall = time.time() - t0
     Path(a.out, "log_history.json").write_text(json.dumps(trainer.state.log_history, indent=1))
-    print(json.dumps({"steps": trainer.state.global_step, "wall_s": round(time.time() - t0, 1),
-                      "peak_mem_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2)}))
+    rollout = sum(x["rollout_s"] for x in trainer.ledger)
+    logs = [h for h in trainer.state.log_history if "frac_reward_zero_std" in h]
+    zero = [h["frac_reward_zero_std"] for h in logs]
+    ledger = {"steps": trainer.state.global_step, "wall_s": round(wall, 1), "rollout_s": round(rollout, 1),
+              "train_and_sync_s": round(wall - rollout, 1), "rollout_share": round(rollout / max(wall, 1e-9), 3),
+              "s_per_step": round(wall / max(1, trainer.state.global_step), 1),
+              "frac_reward_zero_std_mean": round(sum(zero) / len(zero), 3) if zero else None,
+              "peak_mem_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2), "dtype": DTYPE,
+              "batches": trainer.ledger}
+    Path(a.out, "ledger.json").write_text(json.dumps(ledger, indent=1))
+    print(json.dumps({k: v for k, v in ledger.items() if k != "batches"}))
 
 
 def main(argv: list[str] | None = None) -> None:
