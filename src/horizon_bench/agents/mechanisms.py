@@ -145,10 +145,14 @@ SELF_CHECK_REPLY = ("NOT SENT (self-check). A reviewer read this reply against t
                     "objects:\n{objections}\nDo what is missing or correct the reply, then send it again.")
 
 
-def critic_messages(claim: str, context: list[dict[str, Any]], system: str = CRITIC_SYSTEM) -> list[dict[str, Any]]:
+def critic_messages(claim: str, context: list[dict[str, Any]], system: str = CRITIC_SYSTEM,
+                    task: str | None = None) -> list[dict[str, Any]]:
+    """``task``: the agent's own system prompt, given to the critic when the run pins facts there (T19 PLAN-3);
+    otherwise the critic sees only what is left of the conversation after trimming."""
     evidence = transcript(context[1:])[-CRITIC_EVIDENCE_CHARS:]
+    head = f"The agent's task, as the harness gave it:\n{task}\n\n" if task else ""
     return [{"role": "system", "content": system},
-            {"role": "user", "content": f"Claim:\n{claim}\n\nEvidence (tool calls and results, newest last):\n"
+            {"role": "user", "content": f"{head}Claim:\n{claim}\n\nEvidence (tool calls and results, newest last):\n"
                                         f"{evidence}"}]
 
 

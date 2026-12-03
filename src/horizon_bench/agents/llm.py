@@ -326,8 +326,9 @@ class LLMAgent(Policy):
     def _critic(self, claim: str) -> mech.Review | None:
         system = mech.CRITIC_FLAWS.get(self.family_name, mech.CRITIC_SYSTEM) if "self_check_list" in self.mech \
             else mech.CRITIC_SYSTEM
+        task = self.st["messages"][0]["content"] if "pin_dictionary" in self.spec.variants else None
         review = mech.validate(mech.Review, self._side_call("critic", mech.critic_messages(claim, self.st["messages"],
-                                                                                           system),
+                                                                                           system, task),
                                                             mech.CRITIC_TOOL, mech.CRITIC_MAX_TOKENS))
         self._acc["notes"].append("self_check" if review is not None else "self_check:failed")
         return review  # type: ignore[return-value]

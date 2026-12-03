@@ -25,7 +25,8 @@ quarter-end-dated field, with the reason). JSON against code actions goes throug
 PLAN-2 (does the agent catch look-ahead itself?): ``field_dates`` (describe_data says from which day each field's
 value is known), ``pit_check`` (a ``check_lookahead`` tool runs the truncation test on train and validation days and
 reports what it finds; nothing is refused). The critic arms are the generic ``self_check`` and ``self_check_list``
-mechanisms (agents/mechanisms.py).
+mechanisms (agents/mechanisms.py). PLAN-3: ``pin_dictionary`` puts the field descriptions (and, with
+``field_dates``, when each is known) in the system prompt, which context trimming never drops.
 """
 
 from __future__ import annotations
@@ -45,7 +46,7 @@ from horizon_bench.family import EpisodeEnd, Family, Judgement
 from horizon_bench.spec import RunSpec
 from horizon_bench.tools import HARNESS_VARIANTS, Args, BaseToolBox, ToolMode, ToolOutcome, tool, unwrap
 
-QUANT_VARIANTS = ("ledger_cite", "trial_budget", "pit_guard", "field_dates", "pit_check")
+QUANT_VARIANTS = ("ledger_cite", "trial_budget", "pit_guard", "field_dates", "pit_check", "pin_dictionary")
 TRIAL_CAP = 20
 CITE_RETRIES = 2
 PEEK_DAYS = 20
@@ -413,6 +414,12 @@ def system_prompt(spec: RunSpec) -> str:
     if "pit_check" in spec.variants:
         extra += ("\ncheck_lookahead(expression) tells you whether a factor reads data that was not yet known on the "
                   "day it ranks; it is not a backtest and does not count as a trial.")
+    if "pin_dictionary" in spec.variants:  # PLAN-3: the field descriptions where trimming cannot drop them
+        fields = {"$" + k: v for k, v in qm.FIELDS.items()}
+        extra += ("\n\nData dictionary (kept here by the harness): " + json.dumps(fields)
+                  + "\nA quarter's fundamentals are announced 15-40 trading days after the quarter ends.")
+        if "field_dates" in spec.variants:
+            extra += "\nKnown from: " + json.dumps({"$" + k: v for k, v in KNOWN_FROM.items()})
     return f"""You are a quantitative researcher. Find one factor that ranks {qm.N_STOCKS} stocks by their return \
 over the next {qm.FWD} trading days, and submit it with a report. A higher factor value must mean a higher expected \
 return: the score is the factor's rank IC on the test days, so a factor that ranks the wrong way scores negative \

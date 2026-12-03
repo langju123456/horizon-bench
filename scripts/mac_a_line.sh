@@ -34,6 +34,9 @@ cell_args() {  # hb run arguments of one cell, after the common ones
     quant-check)       echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant pit_check" ;;
     quant-critic)      echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant self_check" ;;
     quant-critic-list) echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant self_check_list" ;;
+    # T19 PLAN-3 (reports/t19-quant/PLAN-3.md)
+    quant-pin)         echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant pin_dictionary" ;;
+    quant-pin-list)    echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant pin_dictionary,self_check_list" ;;
     # T16 round four (reports/t16-code-actions/PLAN-4.md): calls per program, eval seed indices 150-179
     json)     echo "$FLASH --horizon 60 --split eval --seeds 180 --seed-from 150 --variant tool_hint,deadline" ;;
     code-k10) echo "$FLASH --horizon 60 --split eval --seeds 180 --seed-from 150 --variant tool_hint,deadline $CODE" ;;
@@ -56,6 +59,7 @@ lanes() {  # the lanes of a group: cells separated by spaces, lanes by "|"
   case "$1" in
     quant2) echo "quant-base quant-critic|quant-dates quant-critic-list|quant-check" ;;
     code4)  echo "json code-k1|code-k10|code-k3" ;;
+    quant3) echo "quant-pin|quant-pin-list" ;;
     swarm2) echo "rental-code|rental-r3|swarm|swarm-r3" ;;
     mem5)   echo "mem-flash-force mem-pro-force|mem-all-force" ;;
     *) return 1 ;;
@@ -74,6 +78,14 @@ summarize() {  # comparisons of a group, written under reports/
       "$PY" scripts/t19_rescore.py --batch dsa-quant-base --batch dsa-quant-dates --batch dsa-quant-check \
         --batch dsa-quant-critic --batch dsa-quant-critic-list --out reports/t19-quant/plan2-behaviour.md \
         --json reports/t19-quant/plan2-runs.json >/dev/null || log "WARN: plan2 behaviour failed"
+      echo "reports/t19-quant" ;;
+    quant3)
+      "$HB" compare --base dsa-quant-critic-list --arm dsa-quant-pin-list --resamples 10000 \
+        --out reports/t19-quant/plan3-reviewer.md >/dev/null || log "WARN: compare failed"
+      "$HB" compare --base dsa-quant-base --arm dsa-quant-pin --arm dsa-quant-pin-list --resamples 10000 \
+        --out reports/t19-quant/plan3-vs-base.md >/dev/null || log "WARN: compare failed"
+      "$PY" scripts/t19_rescore.py --batch dsa-quant-base --batch dsa-quant-pin --batch dsa-quant-critic-list \
+        --batch dsa-quant-pin-list --out reports/t19-quant/plan3-behaviour.md >/dev/null || log "WARN: behaviour failed"
       echo "reports/t19-quant" ;;
     code4)
       local o="reports/t16-code-actions"
