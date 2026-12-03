@@ -101,7 +101,8 @@ class LLMConfig:
                              ("reasoning_effort", None), ("compaction", "window"), ("micro_keep_tool_results", 8),
                              ("calls_per_reply", None), ("cache_probe", "none"), ("profile", None),
                              ("profile_sha", None), ("action_mode", "json"), ("code_preempt", False),
-                             ("code_schema", False), ("code_max_calls", None), ("route_model", None), ("route_calls", 3), ("route_budget", 20),
+                             ("code_schema", False), ("code_max_calls", None), ("route_model", None),
+                             ("route_calls", 3), ("route_budget", 20),
                              ("extra_body", None)):
             if settings[key] == default:
                 settings.pop(key)
