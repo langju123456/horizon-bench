@@ -23,7 +23,7 @@ how the other three families were added without touching them.
 
 - **Quant look-ahead (T19 rounds two and three):** round one's "0/30 survive deflation" was the grader: its luck
   bar, taken from the spread of the agent's own trials, failed the planted factor itself in 29 of 30 runs; with the
-  null spread the bar agrees with the held-out test on 144 of 145 submissions. What the agent misses is the leak: it
+  null spread only 1 of 145 stored submissions passes it and then fails the held-out test. What the agent misses is the leak: it
   had the field descriptions in context when it chose the quarter-end-dated field and used it anyway. A
   `check_lookahead` tool that only reports took `no_lookahead` from 7/30 to 24/30 (p < 0.001) with no refusal; a
   reviewer at `finish` helped only once it was given the data dictionary (leaky submissions 0 of 15, success 2 -> 10/30,
