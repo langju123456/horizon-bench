@@ -119,6 +119,9 @@ def wait_health(url: str, seconds: int) -> bool:
 # Share of GPU 0 vLLM may take. Smoke run 2 used 0.85 on a 16 GB T4 and the server ran out of memory receiving the
 # first weight update (it allocates ~1 GiB packed receive buffers outside its own pool); the trainer then waited on
 # the broadcast for 3 hours. 0.6 leaves room for the buffers.
+# max_model_len: during GRPO, TRL asks for max_completion_length (4096) new tokens at every turn, on top of a context
+# that already holds the 3.4k-token prompt and up to 4096 tokens of the episode so far. 8192 was refused at the
+# fifth request of smoke-grpo run 1 (4344 + 4096 > 8192); 16384 covers prompt + 2 x 4096.
 VLLM_MEM = os.environ.get("HB_VLLM_MEM", "0.6")
 
 
@@ -126,7 +129,7 @@ def with_vllm_server(model: Path, run: "callable") -> None:
     """Start `trl vllm-serve` on GPU 0, call run() (training on GPU 1), stop the server."""
     dtype = "bfloat16" if RESULT["dtype"] == "bf16" else "half"
     server = _popen("vllm_server", f"trl vllm-serve --model {model} --dtype {dtype} --gpu_memory_utilization "
-                                   f"{VLLM_MEM} --max_model_len 8192 --enable_prefix_caching True", GPU0)
+                                   f"{VLLM_MEM} --max_model_len 16384 --enable_prefix_caching True", GPU0)
     up = wait_health("http://127.0.0.1:8000", 900)
     RESULT["vllm_server_up"] = up
     note(f"vllm server up: {up}")
