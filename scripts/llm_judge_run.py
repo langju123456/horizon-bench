@@ -5,6 +5,7 @@
     python scripts/llm_judge_run.py sa               # Simulated Annotators, calibration, cascade Flash > Pro
     python scripts/llm_judge_run.py retry            # re-ask unparsed jury answers with a longer limit
     python scripts/llm_judge_run.py jury2            # amendment 2: entity-sliced views, re-ask where they changed
+    python scripts/llm_judge_run.py sa2              # round two: Flash SA on v2 views, calibration on test halves
 
 Keys are read from ~/.horizon-bench/{deepseek,siliconflow}.key only. Each phase caps its own DeepSeek spend
 (--budget-usd; the plan splits $3 as jury 1, sa 2) and the whole ds- spend must stay under the experiment cap
@@ -43,6 +44,7 @@ DEMO_BATCH = "ds-rental-v2-code"
 N_ANNOT, K_DEMOS = 3, 3  # Trust or Escalate used K = N = 3 for Auto-J
 ALPHA, DELTA = 0.1, 0.1
 CASCADE = ("flash", "pro")  # PLAN amendment 1: Qwen left out of the cascade (SiliconFlow free-tier rate limit)
+SPLITS = 50  # sa2 (PLAN-2): random halves of the test set as exchangeable calibration sets
 
 
 def prices() -> dict[str, list[float]]:
@@ -423,9 +425,49 @@ def sa(args: argparse.Namespace, store: Store) -> None:
                                                      indent=2))
 
 
+def sa2(args: argparse.Namespace, store: Store) -> None:
+    """Round two (PLAN-2.md): Flash's simulated annotators on the entity-sliced views (v2) of the 400 test tickets;
+    unchanged views reuse round one's cached answers. Then Trust or Escalate's calibration on an exchangeable half
+    of the test set, scored on the other half, over SPLITS random splits (split 0 is the pre-registered one)."""
+    items, views = load_items()
+    v2 = {}
+    for line in (WORK / "views-v2.jsonl").read_text().splitlines():
+        d = json.loads(line)
+        v2[d["key"]] = lj.TicketView(d["key"], d["kind"], d["goal"], d["steps"], d["status"])
+    js, cache, old = judges(), Cache(WORK / "cache-sa2.jsonl"), Cache(WORK / "cache-sa.jsonl")
+    demos = demo_sets(items, views)
+    test = [i for i in items if i["part"] == "test"]
+    changed = set(json.loads((OUT / "views-v2-changed.json").read_text()))
+    spent_before = sum(Cache(WORK / f).ds_cost() for f in ("cache-jury.jsonl", "cache-jury-retry.jsonl",
+                                                            "cache-sa.jsonl", "cache-jury-v2.jsonl"))
+    tasks = sa_tasks("flash", [i for i in test if i["key"] in changed], v2, demos)
+    run_calls(tasks, cache, js, args.budget_usd, store.spend("ds-")[0] + spent_before, args.ds_cap)
+    preds = {i["key"]: sa_pred(cache if i["key"] in changed else old, "flash", i["key"]) for i in test}
+    rows_out, rng = [], random.Random(SEED + 2)
+    keys = [i["key"] for i in test]
+    gt = {i["key"]: bool(i["gt_success"]) for i in test}
+    for split in range(SPLITS):
+        order = keys[:]
+        rng.shuffle(order)
+        cal, held = order[: len(order) // 2], order[len(order) // 2:]
+        c = lj.calibrate([preds[k][1] for k in cal], [preds[k][0] == gt[k] for k in cal], ALPHA, DELTA)
+        lam = c.threshold
+        dec = [k for k in held if lam is not None and preds[k][0] is not None and preds[k][1] >= lam]
+        wrong = sum(preds[k][0] != gt[k] for k in dec)
+        fp = sum(preds[k][0] and not gt[k] for k in dec)
+        rows_out.append({"split": split, "threshold": lam, "cal_covered": c.covered, "cal_errors": c.errors,
+                         "held_decided": len(dec), "held_n": len(held), "held_errors": wrong,
+                         "held_false_pass": fp})
+    allp = [(preds[k][0], gt[k]) for k in keys if preds[k][0] is not None]
+    (OUT / "sa2.json").write_text(json.dumps({"alpha": ALPHA, "delta": DELTA, "splits": rows_out,
+                                              "flash_v2_all": lj.agreement(allp),
+                                              "new_calls_cost": cache.ds_cost()}, indent=1, default=str))
+    print(json.dumps(rows_out[0]), f"flash v2 SA on all test: {lj.agreement(allp)}", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("phase", choices=("build", "jury", "sa", "retry", "jury2"))
+    ap.add_argument("phase", choices=("build", "jury", "sa", "retry", "jury2", "sa2"))
     ap.add_argument("--runs-dir", default="runs")
     ap.add_argument("--budget-usd", type=float, default=3.0)
     ap.add_argument("--ds-cap", type=float, default=35.0)
@@ -435,7 +477,7 @@ def main() -> None:
         if args.phase == "build":
             build(store)
         else:
-            {"jury": jury, "sa": sa, "retry": retry, "jury2": jury2}[args.phase](args, store)
+            {"jury": jury, "sa": sa, "retry": retry, "jury2": jury2, "sa2": sa2}[args.phase](args, store)
     except Budget:
         print("stopped at the budget; cached results are kept", flush=True)
         sys.exit(3)
