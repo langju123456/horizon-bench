@@ -37,7 +37,7 @@ TODO_VARIANTS = ("todo", "todo_noremind")
 SPLIT_VARIANTS = ("split", "split_k8")
 # T20 harness mechanisms, read by the LLM agent (agents/mechanisms.py): structured-state compaction, one subagent
 # per work item, routing to a stronger model on signals, a critic before finish and before an item is closed
-MECHANISM_VARIANTS = ("ctx_compact", "subagent_item", "route_pro", "self_check")
+MECHANISM_VARIANTS = ("ctx_compact", "subagent_item", "route_pro", "self_check", "self_check_list")
 HARNESS_VARIANTS = (*TODO_VARIANTS, "deadline", "delegate", "auto_handoff", *SPLIT_VARIANTS, *MECHANISM_VARIANTS)
 
 

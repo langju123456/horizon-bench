@@ -189,6 +189,7 @@ class LLMAgent(Policy):
         self._acc: dict[str, Any] = {"calls": 0, "side": 0, "pt": 0, "ct": 0, "cached": 0, "ms": 0.0, "notes": [],
                                      "routed": None}
         self.items: mech.WorkItems | None = mech.WORK_ITEMS.get(family.name)
+        self.family_name = family.name
         self.route_model = (self.cfg.route_model or mech.ROUTE_DEFAULT_MODEL) if "route_pro" in self.mech else None
         self.system_base = self.system
         if "subagent_item" not in self.mech:
@@ -314,7 +315,10 @@ class LLMAgent(Policy):
 
     # self_check
     def _critic(self, claim: str) -> mech.Review | None:
-        review = mech.validate(mech.Review, self._side_call("critic", mech.critic_messages(claim, self.st["messages"]),
+        system = mech.CRITIC_FLAWS.get(self.family_name, mech.CRITIC_SYSTEM) if "self_check_list" in self.mech \
+            else mech.CRITIC_SYSTEM
+        review = mech.validate(mech.Review, self._side_call("critic", mech.critic_messages(claim, self.st["messages"],
+                                                                                           system),
                                                             mech.CRITIC_TOOL, mech.CRITIC_MAX_TOKENS))
         self._acc["notes"].append("self_check" if review is not None else "self_check:failed")
         return review  # type: ignore[return-value]
@@ -699,7 +703,7 @@ class LLMAgent(Policy):
                 named = call["args"].get(items.id_arg) if isinstance(call["args"], dict) else None
                 if named is not None and str(named) != sub["id"]:
                     return self._hold(call, f"OUT OF SCOPE: this subagent works {items.noun} {sub['id']} only.", meta)
-        if "self_check" in self.mech:
+        if "self_check" in self.mech or "self_check_list" in self.mech:
             return self._self_check(call, meta)
         return None
 

@@ -1,0 +1,127 @@
+#!/bin/bash
+# DeepSeek cells of the follow-up experiments (each group has a PLAN under reports/), on the Mac that holds the
+# eval salt and the run store. One command per group, unattended:
+#
+#   bash ~/code/horizon-bench/scripts/mac_a_line.sh quant2
+#
+# Same key, prices and store as scripts/mac_deepseek_run.sh, but its own batch prefix (dsa-) and its own cap over
+# every dsa-* batch (HB_A_CAP_USD, default 10). Cells run in parallel lanes; when the lanes are done the group's
+# comparisons are written, committed as Lang Ju and pushed to main. Running a group again continues: finished runs
+# are skipped and an interrupted run resumes from its checkpoint. Written for the stock macOS bash 3.2.
+
+set -uo pipefail
+
+DIR="${HB_DIR:-$HOME/code/horizon-bench}"
+LOG_DIR="$HOME/.horizon-bench"
+KEY_FILE="$LOG_DIR/deepseek.key"
+PRICES="$LOG_DIR/deepseek-prices.json"
+BASE_URL="https://api.deepseek.com"
+PREFIX="dsa-"
+CAP="${HB_A_CAP_USD:-10}"
+HB=".venv/bin/hb"
+PY=".venv/bin/python"
+
+log() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
+
+FLASH="--model deepseek-flash --thinking disabled"
+
+cell_args() {  # hb run arguments of one cell, after the common ones
+  case "$1" in
+    # T19 PLAN-2 (reports/t19-quant/PLAN-2.md): does the agent catch look-ahead itself? eval seed indices 0-29
+    quant-base)        echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30" ;;
+    quant-dates)       echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant field_dates" ;;
+    quant-check)       echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant pit_check" ;;
+    quant-critic)      echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant self_check" ;;
+    quant-critic-list) echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant self_check_list" ;;
+    *) return 1 ;;
+  esac
+}
+
+lanes() {  # the lanes of a group: cells separated by spaces, lanes by "|"
+  case "$1" in
+    quant2) echo "quant-base quant-critic|quant-dates quant-critic-list|quant-check" ;;
+    *) return 1 ;;
+  esac
+}
+
+summarize() {  # comparisons of a group, written under reports/
+  case "$1" in
+    quant2)
+      "$HB" compare --base dsa-quant-base --arm dsa-quant-dates --arm dsa-quant-check --arm dsa-quant-critic \
+        --arm dsa-quant-critic-list --resamples 10000 --out reports/t19-quant/plan2-arms.md >/dev/null \
+        || log "WARN: compare failed"
+      "$HB" compare --base ds-quant-base --arm dsa-quant-base --resamples 10000 \
+        --out reports/t19-quant/plan2-base-repeat.md >/dev/null || log "WARN: base repeat compare failed"
+      "$PY" scripts/t19_rescore.py --out reports/t19-quant/rescore.md >/dev/null || log "WARN: rescore failed"
+      "$PY" scripts/t19_rescore.py --batch dsa-quant-base --batch dsa-quant-dates --batch dsa-quant-check \
+        --batch dsa-quant-critic --batch dsa-quant-critic-list --out reports/t19-quant/plan2-behaviour.md \
+        --json reports/t19-quant/plan2-runs.json >/dev/null || log "WARN: plan2 behaviour failed"
+      echo "reports/t19-quant" ;;
+    *) return 1 ;;
+  esac
+}
+
+hb_llm() {  # the key is read from the file, never passed as text
+  local name="$1" extra="$2"
+  # shellcheck disable=SC2086  # $extra is a list of options on purpose
+  nice -n 10 "$HB" run --policy llm --base-url "$BASE_URL" --api-key-file "$KEY_FILE" --prices "$PRICES" \
+        --tools rich --name "$name" --budget-usd "$CAP" --budget-prefix "$PREFIX" $extra
+}
+
+run_lane() {
+  local cell args rc
+  for cell in "$@"; do
+    args="$(cell_args "$cell")" || { log "unknown cell $cell"; continue; }
+    log "cell $PREFIX$cell starts: $args"
+    hb_llm "$PREFIX$cell" "$args"
+    rc=$?
+    if [ "$rc" -eq 3 ]; then log "cell $PREFIX$cell: budget cap reached, lane stops"; return 0; fi
+    [ "$rc" -eq 0 ] || log "WARN: cell $PREFIX$cell exited $rc (finished runs are kept; rerun to continue)"
+    log "cell $PREFIX$cell finished"
+  done
+}
+
+publish() {
+  local group="$1" out="$2"
+  git add "$out" >/dev/null 2>&1
+  if git diff --cached --quiet; then log "nothing new to commit"; return 0; fi
+  git -c user.name="Lang Ju" -c user.email="langju123456@gmail.com" commit -q -m "Results: $group cells ($PREFIX*)"
+  git pull --rebase -q origin main || log "WARN: git pull --rebase failed"
+  if git push -q origin HEAD:main; then log "pushed: $group"; else log "WARN: push failed (results stay in $DIR/$out)"; fi
+}
+
+pipeline() {
+  local group="$1" spec lane pids="" out
+  cd "$DIR" || exit 1
+  spec="$(lanes "$group")" || { log "unknown group $group"; exit 1; }
+  log "==== $group starts (cap \$$CAP over $PREFIX*; spent so far \$$("$HB" spend --prefix "$PREFIX" --raw 2>/dev/null)) ===="
+  local IFS_OLD="$IFS"
+  IFS='|'
+  for lane in $spec; do
+    IFS="$IFS_OLD"
+    # shellcheck disable=SC2086  # a lane is a list of cells on purpose
+    run_lane $lane &
+    pids="$pids $!"
+    IFS='|'
+  done
+  IFS="$IFS_OLD"
+  for p in $pids; do wait "$p"; done
+  out="$(summarize "$group")"
+  publish "$group" "$out"
+  log "==== $group done (spent \$$("$HB" spend --prefix "$PREFIX" --raw 2>/dev/null) over $PREFIX*) ===="
+}
+
+if [ "${1:-}" = "--pipeline" ]; then
+  pipeline "$2"
+  exit 0
+fi
+
+group="${1:?usage: mac_a_line.sh <group>}"
+mkdir -p "$LOG_DIR"
+[ -s "$KEY_FILE" ] || { echo "missing $KEY_FILE"; exit 1; }
+[ -s "$PRICES" ] || { echo "missing $PRICES"; exit 1; }
+lanes "$group" >/dev/null || { echo "unknown group $group"; exit 1; }
+git -C "$DIR" pull --rebase -q origin main || { echo "git pull failed in $DIR"; exit 1; }
+"$DIR/.venv/bin/pip" install -q -e "$DIR" >/dev/null 2>&1 || true
+nohup caffeinate -ims /bin/bash "$DIR/scripts/mac_a_line.sh" --pipeline "$group" >>"$LOG_DIR/a-line.log" 2>&1 &
+echo "started $group in the background (pid $!); log: $LOG_DIR/a-line.log"
