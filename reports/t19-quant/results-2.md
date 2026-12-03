@@ -21,8 +21,8 @@ outcome moves at p < 0.05).
 ## Reading (draft)
 
 1. **"Overfitting" was a measurement.** Round one's deflation check put the luck bar above the planted factor
-   itself (it would have failed 29 of 30 base runs). With the null spread the check agrees with the held-out test on
-   144 of 145 stored submissions, and the agent's clean factors overlap the planted one at a median 0.85 (round
+   itself (it would have failed 29 of 30 base runs). With the null spread only 1 of 145 stored submissions passes it
+   and then fails the held-out test, and the agent's clean factors overlap the planted one at a median 0.85 (round
    one). The agent finds real signal; what it does not do is catch the leak.
 2. **The agent saw the facts and used the field anyway.** At the model call where it first backtested the
    quarter-end-dated field, the field descriptions were in its context in every run (22 of 22). Pinning them for
