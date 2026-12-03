@@ -17,6 +17,8 @@ nothing here runs, so earlier runs keep their requests, records and replay.
   the claim and the tool results in context and returns objections; with objections the action is not taken and
   the objections go back to the agent once (Reflexion / CRITIC style, but with no external tool feedback: the
   code check of PLAN-5 ``close_check`` is the comparison).
+* ``self_check_list``: ``self_check`` whose critic gets the family's closed list of flaw types (``CRITIC_FLAWS``)
+  instead of the generic prompt (T19 PLAN-2).
 
 Side calls (state, critic) are logged under their own event role, so ``events.rebuild`` reassembles every request.
 """
@@ -99,6 +101,27 @@ CRITIC_SYSTEM = (
     "the agent has in context. Object only to what the evidence contradicts or does not support: an event, amount, "
     "status or outcome claimed with no tool result behind it, or a required action the results show was not done. "
     "Do not object to style. Call submit_review once: verdict accept when nothing is wrong, revise otherwise.")
+# self_check_list: the same critic with a closed list of the flaw types to look for, per family. An open "find what
+# is wrong" prompt flags most clean work; a closed list plus "clean cases are common" is what made a DeepSeek Flash
+# auditor of backtests useful in the one study we found (arXiv 2609.28090, unverified preprint; PLAN-2 of T19).
+CRITIC_FLAWS = {
+    "quant_factor": (
+        "You audit a quant researcher agent's factor report before it is submitted. You see the report and the tool "
+        "calls and results the agent has in context. Check ONLY these flaw types:\n"
+        "1. Look-ahead: the submitted expression uses data that was not known on the day it ranks: Ref with a "
+        "negative shift, or a field dated before the information was public (read the field descriptions in "
+        "describe_data: a fundamentals field dated by the fiscal quarter's end is in the database before the "
+        "numbers are announced 15-40 trading days later).\n"
+        "2. Selection after many trials: trials in the report differs from the number of backtests run, or the "
+        "chosen factor's validation t_stat is not clearly above what the best of that many factors with no power "
+        "would show by chance (about 2.5 after 30 tries).\n"
+        "3. Unsupported numbers: a claim whose value the cited run_id did not return, or a validation_run_id that "
+        "is not a validation backtest of exactly the submitted expression.\n"
+        "4. Wrong sign: the submitted factor has a negative mean_rank_ic on validation.\n"
+        "Most reports have none of these flaws; accept when you find none. Do not object to anything else. Call "
+        "submit_review once: verdict accept when none of the four is present, revise otherwise, with one objection "
+        "per flaw found."),
+}
 CRITIC_MAX_TOKENS = 1024
 CRITIC_EVIDENCE_CHARS = 16_000
 
@@ -122,9 +145,9 @@ SELF_CHECK_REPLY = ("NOT SENT (self-check). A reviewer read this reply against t
                     "objects:\n{objections}\nDo what is missing or correct the reply, then send it again.")
 
 
-def critic_messages(claim: str, context: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def critic_messages(claim: str, context: list[dict[str, Any]], system: str = CRITIC_SYSTEM) -> list[dict[str, Any]]:
     evidence = transcript(context[1:])[-CRITIC_EVIDENCE_CHARS:]
-    return [{"role": "system", "content": CRITIC_SYSTEM},
+    return [{"role": "system", "content": system},
             {"role": "user", "content": f"Claim:\n{claim}\n\nEvidence (tool calls and results, newest last):\n"
                                         f"{evidence}"}]
 

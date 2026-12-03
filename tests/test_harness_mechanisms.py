@@ -207,3 +207,23 @@ def test_self_check_reviews_a_ticket_closed_as_resolved_and_sends_it_when_accept
     first = store.records(spec.run_id)[0]
     assert first["tool"] == "reply" and "self_check" in first["middleware"]
     rebuilds(spec, store)
+
+
+def test_self_check_list_gives_the_critic_the_familys_closed_flaw_list() -> None:
+    systems: list[str] = []
+
+    def reply(body: dict[str, Any], n: int) -> dict[str, Any]:
+        if "submit_review" in tool_names(body):
+            systems.append(body["messages"][0]["content"])
+            return side("submit_review", {"verdict": "accept", "objections": []})
+        if n == 1:
+            return completion(call("backtest", {"expression": "Rank($close)", "period": "validation"}, cid="b"))
+        return completion(call("finish", {"report": {"expression": "Rank($close)", "validation_run_id": "bt-1",
+                                                     "trials": 1, "claims": [], "summary": "one try"}}, cid="f"))
+
+    spec, store, _, v = go("quant_factor", reply, ["self_check_list"], horizon=6)
+    assert v["end_reason"] == "finished" and systems == [mech.CRITIC_FLAWS["quant_factor"]]
+    rebuilds(spec, store)
+    systems.clear()
+    go("quant_factor", reply, ["self_check"], horizon=6)
+    assert systems == [mech.CRITIC_SYSTEM]  # the generic critic is unchanged

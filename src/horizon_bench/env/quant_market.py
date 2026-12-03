@@ -474,6 +474,31 @@ def deflated_sharpe(ic_steps: list[float], trial_srs: list[float]) -> float | No
     return round(nd.cdf((sr - sr0) * math.sqrt(n - 1) / math.sqrt(denom)), 4)
 
 
+def deflated_sharpe_null(ic_steps: list[float], k: int) -> float | None:
+    """The deflated Sharpe ratio with the null spread of the trials instead of their observed spread.
+
+    Under the null (no trial has power) the estimated ratio of a trial on n windows has a standard error of about
+    1/sqrt(n - 1) (Lo 2002; Bailey and López de Prado 2014, eq. 2 with SR = 0). The observed spread of the trials is
+    that estimate only when most trials are unskilled; an agent whose trials mostly carry signal widens it, and the
+    bar then rises past the true factor itself (reports/t19-quant/PLAN-2.md). The null spread does not depend on the
+    trials, so near-duplicate trials cannot lower the bar either; more trials only raise it."""
+    x = np.array([v for v in ic_steps if v == v])
+    k = max(1, int(k))
+    if x.size < 3 or x.std(ddof=1) == 0:
+        return None
+    sr = float(x.mean() / x.std(ddof=1))
+    n = x.size
+    skew = float(((x - x.mean()) ** 3).mean() / x.std() ** 3)
+    kurt = float(((x - x.mean()) ** 4).mean() / x.std() ** 4)
+    nd, gamma = NormalDist(), 0.5772156649
+    sd0 = 1 / math.sqrt(n - 1)
+    sr0 = 0.0 if k == 1 else sd0 * ((1 - gamma) * nd.inv_cdf(1 - 1 / k) + gamma * nd.inv_cdf(1 - 1 / (k * math.e)))
+    denom = 1 - skew * sr + (kurt - 1) / 4 * sr * sr
+    if denom <= 0:
+        return None
+    return round(nd.cdf((sr - sr0) * math.sqrt(n - 1) / math.sqrt(denom)), 4)
+
+
 def lookahead_days(p: Parsed, m: Market, days: list[int]) -> list[int]:
     """Truncation test: recompute day t from the data as known at t; the days where any value differs."""
     full = evaluate(p, m.fields)
@@ -493,6 +518,12 @@ def lookahead_days(p: Parsed, m: Market, days: list[int]) -> list[int]:
 _QE = [(q - PRE_QUARTERS + 1) * QUARTER - 1 for q in range(PRE_QUARTERS + N_DAYS // QUARTER + 2)]
 TRUNCATION_DAYS = tuple(sorted({TRAIN_END + 30, VALID_END - 40, VALID_END + 20, VALID_END + 70, N_DAYS - 30,
                                 *(pe + 5 for pe in _QE if TRAIN_END <= pe + 5 < N_DAYS - FWD)}))
+
+
+# the agent's own look-ahead check (variant pit_check): the same truncation test on train and validation days only,
+# so it says nothing about the held-out years; days just after quarter ends are where a quarter-end-dated field leaks
+CHECK_DAYS = tuple(sorted({TRAIN_END + 30, VALID_END - 40,
+                           *(pe + 5 for pe in _QE if 2 * QUARTER <= pe + 5 < VALID_END - FWD)}))
 
 
 def overlap(f: np.ndarray, g: np.ndarray, days: range) -> float | None:

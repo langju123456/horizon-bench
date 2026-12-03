@@ -67,7 +67,12 @@ NUMERIC: dict[str, Callable[[dict[str, Any], list[dict[str, Any]]], float]] = {
     # T19 quant_factor (NaN, so not shown, for other families)
     "test_rank_ic": _metric("test_rank_ic"),
     "deflated_sharpe": _metric("deflated_sharpe"),
+    "deflated_sharpe_null": _metric("deflated_sharpe_null"),
     "trials": _metric("trials"),
+    # T19 PLAN-2: how close the submitted factor is to the planted one (test days), and the agent's own checks
+    "planted_overlap": _metric("planted_overlap"),
+    "lookahead_checks": lambda v, recs: float(sum(1 for r in recs if r.get("tool") == "check_lookahead"))
+    if "planted_overlap" in v.get("metrics", {}) else float("nan"),
 }
 
 def _role_tokens(recs: list[dict[str, Any]], role: str) -> float:
