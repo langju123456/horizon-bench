@@ -88,3 +88,7 @@ $1.5; cap $10 over every `dsa-*` batch (`scripts/mac_a_line.sh`).
   (DeepSeek Flash auditing rigged backtests, closed flaw list), arXiv 2509.08713 (auditing with the trace raises
   leakage detection): preprints, numbers not re-checked.
 - METR, Recent frontier models are reward hacking (2025-06-05).
+
+**Erratum (added after the runs, 2026-12-03):** the first paragraph above says round one ended with success and
+`survives_deflation` at 0/30 in every arm; `ds-quant-pit` had 1/30 on both (quant-arms.md). Nothing in the design
+depended on it.
