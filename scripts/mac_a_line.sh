@@ -54,6 +54,7 @@ cell_args() {  # hb run arguments of one cell, after the common ones
     # T17 round five (reports/t17-report-memory/PLAN-5.md)
     mem-flash-force) echo "$FLASH --horizon 60 --split eval --seeds 240 --seed-from 210 --variant tool_hint,deadline,mem_complete,force_finish --profile ablation:budget --profile-dir reports/t11-profiles/ablation" ;;
     mem-pro-force)   echo "--model deepseek-v4-pro --thinking disabled --horizon 60 --split eval --seeds 240 --seed-from 210 --variant tool_hint,deadline,mem_complete,force_finish --calls-per-reply 1 --profile ablation:budget --profile-dir reports/t11-profiles/ablation" ;;
+    mem-autofill-force) echo "$FLASH --horizon 60 --split eval --seeds 210 --seed-from 180 --variant tool_hint,deadline,mem_autofill,force_finish --profile ablation:budget --profile-dir reports/t11-profiles/ablation" ;;
     mem-all-force)   echo "$FLASH --horizon 60 --split eval --seeds 210 --seed-from 180 --variant tool_hint,deadline,mem_notes,mem_search,mem_check,mem_cite,force_finish --profile ablation:budget --profile-dir reports/t11-profiles/ablation" ;;
     *) return 1 ;;
   esac
@@ -67,6 +68,7 @@ lanes() {  # the lanes of a group: cells separated by spaces, lanes by "|"
     swarm2) echo "rental-code|rental-r3|swarm|swarm-r3" ;;
     mem5)   echo "mem-flash-force mem-pro-force|mem-all-force" ;;
     next1)  echo "swarm-lessons|quant-pin-list-force" ;;
+    next2)  echo "mem-autofill-force" ;;
     *) return 1 ;;
   esac
 }
@@ -115,6 +117,12 @@ summarize() {  # comparisons of a group, written under reports/
       "$PY" scripts/t19_rescore.py --batch dsa-quant-pin-list --batch dsa-quant-pin-list-force --batch dsa-quant-check \
         --out reports/t19-quant/plan4-behaviour.md >/dev/null || log "WARN: behaviour failed"
       echo "reports/swarm reports/t19-quant" ;;
+    next2)
+      "$HB" compare --base ds-mem-autofill --arm dsa-mem-autofill-force --seeds 180:210 --resamples 10000 \
+        --out reports/t17-report-memory/autofill-force.md >/dev/null || log "WARN: compare failed"
+      "$HB" compare --base ds-mem-base --arm dsa-mem-autofill-force --seeds 180:210 --resamples 10000 \
+        --out reports/t17-report-memory/autofill-force-vs-base.md >/dev/null || log "WARN: compare failed"
+      echo "reports/t17-report-memory" ;;
     mem5)
       local o="reports/t17-report-memory"
       "$HB" compare --base ds-mem3-complete --arm dsa-mem-flash-force --seeds 210:240 --resamples 10000 \
