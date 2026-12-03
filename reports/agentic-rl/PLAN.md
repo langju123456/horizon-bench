@@ -76,8 +76,8 @@ training).
 
 - **Data:** the `careful` expert on dev seeds 0-199 of the tiny stage, driven through the class above. After its
   `finish`, the expert's last turn is a short plain reply, so the model learns to stop.
-- **Majority-class fix:** each `list_tickets` turn is kept as a training target with probability 1/3 (seeded);
-  every other turn is kept. The dropped turns stay in the context, they just carry no loss.
+- **Majority-class fix:** the first `list_tickets` of a shift is always a training target; each later one (the
+  expert polling the queue) is kept with probability 1/3 (seeded); every other turn is kept. The dropped turns stay in the context, they just carry no loss.
 - **Training:** plain PyTorch loop (`scripts/rl/sft_torch.py`), LoRA r 16, alpha 32, on all linear layers;
   learning rate 1e-4, 2 epochs, batch 1, fp16 autocast with a gradient scaler (T4 has no bf16), gradient
   checkpointing. The output head runs only at target positions, which the SFT loop showed is what keeps memory
