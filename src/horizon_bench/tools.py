@@ -28,6 +28,9 @@ MAX_NOTES = 20
 MAX_TODOS = 20
 TODO_REMIND_AFTER = 15  # steps without todo_write, with unfinished items, before the harness reminds the model
 DEADLINE_STEPS_LEFT = 5  # variant deadline: the harness says so when this many steps of the run are left
+# variant force_finish (T17 round five): when this many steps are left after the current one, the model is called
+# with tool_choice fixed to finish, and calls still queued from an earlier reply are answered without running
+FORCE_FINISH_STEPS_LEFT = 1
 # Variants any family accepts. Both todo variants put the task list tools in the tool list; only "todo" adds the
 # reminder. "deadline" adds one notice near the end of the run, through the same channel.
 TODO_VARIANTS = ("todo", "todo_noremind")
@@ -38,7 +41,8 @@ SPLIT_VARIANTS = ("split", "split_k8")
 # T20 harness mechanisms, read by the LLM agent (agents/mechanisms.py): structured-state compaction, one subagent
 # per work item, routing to a stronger model on signals, a critic before finish and before an item is closed
 MECHANISM_VARIANTS = ("ctx_compact", "subagent_item", "route_pro", "self_check", "self_check_list")
-HARNESS_VARIANTS = (*TODO_VARIANTS, "deadline", "delegate", "auto_handoff", *SPLIT_VARIANTS, *MECHANISM_VARIANTS)
+HARNESS_VARIANTS = (*TODO_VARIANTS, "deadline", "delegate", "auto_handoff", *SPLIT_VARIANTS, *MECHANISM_VARIANTS,
+                    "force_finish")
 
 
 class Args(BaseModel):
