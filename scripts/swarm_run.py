@@ -38,6 +38,7 @@ def main() -> None:
     ap.add_argument("--total-prefix", default="ds-")
     ap.add_argument("--total-cap", type=float, default=31.0, help="stop before the provider total passes this")
     ap.add_argument("--runs-dir", default="runs")
+    ap.add_argument("--lessons", action="store_true", help="swarm PLAN-3: hand each new worker the shift's lessons")
     args = ap.parse_args()
     store = Store(Path(args.runs_dir) / "hb.sqlite")
     base = {spec.seed_index: spec for spec, _ in store.runs([args.base])}
@@ -55,7 +56,8 @@ def main() -> None:
         spec = RunSpec(run_id=make_run_id(args.name, "swarm", b.tools, b.horizon, b.split, i), batch=args.name,
                        family="rental", policy="swarm", tools=b.tools, horizon=b.horizon, session_len=b.session_len,
                        seed=b.seed, split=b.split, seed_index=i, salt_sha256=b.salt_sha256, llm=b.llm,
-                       prices=b.prices, variants=[*b.variants, f"swarm_{args.mode}"])
+                       prices=b.prices, variants=[*b.variants, f"swarm_{args.mode}",
+                                                         *(["swarm_lessons"] if args.lessons else [])])
         if store.status(spec.run_id) == "done":
             print(f"skip {spec.run_id}: done", flush=True)
             continue

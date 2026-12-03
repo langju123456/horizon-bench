@@ -47,6 +47,10 @@ cell_args() {  # hb run arguments of one cell, after the common ones
     rental-r3)   echo "$FLASH --family rental --horizon 60 --split eval --seeds 30 --variant rules_code,rental_v2,spec_viewing,close_check,urgent_notice" ;;
     swarm)       echo "SWARM ds-rental-v2-code" ;;
     swarm-r3)    echo "SWARM ds-rental-v2-round3" ;;
+    # swarm round three (reports/swarm/PLAN-3.md)
+    swarm-lessons) echo "SWARM ds-rental-v2-round3 --lessons" ;;
+    # T19 PLAN-4 (reports/t19-quant/PLAN-4.md)
+    quant-pin-list-force) echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant pin_dictionary,self_check_list,deadline,force_finish" ;;
     # T17 round five (reports/t17-report-memory/PLAN-5.md)
     mem-flash-force) echo "$FLASH --horizon 60 --split eval --seeds 240 --seed-from 210 --variant tool_hint,deadline,mem_complete,force_finish --profile ablation:budget --profile-dir reports/t11-profiles/ablation" ;;
     mem-pro-force)   echo "--model deepseek-v4-pro --thinking disabled --horizon 60 --split eval --seeds 240 --seed-from 210 --variant tool_hint,deadline,mem_complete,force_finish --calls-per-reply 1 --profile ablation:budget --profile-dir reports/t11-profiles/ablation" ;;
@@ -62,6 +66,7 @@ lanes() {  # the lanes of a group: cells separated by spaces, lanes by "|"
     quant3) echo "quant-pin|quant-pin-list" ;;
     swarm2) echo "rental-code|rental-r3|swarm|swarm-r3" ;;
     mem5)   echo "mem-flash-force mem-pro-force|mem-all-force" ;;
+    next1)  echo "swarm-lessons|quant-pin-list-force" ;;
     *) return 1 ;;
   esac
 }
@@ -101,6 +106,15 @@ summarize() {  # comparisons of a group, written under reports/
     swarm2)
       "$PY" scripts/swarm2_results.py --out reports/swarm/results-2.md >/dev/null || log "WARN: swarm2 results failed"
       echo "reports/swarm" ;;
+    next1)
+      "$PY" scripts/swarm3_results.py --out reports/swarm/results-3.md >/dev/null || log "WARN: swarm3 results failed"
+      "$HB" compare --base dsa-quant-pin-list --arm dsa-quant-pin-list-force --resamples 10000 \
+        --out reports/t19-quant/plan4-force.md >/dev/null || log "WARN: compare failed"
+      "$HB" compare --base dsa-quant-check --arm dsa-quant-pin-list-force --resamples 10000 \
+        --out reports/t19-quant/plan4-vs-check.md >/dev/null || log "WARN: compare failed"
+      "$PY" scripts/t19_rescore.py --batch dsa-quant-pin-list --batch dsa-quant-pin-list-force --batch dsa-quant-check \
+        --out reports/t19-quant/plan4-behaviour.md >/dev/null || log "WARN: behaviour failed"
+      echo "reports/swarm reports/t19-quant" ;;
     mem5)
       local o="reports/t17-report-memory"
       "$HB" compare --base ds-mem3-complete --arm dsa-mem-flash-force --seeds 210:240 --resamples 10000 \
@@ -130,7 +144,9 @@ run_lane() {
     log "cell $PREFIX$cell starts: $args"
     case "$args" in
       SWARM\ *)  # a swarm cell: settings and seeds from a stored single-agent batch (scripts/swarm_run.py)
-        nice -n 10 "$PY" scripts/swarm_run.py --mode merge --name "$PREFIX$cell" --base "${args#SWARM }" --seeds 30 \
+        read -r base extra <<<"${args#SWARM }"
+        # shellcheck disable=SC2086  # $extra holds swarm_run options on purpose
+        nice -n 10 "$PY" scripts/swarm_run.py --mode merge --name "$PREFIX$cell" --base "$base" $extra --seeds 30 \
           --api-key-file "$KEY_FILE" --budget-prefix "$PREFIX" --budget-usd "$CAP" --total-prefix "$PREFIX" \
           --total-cap "$CAP"
         rc=$? ;;
@@ -144,7 +160,8 @@ run_lane() {
 
 publish() {
   local group="$1" out="$2"
-  git add "$out" >/dev/null 2>&1
+  # shellcheck disable=SC2086  # $out may list several report folders
+  git add $out >/dev/null 2>&1
   if git diff --cached --quiet; then log "nothing new to commit"; return 0; fi
   git -c user.name="Lang Ju" -c user.email="langju123456@gmail.com" commit -q -m "Results: $group cells ($PREFIX*)"
   git pull --rebase -q origin main || log "WARN: git pull --rebase failed"

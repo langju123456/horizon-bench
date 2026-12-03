@@ -110,3 +110,48 @@ def test_model_workers_and_lead_round_trip_with_a_fake_server():
     assert len(end.report["handled"]) == len(swarm.world.arrived())
     assert swarm.stats.cost_usd > 0 and swarm.stats.worker_calls >= 2 * len(swarm.world.arrived())
     assert swarm.stats.critical_steps < swarm.stats.worker_calls  # parallel: fewer steps than calls
+
+
+class Refused:
+    """Reads one bill with a bad id (refused), then a good one, then submits."""
+
+    def __init__(self, ticket: str) -> None:
+        self.calls = [("query", {"table": "bills", "where": {"org": "org_b"}}),
+                      ("query", {"table": "bills", "where": {"org": "org_a"}}),
+                      ("submit_result", {"outcome": "resolved", "summary": "answered", "record_ids": []})]
+        self.lessons: list[str] = []
+
+    def next_call(self, step: int) -> Call:
+        tool, args = self.calls.pop(0) if self.calls else ("submit_result", {"outcome": "open", "summary": "",
+                                                                            "record_ids": []})
+        return Call(tool, args)
+
+    def observe(self, step: int, tool: str, result: Any) -> None:
+        pass
+
+    def add_lessons(self, lessons: list[str]) -> None:
+        self.lessons = lessons
+
+
+def test_swarm_lessons_hand_a_refusal_its_fix_and_closed_outcomes_to_later_workers() -> None:
+    def run(variants: list[str]) -> tuple[Swarm, list[Refused]]:
+        spec = RunSpec(run_id="t", batch="t", family="rental", policy="swarm", tools="rich", horizon=60, seed=3,
+                       split="dev", seed_index=0, variants=["rules_code", "rental_v2", *variants])
+        made: list[Refused] = []
+
+        def make(tid: str, tries: int) -> Refused:
+            made.append(Refused(tid))
+            return made[-1]
+
+        sw = Swarm(spec, "naive", make, max_parallel=1)  # type: ignore[arg-type]
+        for _ in range(12):
+            sw.step()
+        return sw, made
+
+    sw, made = run(["swarm_lessons"])
+    assert any("query was refused" in x for x in sw.lessons)
+    assert any("the call that then worked: query" in x for x in sw.lessons)
+    assert any("was closed as resolved" in x for x in sw.lessons)
+    assert made[0].lessons == [] and made[-1].lessons and len(sw.lessons) <= 12
+    off, made_off = run([])
+    assert off.lessons == [] and all(w.lessons == [] for w in made_off)

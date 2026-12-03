@@ -42,7 +42,7 @@ import httpx
 from horizon_bench.agents import mechanisms as mech
 from horizon_bench.env.rental_family import RENTAL
 from horizon_bench.env.rental_tools import WRITE_TOOLS, RentalToolBox
-from horizon_bench.env.rental_world import ARRIVAL_SHARE, RentalWorld
+from horizon_bench.env.rental_world import ARRIVAL_SHARE, RentalWorld, Ticket
 from horizon_bench.family import EpisodeEnd
 from horizon_bench.spec import RunSpec
 from horizon_bench.telemetry import FLAGS, cost_usd
@@ -186,6 +186,9 @@ def clone(world: RentalWorld, tb: RentalToolBox, options: list[str]) -> tuple[Re
     return w, t
 
 
+MAX_LESSONS, LESSON_CHARS = 12, 160
+
+
 class Swarm:
     def __init__(self, spec: RunSpec, mode: Mode, make_worker: Callable[[str, int], Worker],
                  max_parallel: int = 4, max_retries: int = 2, max_calls: int = mech.SUB_MAX_CALLS,
@@ -204,6 +207,10 @@ class Swarm:
         self.known: set[str] = set()
         self.records: list[dict[str, Any]] = []
         self.end = EpisodeEnd("horizon")
+        # swarm_lessons (swarm PLAN-3): what earlier workers ran into this shift, handed to each new worker
+        self.lessons_on = "swarm_lessons" in self.options
+        self.lessons: list[str] = []
+        self._refused: dict[str, tuple[str, str]] = {}  # ticket -> (tool, error) of its worker's last refusal
 
     # ---- scheduling ---------------------------------------------------------------------------------------
     def _schedule(self, step: int) -> None:
@@ -215,6 +222,8 @@ class Swarm:
         while self.queue and len(self.active) < self.max_parallel and budget_left and step < self.spec.horizon - 3:
             tid, tries = self.queue.pop(0)
             job = Job(tid, self.make_worker(tid, tries), started=step, tries=tries)
+            if self.lessons_on and self.lessons and hasattr(job.worker, "add_lessons"):
+                job.worker.add_lessons(list(self.lessons))
             ticket = self.world.ticket(tid) or {}
             sender = ticket.get("sender")
             person = sender if sender not in ("lead", "staff") else None
@@ -273,6 +282,8 @@ class Swarm:
                     if call.tool in MUTATING and job.world is not None:
                         job.writes.append((call.tool, copy.deepcopy(call.args), copy.deepcopy(result)))
             job.worker.observe(step, call.tool, result)
+            if self.lessons_on:
+                self._learn(job.ticket_id, call.tool, call.args, result)
             events.append({"ticket": job.ticket_id, "tool": call.tool})
         for job in list(self.active):
             if job.calls >= self.max_calls or step >= self.spec.horizon - 3:
@@ -305,6 +316,26 @@ class Swarm:
             self.stats.failures[job.ticket_id] = why
         self.stats.results[job.ticket_id] = {"ticket_id": job.ticket_id, **result, "worker_calls": job.calls,
                                              "tries": job.tries}
+        if self.lessons_on and why is None:
+            t = self.world.ticket(job.ticket_id)
+            what = Ticket(**t).visible().get("category", "") if t else ""
+            self._lesson(f"a {what} ticket was closed as {result.get('outcome')}: "
+                         f"{str(result.get('summary', ''))[:LESSON_CHARS]}")
+
+    def _lesson(self, text: str) -> None:
+        if all(text[:60] != x[:60] for x in self.lessons):
+            self.lessons = [*self.lessons, text][-MAX_LESSONS:]
+
+    def _learn(self, ticket: str, tool: str, args: Any, result: Any) -> None:
+        """A refusal becomes a lesson; the call by the same worker that then worked becomes its fix."""
+        err = result.get("error") if isinstance(result, dict) else None
+        if isinstance(result, dict) and result.get("ok") is False and isinstance(err, str) and err:
+            self._refused[ticket] = (tool, err)
+            self._lesson(f"{tool} was refused: {err[:LESSON_CHARS]}")
+        elif ticket in self._refused and self._refused[ticket][0] == tool:
+            _, err = self._refused.pop(ticket)
+            self._lesson(f"{tool} was refused ({err[:LESSON_CHARS // 2]}); the call that then worked: {tool}"
+                         f"({json.dumps(args, ensure_ascii=False)[:LESSON_CHARS]})")
 
     def _merge(self, job: Job) -> tuple[bool, str]:
         stale = [r for r in job.resources if self.versions.get(r, 0) != job.seen.get(r, 0)]
@@ -488,6 +519,11 @@ class LLMWorker:
             self.observe(step, fn.get("name", ""), {"ok": False, "error": "arguments must be a JSON object"})
             return Call(None, {}, usage=u, cost=cost)
         return Call(fn.get("name"), args, usage=u, cost=cost)
+
+    def add_lessons(self, lessons: list[str]) -> None:
+        """swarm_lessons: what earlier workers of this shift ran into, in the worker's first message."""
+        self.messages[1]["content"] += ("\nNotes from earlier workers in this shift, kept by the harness:\n"
+                                        + "\n".join(f"- {x}" for x in lessons))
 
     def observe(self, step: int, tool: str, result: Any) -> None:
         for call_id, name in self.pending:
