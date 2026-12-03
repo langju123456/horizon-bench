@@ -40,7 +40,7 @@ from horizon_bench.prefix_cache import classify, fingerprint, reported_cached_to
 from horizon_bench.probes import Probe
 from horizon_bench.profiles.schema import HarnessProfile
 from horizon_bench.spec import RunSpec
-from horizon_bench.tools import MECHANISM_VARIANTS, TODO_VARIANTS
+from horizon_bench.tools import FORCE_FINISH_STEPS_LEFT, MECHANISM_VARIANTS, TODO_VARIANTS
 
 SUMMARY_KEY = "context_summary"
 MAX_CALLS_PER_STEP = 4  # T20: model calls chained in one step (subagent switches); past it, the step passes
@@ -111,6 +111,9 @@ class LLMConfig:
 
 SKIPPED_CALL = ("NOT RUN: this harness runs only the first {limit} tool call(s) of a reply, so this call was not "
                 "executed and took no step. Decide the next call after reading the result above.")
+FORCED_SKIP = "NOT RUN: the run is ending; only finish is accepted now."
+FORCE_NOTE = ("(now step {step}) The run ends after step {last}. Only finish is accepted from now on: submit your "
+              "report with what you have.")
 
 
 PRE_FINISH_CHECK = ("NOT SUBMITTED YET (pre-finish check). Before you finish: re-read the sensors and the "
@@ -564,6 +567,8 @@ class LLMAgent(Policy):
             self._absorb(obs)
             if self.route_model:
                 self._route(obs, pending, nudged)
+            if "force_finish" in self.spec.variants and self.spec.horizon - 1 - obs.step <= FORCE_FINISH_STEPS_LEFT:
+                self._force_finish(obs.step)
             if st["queue"]:
                 return self._emit(st["queue"].pop(0), {})
         reason = self._budget_exhausted()
@@ -587,6 +592,18 @@ class LLMAgent(Policy):
             if compacted is not None:
                 return compacted
         return self._call_model()
+
+    def _force_finish(self, step: int) -> None:
+        """force_finish: answer the calls still queued without running them, say once that only finish is accepted,
+        and fix tool_choice to finish for the model calls from here on (``_call_model``)."""
+        st = self.st
+        for x in [*st["queue"], *st.pop("skipped", [])]:
+            self._append({"role": "tool", "tool_call_id": x["id"], "name": x.get("tool") or x.get("name"),
+                          "content": json.dumps({"step": None, "result": FORCED_SKIP})})
+        st["queue"] = []
+        if not st.get("forced"):
+            st["forced"] = True
+            self._append({"role": "user", "content": FORCE_NOTE.format(step=step, last=self.spec.horizon - 1)})
 
     def _absorb(self, obs: Observation) -> None:
         """Turn the previous action's result (and any runner warnings) into messages."""
@@ -927,6 +944,8 @@ class LLMAgent(Policy):
             st["sub"]["calls"] += 1
         payload = {"model": model, "messages": messages, "tools": tools, "tool_choice": "auto",
                    "max_tokens": c.max_tokens_per_call, "temperature": c.temperature}
+        if st.get("forced"):  # force_finish: only a finish call is accepted from the model now
+            payload["tool_choice"] = {"type": "function", "function": {"name": "finish"}}
         if c.no_think:
             # Recent Ollama ignores the /no_think text switch; reasoning_effort "none" is its documented off switch.
             payload["reasoning_effort"] = "none"

@@ -44,6 +44,10 @@ cell_args() {  # hb run arguments of one cell, after the common ones
     rental-r3)   echo "$FLASH --family rental --horizon 60 --split eval --seeds 30 --variant rules_code,rental_v2,spec_viewing,close_check,urgent_notice" ;;
     swarm)       echo "SWARM ds-rental-v2-code" ;;
     swarm-r3)    echo "SWARM ds-rental-v2-round3" ;;
+    # T17 round five (reports/t17-report-memory/PLAN-5.md)
+    mem-flash-force) echo "$FLASH --horizon 60 --split eval --seeds 240 --seed-from 210 --variant tool_hint,deadline,mem_complete,force_finish --profile ablation:budget --profile-dir reports/t11-profiles/ablation" ;;
+    mem-pro-force)   echo "--model deepseek-v4-pro --thinking disabled --horizon 60 --split eval --seeds 240 --seed-from 210 --variant tool_hint,deadline,mem_complete,force_finish --calls-per-reply 1 --profile ablation:budget --profile-dir reports/t11-profiles/ablation" ;;
+    mem-all-force)   echo "$FLASH --horizon 60 --split eval --seeds 210 --seed-from 180 --variant tool_hint,deadline,mem_notes,mem_search,mem_check,mem_cite,force_finish --profile ablation:budget --profile-dir reports/t11-profiles/ablation" ;;
     *) return 1 ;;
   esac
 }
@@ -53,6 +57,7 @@ lanes() {  # the lanes of a group: cells separated by spaces, lanes by "|"
     quant2) echo "quant-base quant-critic|quant-dates quant-critic-list|quant-check" ;;
     code4)  echo "json code-k1|code-k10|code-k3" ;;
     swarm2) echo "rental-code|rental-r3|swarm|swarm-r3" ;;
+    mem5)   echo "mem-flash-force mem-pro-force|mem-all-force" ;;
     *) return 1 ;;
   esac
 }
@@ -84,6 +89,17 @@ summarize() {  # comparisons of a group, written under reports/
     swarm2)
       "$PY" scripts/swarm2_results.py --out reports/swarm/results-2.md >/dev/null || log "WARN: swarm2 results failed"
       echo "reports/swarm" ;;
+    mem5)
+      local o="reports/t17-report-memory"
+      "$HB" compare --base ds-mem3-complete --arm dsa-mem-flash-force --seeds 210:240 --resamples 10000 \
+        --out "$o/force-flash.md" >/dev/null || log "WARN: compare failed"
+      "$HB" compare --base ds-mem3-pro-complete-one --arm dsa-mem-pro-force --seeds 210:240 --resamples 10000 \
+        --out "$o/force-pro.md" >/dev/null || log "WARN: compare failed"
+      "$HB" compare --base ds-mem-all --arm dsa-mem-all-force --seeds 180:210 --resamples 10000 \
+        --out "$o/force-all-vs-all.md" >/dev/null || log "WARN: compare failed"
+      "$HB" compare --base ds-mem-base --arm dsa-mem-all-force --seeds 180:210 --resamples 10000 \
+        --out "$o/force-all-vs-base.md" >/dev/null || log "WARN: compare failed"
+      echo "$o" ;;
     *) return 1 ;;
   esac
 }
