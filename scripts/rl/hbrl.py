@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import sys
 import time
@@ -30,6 +31,19 @@ from horizon_bench.trl_env import RentalShift, eval_seed, expert_episode, prompt
 CHAT_KW = {"enable_thinking": False}
 TOOLS = RentalShift.TOOL_SCHEMAS
 TOOL_NAMES = {t["function"]["name"] for t in TOOLS}
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
+
+def attention_without_gqa_kernel() -> None:
+    """Keep training attention memory linear in sequence length on a T4.
+
+    With no attention mask, transformers asks SDPA for grouped-query attention (`enable_gqa=True`). On a T4 (no
+    FlashAttention, sm75) that request falls back to the math kernel, which materialises the full attention matrix:
+    16 heads x 6k x 6k in fp32 is about 2.2 GiB per layer, and the smoke run's SFT step ran out of memory there.
+    Repeating the key/value heads instead lets SDPA pick the memory-efficient kernel."""
+    import transformers.integrations.sdpa_attention as sdpa
+
+    sdpa.use_gqa_in_sdpa = lambda *args, **kwargs: False
 
 
 # ---- tokens --------------------------------------------------------------------------------------------------
@@ -198,6 +212,7 @@ def cmd_sft(a: argparse.Namespace) -> None:
     from peft import LoraConfig, get_peft_model
     from transformers import AutoModelForCausalLM
 
+    attention_without_gqa_kernel()
     torch.manual_seed(a.seed)
     with open(a.data) as fh:
         rows = [json.loads(line) for line in fh]
@@ -431,6 +446,8 @@ def cmd_grpo(a: argparse.Namespace) -> None:
     from datasets import Dataset
     from peft import LoraConfig
     from trl import GRPOConfig, GRPOTrainer
+
+    attention_without_gqa_kernel()
 
     class HBGRPOTrainer(GRPOTrainer):
         """Render the toolbox's own JSON schemas instead of schemas derived from the methods' type hints."""
