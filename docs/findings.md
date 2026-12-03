@@ -27,7 +27,9 @@ how the other three families were added without touching them.
   had the field descriptions in context when it chose the quarter-end-dated field and used it anyway. A
   `check_lookahead` tool that only reports took `no_lookahead` from 7/30 to 24/30 (p < 0.001) with no refusal; a
   reviewer at `finish` helped only once it was given the data dictionary (leaky submissions 0 of 15, success 2 -> 10/30,
-  p = 0.008), because the trimmed context it reads had lost it. See [results-2](../reports/t19-quant/results-2.md).
+  p = 0.008), because the trimmed context it reads had lost it. With a deadline notice and a forced end added, that
+  reviewer reached 30/30 finished and 30/30 without look-ahead, success 15/30, with nothing refused in code. See
+  [results-2](../reports/t19-quant/results-2.md) and [results-3](../reports/t19-quant/results-3.md).
 - **Code actions (T16 round four):** capping a program at three tool calls brought late alarms from 0.38 to 0.13
   (level with JSON) and called finish 9 -> 19/30; one call per turn reached 26/30 finished and 16/30 correct reports
   against JSON's 12 and 5 (p = 0.003 each) at twice JSON's cost. The gap was how long a program acts blind. See
@@ -35,11 +37,15 @@ how the other three families were added without touching them.
 - **Swarm (round two, 30 seeds):** parallel workers still lose −0.082 CuP share (95% −0.139 to −0.023) to the single
   agent, almost all on tickets whose right outcome is to refuse or hand over. Stating a kind's closing requirement
   fixes that kind for workers (waivers 1/13 -> 13/13); unstated, workers answer what the single agent refuses
-  (cross-organisation questions 0/9 against 7/9). See [reading-2](../reports/swarm/reading-2.md).
+  (cross-organisation questions 0/9 against 7/9). Handing each worker the shift's refusals, fixes and outcomes did not
+  close the gap (+0.012, 95% −0.019 to +0.039). See [reading-2](../reports/swarm/reading-2.md) and
+  [reading-3](../reports/swarm/reading-3.md).
 - **Report memory (T17 round five):** fixing `tool_choice` to `finish` in the last two steps brought Pro's missing
   reports back (22 -> 30/30, p = 0.008) and Flash to 29/30 correct; with forcing, the four model-side aids submit and
   report as well as the base, so their round-one harm was a send-back at step 57 with no time left. DeepSeek did not
-  honour the forced choice in 8 of 95 calls. See [results-5](../reports/t17-report-memory/results-5.md).
+  honour the forced choice in 8 of 95 calls. The harness's ledger filling the report plus the forced end: 29/30
+  correct (base 9/30). See [results-5](../reports/t17-report-memory/results-5.md) and
+  [results-6](../reports/t17-report-memory/results-6.md).
 - **LLM judge (round two):** with the entity-sliced views and a calibration half drawn from the test set, Flash alone
   meets the pre-registered cascade bar: 93 % of held-out tickets decided, 3.2 % errors; a Flash -> Pro cascade would
   send Pro about 7 %. Majority voting stays below Flash alone. Exploratory (views fixed after reading the
