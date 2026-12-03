@@ -21,6 +21,29 @@ how the other three families were added without touching them.
 
 ## Latest results
 
+- **Quant look-ahead (T19 rounds two and three):** round one's "0/30 survive deflation" was the grader: its luck
+  bar, taken from the spread of the agent's own trials, failed the planted factor itself in 29 of 30 runs; with the
+  null spread the bar agrees with the held-out test on 144 of 145 submissions. What the agent misses is the leak: it
+  had the field descriptions in context when it chose the quarter-end-dated field and used it anyway. A
+  `check_lookahead` tool that only reports took `no_lookahead` from 7/30 to 24/30 (p < 0.001) with no refusal; a
+  reviewer at `finish` helped only once it was given the data dictionary (leaky submissions 0 of 15, success 2 -> 10/30,
+  p = 0.008), because the trimmed context it reads had lost it. See [results-2](../reports/t19-quant/results-2.md).
+- **Code actions (T16 round four):** capping a program at three tool calls brought late alarms from 0.38 to 0.13
+  (level with JSON) and called finish 9 -> 19/30; one call per turn reached 26/30 finished and 16/30 correct reports
+  against JSON's 12 and 5 (p = 0.003 each) at twice JSON's cost. The gap was how long a program acts blind. See
+  [results-4](../reports/t16-code-actions/results-4.md).
+- **Swarm (round two, 30 seeds):** parallel workers still lose −0.082 CuP share (95% −0.139 to −0.023) to the single
+  agent, almost all on tickets whose right outcome is to refuse or hand over. Stating a kind's closing requirement
+  fixes that kind for workers (waivers 1/13 -> 13/13); unstated, workers answer what the single agent refuses
+  (cross-organisation questions 0/9 against 7/9). See [reading-2](../reports/swarm/reading-2.md).
+- **Report memory (T17 round five):** fixing `tool_choice` to `finish` in the last two steps brought Pro's missing
+  reports back (22 -> 30/30, p = 0.008) and Flash to 29/30 correct; with forcing, the four model-side aids submit and
+  report as well as the base, so their round-one harm was a send-back at step 57 with no time left. DeepSeek did not
+  honour the forced choice in 8 of 95 calls. See [results-5](../reports/t17-report-memory/results-5.md).
+- **LLM judge (round two):** with the entity-sliced views and a calibration half drawn from the test set, Flash alone
+  meets the pre-registered cascade bar: 93 % of held-out tickets decided, 3.2 % errors; a Flash -> Pro cascade would
+  send Pro about 7 %. Majority voting stays below Flash alone. Exploratory (views fixed after reading the
+  disagreements). See [results-2](../reports/llm-judge/results-2.md).
 - **Rental SaaS scenario (T18), round three on the fixed measurement:** stating each ticket type's closing
   requirements and the viewing rule in the task, plus urgent-repair notices, took tickets done under policy from
   222/256 to 246/252 and shift success from 7/30 to 20/30 (seed-clustered +0.111, 95% +0.063 to +0.161; per ticket
