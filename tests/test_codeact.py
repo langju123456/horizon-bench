@@ -204,3 +204,17 @@ def test_code_schema_shows_nested_types_and_names_only_without_it() -> None:
     assert "status: normal|abnormal" in typed["function"]["description"]
     assert fin not in plain["function"]["description"] and "- finish(report):" in plain["function"]["description"]
     assert params == codeact.code_tool(tools)[1]
+
+
+def test_code_max_calls_stops_a_program_after_k_calls_and_says_so_in_the_tool_list() -> None:
+    spec = make_spec("llm", horizon=8, prices={"fake-model": [1.0, 2.0]},
+                     llm=LLMConfig(model="fake-model", action_mode="code", code_preempt=True,
+                                   code_max_calls=2).to_dict())
+    server = FakeServer(one_program(READS))
+    _, store = run(spec, LLMAgent(spec, get_family("reactor"), transport=httpx.MockTransport(server)))
+    recs = store.records(spec.run_id)
+    assert [bool(r.get("llm_call")) for r in recs[:3]] == [True, False, True]  # two calls, then the model again
+    result = program_result(server, 1)
+    assert [c["step"] for c in result["calls"]] == [0, 1] and "call limit (2)" in result["error"]
+    assert "At most 2 function calls" in server.requests[0]["tools"][0]["function"]["description"]
+    assert "code_max_calls" not in LLMConfig(model="m", action_mode="code").to_dict()

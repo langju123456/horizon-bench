@@ -83,6 +83,9 @@ class LLMConfig:
     code_preempt: bool = False
     # code mode only: parameter types in the python tool's function list, not names only (T16 round three)
     code_schema: bool = False
+    # code mode only: tool calls one program may make before it is stopped (T16 round four: how long a program runs
+    # without the model seeing results); None keeps codeact.MAX_CALLS
+    code_max_calls: int | None = None
     # T20 route_pro: the stronger model, how many calls a signal sends to it, and the cap per run
     route_model: str | None = None
     route_calls: int = 3
@@ -98,7 +101,7 @@ class LLMConfig:
                              ("reasoning_effort", None), ("compaction", "window"), ("micro_keep_tool_results", 8),
                              ("calls_per_reply", None), ("cache_probe", "none"), ("profile", None),
                              ("profile_sha", None), ("action_mode", "json"), ("code_preempt", False),
-                             ("code_schema", False), ("route_model", None), ("route_calls", 3), ("route_budget", 20),
+                             ("code_schema", False), ("code_max_calls", None), ("route_model", None), ("route_calls", 3), ("route_budget", 20),
                              ("extra_body", None)):
             if settings[key] == default:
                 settings.pop(key)
@@ -176,7 +179,9 @@ class LLMAgent(Policy):
             self._apply_profile(HarnessProfile.model_validate(self.cfg.profile))
         self.code_params: dict[str, list[str]] = {}
         if self.cfg.action_mode == "code":
-            spec_tool, self.code_params = codeact.code_tool(self.tools, schema=self.cfg.code_schema)
+            self.code_max_calls = self.cfg.code_max_calls or codeact.MAX_CALLS
+            spec_tool, self.code_params = codeact.code_tool(self.tools, max_calls=self.code_max_calls,
+                                                            schema=self.cfg.code_schema)
             self.tools = [spec_tool]
             self.system += codeact.CODE_NOTE
             if self.cfg.code_preempt:
@@ -719,7 +724,7 @@ class LLMAgent(Policy):
         prog["results"].append(obs.result)
         prog["steps"].append(obs.step - 1)
         prog["warnings"].extend(obs.warnings)
-        out = codeact.run(prog["code"], self.code_params, prog["results"])
+        out = codeact.run(prog["code"], self.code_params, prog["results"], self.code_max_calls)
         if self.cfg.code_preempt and out.tool is not None:
             why = self._preempt(obs, out)
             if why:  # stop here: the model decides with what just arrived; later calls do not run
@@ -748,7 +753,7 @@ class LLMAgent(Policy):
         """The program's next call as this step's action, or None when the program has ended."""
         prog = self.st["program"]
         if out is None:
-            out = codeact.run(prog["code"], self.code_params, prog["results"])
+            out = codeact.run(prog["code"], self.code_params, prog["results"], self.code_max_calls)
         if out.tool is None:
             prog["end"] = {"printed": out.printed, "error": out.error}
             return None
