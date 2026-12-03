@@ -39,6 +39,11 @@ cell_args() {  # hb run arguments of one cell, after the common ones
     code-k10) echo "$FLASH --horizon 60 --split eval --seeds 180 --seed-from 150 --variant tool_hint,deadline $CODE" ;;
     code-k3)  echo "$FLASH --horizon 60 --split eval --seeds 180 --seed-from 150 --variant tool_hint,deadline $CODE --code-max-calls 3" ;;
     code-k1)  echo "$FLASH --horizon 60 --split eval --seeds 180 --seed-from 150 --variant tool_hint,deadline $CODE --code-max-calls 1" ;;
+    # swarm round two (reports/swarm/PLAN-2.md), eval seed indices 0-29
+    rental-code) echo "$FLASH --family rental --horizon 60 --split eval --seeds 30 --variant rules_code,rental_v2" ;;
+    rental-r3)   echo "$FLASH --family rental --horizon 60 --split eval --seeds 30 --variant rules_code,rental_v2,spec_viewing,close_check,urgent_notice" ;;
+    swarm)       echo "SWARM ds-rental-v2-code" ;;
+    swarm-r3)    echo "SWARM ds-rental-v2-round3" ;;
     *) return 1 ;;
   esac
 }
@@ -47,6 +52,7 @@ lanes() {  # the lanes of a group: cells separated by spaces, lanes by "|"
   case "$1" in
     quant2) echo "quant-base quant-critic|quant-dates quant-critic-list|quant-check" ;;
     code4)  echo "json code-k1|code-k10|code-k3" ;;
+    swarm2) echo "rental-code|rental-r3|swarm|swarm-r3" ;;
     *) return 1 ;;
   esac
 }
@@ -75,6 +81,9 @@ summarize() {  # comparisons of a group, written under reports/
       "$HB" compare --base ds-flash-code-preempt-schema-180 --arm dsa-code-k10 --seeds 150:180 --resamples 10000 \
         --out "$o/k10-repeat.md" >/dev/null || log "WARN: compare failed"
       echo "$o" ;;
+    swarm2)
+      "$PY" scripts/swarm2_results.py --out reports/swarm/results-2.md >/dev/null || log "WARN: swarm2 results failed"
+      echo "reports/swarm" ;;
     *) return 1 ;;
   esac
 }
@@ -91,8 +100,14 @@ run_lane() {
   for cell in "$@"; do
     args="$(cell_args "$cell")" || { log "unknown cell $cell"; continue; }
     log "cell $PREFIX$cell starts: $args"
-    hb_llm "$PREFIX$cell" "$args"
-    rc=$?
+    case "$args" in
+      SWARM\ *)  # a swarm cell: settings and seeds from a stored single-agent batch (scripts/swarm_run.py)
+        nice -n 10 "$PY" scripts/swarm_run.py --mode merge --name "$PREFIX$cell" --base "${args#SWARM }" --seeds 30 \
+          --api-key-file "$KEY_FILE" --budget-prefix "$PREFIX" --budget-usd "$CAP" --total-prefix "$PREFIX" \
+          --total-cap "$CAP"
+        rc=$? ;;
+      *) hb_llm "$PREFIX$cell" "$args"; rc=$? ;;
+    esac
     if [ "$rc" -eq 3 ]; then log "cell $PREFIX$cell: budget cap reached, lane stops"; return 0; fi
     [ "$rc" -eq 0 ] || log "WARN: cell $PREFIX$cell exited $rc (finished runs are kept; rerun to continue)"
     log "cell $PREFIX$cell finished"
