@@ -83,8 +83,9 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.handoff_doc == "validation":
         seeds = [seed + 6 for seed in seeds]
     llm = None
-    if (getattr(args, "code_preempt", False) or getattr(args, "code_schema", False)) and args.action_mode != "code":
-        raise SystemExit("--code-preempt and --code-schema need --action-mode code")
+    if (getattr(args, "code_preempt", False) or getattr(args, "code_schema", False)
+            or getattr(args, "code_max_calls", None)) and args.action_mode != "code":
+        raise SystemExit("--code-preempt, --code-schema and --code-max-calls need --action-mode code")
     if "llm" in policies:
         llm = LLMConfig(base_url=args.base_url, model=args.model, max_steps=args.max_steps,
                         max_tokens_per_call=args.max_tokens_per_call, max_total_tokens=args.max_total_tokens,
@@ -97,7 +98,8 @@ def cmd_run(args: argparse.Namespace) -> int:
                         compaction=args.compaction, micro_keep_tool_results=args.micro_keep,
                         calls_per_reply=args.calls_per_reply, cache_probe=args.cache_probe,
                         action_mode=args.action_mode, code_preempt=args.code_preempt,
-                        code_schema=args.code_schema).to_dict()
+                        code_schema=args.code_schema,
+                        code_max_calls=getattr(args, "code_max_calls", None)).to_dict()
         if args.profile:
             prof, used = resolve(args.profile, Path(args.profile_dir))
             problems = lint(prof)
@@ -490,6 +492,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="code mode: stop a running program when a harness notice or a new alarm arrives")
     r.add_argument("--code-schema", action="store_true",
                    help="code mode: show each tool parameter's type (nested objects, enums) in the function list")
+    r.add_argument("--code-max-calls", type=int, default=None,
+                   help="code mode: tool calls one program may make (default codeact.MAX_CALLS = 10)")
     r.add_argument("--budget-prefix", default=None,
                    help="count --budget-usd over every batch starting with this prefix (shared by parallel cells)")
     _otel_args(r)

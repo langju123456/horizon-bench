@@ -24,6 +24,7 @@ PY=".venv/bin/python"
 log() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 
 FLASH="--model deepseek-flash --thinking disabled"
+CODE="--action-mode code --code-preempt --code-schema"
 
 cell_args() {  # hb run arguments of one cell, after the common ones
   case "$1" in
@@ -33,6 +34,11 @@ cell_args() {  # hb run arguments of one cell, after the common ones
     quant-check)       echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant pit_check" ;;
     quant-critic)      echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant self_check" ;;
     quant-critic-list) echo "$FLASH --family quant_factor --horizon 40 --split eval --seeds 30 --variant self_check_list" ;;
+    # T16 round four (reports/t16-code-actions/PLAN-4.md): calls per program, eval seed indices 150-179
+    json)     echo "$FLASH --horizon 60 --split eval --seeds 180 --seed-from 150 --variant tool_hint,deadline" ;;
+    code-k10) echo "$FLASH --horizon 60 --split eval --seeds 180 --seed-from 150 --variant tool_hint,deadline $CODE" ;;
+    code-k3)  echo "$FLASH --horizon 60 --split eval --seeds 180 --seed-from 150 --variant tool_hint,deadline $CODE --code-max-calls 3" ;;
+    code-k1)  echo "$FLASH --horizon 60 --split eval --seeds 180 --seed-from 150 --variant tool_hint,deadline $CODE --code-max-calls 1" ;;
     *) return 1 ;;
   esac
 }
@@ -40,6 +46,7 @@ cell_args() {  # hb run arguments of one cell, after the common ones
 lanes() {  # the lanes of a group: cells separated by spaces, lanes by "|"
   case "$1" in
     quant2) echo "quant-base quant-critic|quant-dates quant-critic-list|quant-check" ;;
+    code4)  echo "json code-k1|code-k10|code-k3" ;;
     *) return 1 ;;
   esac
 }
@@ -57,6 +64,17 @@ summarize() {  # comparisons of a group, written under reports/
         --batch dsa-quant-critic --batch dsa-quant-critic-list --out reports/t19-quant/plan2-behaviour.md \
         --json reports/t19-quant/plan2-runs.json >/dev/null || log "WARN: plan2 behaviour failed"
       echo "reports/t19-quant" ;;
+    code4)
+      local o="reports/t16-code-actions"
+      "$HB" compare --base dsa-code-k10 --arm dsa-code-k3 --arm dsa-code-k1 --resamples 10000 \
+        --out "$o/k-vs-k10.md" >/dev/null || log "WARN: compare failed"
+      "$HB" compare --base dsa-json --arm dsa-code-k10 --arm dsa-code-k3 --arm dsa-code-k1 --resamples 10000 \
+        --out "$o/k-vs-json.md" >/dev/null || log "WARN: compare failed"
+      "$HB" compare --base ds-flash-full-180 --arm dsa-json --seeds 150:180 --resamples 10000 \
+        --out "$o/json-repeat.md" >/dev/null || log "WARN: compare failed"
+      "$HB" compare --base ds-flash-code-preempt-schema-180 --arm dsa-code-k10 --seeds 150:180 --resamples 10000 \
+        --out "$o/k10-repeat.md" >/dev/null || log "WARN: compare failed"
+      echo "$o" ;;
     *) return 1 ;;
   esac
 }
