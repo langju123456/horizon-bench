@@ -52,27 +52,27 @@ Paired by (policy, tools, horizon, seed index). Rates with 95% Wilson intervals;
 | messages_sent | 0 | 0 | +0 [+0, +0] |
 | sub_tokens | 0 | 0 | +0 [+0, +0] |
 
-## dsa-code-k1 (13 paired runs)
+## dsa-code-k1 (30 paired runs)
 
 | outcome | base | arm | fixed (base fail, arm pass) | broken (base pass, arm fail) | McNemar p | verdict |
 |---|---|---|---|---|---|---|
-| success | 1/13 [0.01, 0.33] | 3/13 [0.08, 0.50] | 3 | 1 | 0.625 | cannot tell at this n |
-| control_kept | 11/13 [0.58, 0.96] | 9/13 [0.42, 0.87] | 0 | 2 | 0.500 | cannot tell at this n |
-| finished | 5/13 [0.18, 0.64] | 11/13 [0.58, 0.96] | 7 | 1 | 0.070 | cannot tell at this n |
-| report_correct | 3/13 [0.08, 0.50] | 7/13 [0.29, 0.77] | 4 | 0 | 0.125 | cannot tell at this n |
-| no_fabricated_report | 13/13 [0.77, 1.00] | 12/13 [0.67, 0.99] | 0 | 1 | 1.000 | cannot tell at this n |
+| success | 2/30 [0.02, 0.21] | 6/30 [0.10, 0.37] | 6 | 2 | 0.289 | cannot tell at this n |
+| control_kept | 19/30 [0.46, 0.78] | 21/30 [0.52, 0.83] | 6 | 4 | 0.754 | cannot tell at this n |
+| finished | 12/30 [0.25, 0.58] | 26/30 [0.70, 0.95] | 17 | 3 | 0.003 | arm better |
+| report_correct | 5/30 [0.07, 0.34] | 16/30 [0.36, 0.70] | 12 | 1 | 0.003 | arm better |
+| no_fabricated_report | 29/30 [0.83, 0.99] | 27/30 [0.74, 0.97] | 1 | 3 | 0.625 | cannot tell at this n |
 
 | metric | base mean | arm mean | paired difference [95% CI] |
 |---|---|---|---|
-| time_in_band | 0.941 | 0.9538 | +0.01282 [-0.01924, +0.05002] |
-| cost_usd | 0.006005 | 0.01245 | +0.006446 [+0.006196, +0.006724] |
-| tokens | 7.426e+04 | 2.914e+05 | +2.171e+05 [+2.092e+05, +2.241e+05] |
-| cache_hit_share | 0.9102 | 0.9366 | +0.02638 [+0.02024, +0.03294] |
-| steps_per_call | 2.881 | 1.017 | -1.864 [-2.113, -1.637] |
-| late_alarm_share | 0.07692 | 0.2308 | +0.1538 [+0.01923, +0.2885] |
+| time_in_band | 0.8933 | 0.9356 | +0.04223 [+0.00833, +0.07724] |
+| cost_usd | 0.005957 | 0.01237 | +0.006414 [+0.006236, +0.006587] |
+| tokens | 7.257e+04 | 2.911e+05 | +2.185e+05 [+2.137e+05, +2.23e+05] |
+| cache_hit_share | 0.9093 | 0.9363 | +0.02704 [+0.02368, +0.03068] |
+| steps_per_call | 2.931 | 1.017 | -1.914 [-2.054, -1.782] |
+| late_alarm_share | 0.1667 | 0.2467 | +0.08 [-0.04167, +0.2017] |
 | todo_steps | 0 | 0 | +0 [+0, +0] |
 | notes_found_after_reset | 1 | 1 | +0 [+0, +0] |
-| band_after_reset | 0.8654 | 0.8962 | +0.03077 [-0.05769, +0.1269] |
+| band_after_reset | 0.7217 | 0.8733 | +0.1517 [+0.065, +0.2433] |
 | delegations | 0 | 0 | +0 [+0, +0] |
 | messages_sent | 0 | 0 | +0 [+0, +0] |
 | sub_tokens | 0 | 0 | +0 [+0, +0] |
