@@ -227,3 +227,18 @@ def test_self_check_list_gives_the_critic_the_familys_closed_flaw_list() -> None
     systems.clear()
     go("quant_factor", reply, ["self_check"], horizon=6)
     assert systems == [mech.CRITIC_SYSTEM]  # the generic critic is unchanged
+
+
+def test_with_a_pinned_dictionary_the_critic_also_reads_the_agents_task() -> None:
+    seen: list[str] = []
+
+    def reply(body: dict[str, Any], n: int) -> dict[str, Any]:
+        if "submit_review" in tool_names(body):
+            seen.append(body["messages"][1]["content"])
+            return side("submit_review", {"verdict": "accept", "objections": []})
+        return completion(call("finish", {"report": {"expression": "Rank($close)", "validation_run_id": "bt-1",
+                                                     "trials": 0, "claims": [], "summary": "none"}}, cid=f"f{n}"))
+
+    go("quant_factor", reply, ["self_check_list", "pin_dictionary"], horizon=4)
+    go("quant_factor", reply, ["self_check_list"], horizon=4)
+    assert "Data dictionary" in seen[0] and "Data dictionary" not in seen[1]

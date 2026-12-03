@@ -208,3 +208,11 @@ def test_prompt_mentions_the_plan2_variants_only_when_on() -> None:
     assert "known_from" not in plain and "check_lookahead" not in plain
     both = system_prompt(spec(variants=["field_dates", "pit_check"]))
     assert "known_from" in both and "check_lookahead" in both
+
+
+def test_pin_dictionary_puts_the_fields_in_the_system_prompt_and_dates_only_with_field_dates() -> None:
+    assert "Data dictionary" not in system_prompt(spec())
+    pinned = system_prompt(spec(variants=["pin_dictionary"]))
+    assert "Data dictionary" in pinned and "quarter's end day" in pinned and "Known from" not in pinned
+    both = system_prompt(spec(variants=["pin_dictionary", "field_dates"]))
+    assert "Known from" in both and "NOT known on day t" in both
