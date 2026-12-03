@@ -33,9 +33,9 @@ outcome moves at p < 0.05).
    refusal anywhere. This is the self-detection the question asked for, and it costs a step, not a block.
 4. **The reviewer was blind, not useless.** A reviewer reads the agent's context at `finish`, after trimming: the
    field descriptions were in 0 of 25 generic and 2 of 21 closed-list reviews, so it objected to trial counts. Given
-   the pinned dictionary, no reviewed submission used the field (0 of 15) and success rose 2 -> 10/30. But fewer runs
-   submitted (20 -> 15): the send-back costs steps at the end of the run, the same failure as T17's decomposition
-   check (T17 round five).
+   the pinned dictionary, no reviewed submission used the field (0 of 15) and success rose 2 -> 10/30. Fewer runs
+   submitted (20 -> 15, p = 0.23, not distinguishable at this n); if real, it is the send-back costing steps at the end
+   of the run, the same failure as T17's decomposition check (T17 round five).
 5. **Harness design that follows (draft):** put checks where the decision is made and make them return a verdict
    on the object at hand (the tool), give any reviewer the reference facts explicitly rather than the trimmed
    conversation, and leave time after a send-back (or force the final submission). The code guard (`pit_guard`,
