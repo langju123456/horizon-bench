@@ -6,7 +6,8 @@ HB_TMP, HB_MODELS, HB_DTYPE, HB_SKIP_INSTALL). Progress goes to <work>/STATUS.md
 GPU utilisation every 10 s to <work>/out/gpu_<mode>.csv.
 
 Modes:
-  smoke  selfcheck, 24 expert shifts -> 6 SFT steps, base and SFT eval on 8 seeds, 10 GRPO steps (timings)
+  smoke       selfcheck, 24 expert shifts -> 6 SFT steps, base and SFT eval on 8 seeds, 10 GRPO steps (timings)
+  smoke-grpo  the same without selfcheck and evals (both passed on Kaggle T4 in smoke run 2): SFT, then GRPO only
   sft    200 expert shifts -> SFT (2 epochs) -> merged model; base and SFT eval (40 seeds), offline next-action
          accuracy on held-out shifts, and the gate (PLAN.md)
   grpo   GRPO from the merged SFT model (100 steps), merged; SFT+GRPO eval and offline accuracy
@@ -115,11 +116,17 @@ def wait_health(url: str, seconds: int) -> bool:
     return False
 
 
+# Share of GPU 0 vLLM may take. Smoke run 2 used 0.85 on a 16 GB T4 and the server ran out of memory receiving the
+# first weight update (it allocates ~1 GiB packed receive buffers outside its own pool); the trainer then waited on
+# the broadcast for 3 hours. 0.6 leaves room for the buffers.
+VLLM_MEM = os.environ.get("HB_VLLM_MEM", "0.6")
+
+
 def with_vllm_server(model: Path, run: "callable") -> None:
     """Start `trl vllm-serve` on GPU 0, call run() (training on GPU 1), stop the server."""
     dtype = "bfloat16" if RESULT["dtype"] == "bf16" else "half"
-    server = _popen("vllm_server", f"trl vllm-serve --model {model} --dtype {dtype} --gpu_memory_utilization 0.85 "
-                                   "--max_model_len 8192 --enable_prefix_caching True", GPU0)
+    server = _popen("vllm_server", f"trl vllm-serve --model {model} --dtype {dtype} --gpu_memory_utilization "
+                                   f"{VLLM_MEM} --max_model_len 8192 --enable_prefix_caching True", GPU0)
     up = wait_health("http://127.0.0.1:8000", 900)
     RESULT["vllm_server_up"] = up
     note(f"vllm server up: {up}")
@@ -174,9 +181,10 @@ HB = f"python {CODE}/scripts/rl/hbrl.py"
 GPU0, GPU1 = {"CUDA_VISIBLE_DEVICES": "0"}, {"CUDA_VISIBLE_DEVICES": "1"}
 SFT_MODEL = Path(os.environ.get("HB_SFT_MODEL", str(MODELS / "sft")))
 
-if MODE == "smoke":
+if MODE in ("smoke", "smoke-grpo"):
+    FULL = MODE == "smoke"
     SFT_DATA, ADAPTER, MERGED = TMP / "smoke-sft.jsonl", TMP / "smoke-sft-adapter", TMP / "smoke-sft-merged"
-    if sh("selfcheck", f"{HB} selfcheck --model {BASE} --n 3 --out {OUT}/selfcheck.json", GPU0):
+    if FULL and sh("selfcheck", f"{HB} selfcheck --model {BASE} --n 3 --out {OUT}/selfcheck.json", GPU0):
         RESULT["selfcheck"] = json.loads((OUT / "selfcheck.json").read_text())
     if sh("build_sft", f"{HB} build-sft --model {BASE} --first 0 --n 24 --out {SFT_DATA}", GPU0):
         RESULT["sft_data"] = last_json("build_sft")
@@ -187,12 +195,13 @@ if MODE == "smoke":
     if MERGED.exists():
         evals.append(("eval_sft", f"{HB} eval --model {MERGED} --arm sft-smoke --n 8 "
                                    f"--out {OUT}/smoke_eval_sft.json", GPU1))
-    for name, ok_ in sh_parallel(evals).items():
+    for name, ok_ in (sh_parallel(evals) if FULL else {}).items():
         RESULT[name] = last_json(name) if ok_ else None
     if MERGED.exists():
         def smoke_grpo() -> None:
             env = {**GPU1, "HB_RL_EPISODE_LOG": str(OUT / "smoke_grpo_episodes.jsonl")}
-            if sh("grpo", f"{HB} grpo --model {MERGED} --out {TMP}/smoke-grpo --steps 10 --save-every 1000", env):
+            cmd = f"{HB} grpo --model {MERGED} --out {TMP}/smoke-grpo --steps 10 --save-every 1000"
+            if sh("grpo", cmd, env, timeout=75 * 60):  # 10 steps; a hang must not eat the session
                 RESULT["grpo"] = last_json("grpo")
             for f in ("log_history.json", "ledger.json"):
                 if (TMP / "smoke-grpo" / f).exists():
