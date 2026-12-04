@@ -1,0 +1,93 @@
+{
+ "mode": "smoke-grpo",
+ "commit": "c4967f2498315ba25a48895e16e37fc3127445b5",
+ "dtype": "fp16",
+ "steps": {
+  "clone": {
+   "ok": true,
+   "exit": 0,
+   "s": 2.3
+  },
+  "install": {
+   "ok": true,
+   "exit": 0,
+   "s": 219.9
+  },
+  "envcheck": {
+   "ok": true,
+   "exit": 0,
+   "s": 28.1
+  },
+  "build_sft": {
+   "ok": true,
+   "exit": 0,
+   "s": 17.7
+  },
+  "sft": {
+   "ok": true,
+   "exit": 0,
+   "s": 204.1
+  },
+  "merge": {
+   "ok": true,
+   "exit": 0,
+   "s": 41.3
+  },
+  "grpo": {
+   "ok": false,
+   "exit": -9,
+   "s": 4500.0,
+   "tail": "removed at any time without prior notice. Silence this warning by setting environment variable TRL_EXPERIMENTAL_SILENCE=1.\n  super().__init__(*args, **kwargs)\n[transformers] The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None}.\n\n  0%|          | 0/10 [00:00<?, ?it/s]\n 10%|█         | 1/10 [09:53<1:28:57, 593.02s/it]\n                                                 \n\n 10%|█         | 1/10 [09:53<1:28:57, 593.02s/it]\n 20%|██        | 2/10 [18:06<1:11:16, 534.52s/it]\n                                                 \n\n 20%|██        | 2/10 [18:06<1:11:16, 534.52s/it]\n 30%|███       | 3/10 [27:49<1:04:57, 556.83s/it]\n                                                 \n\n 30%|███       | 3/10 [27:49<1:04:57, 556.83s/it]\n 40%|████      | 4/10 [37:04<55:34, 555.79s/it]  \n                                               \n\n 40%|████      | 4/10 [37:04<55:34, 555.79s/it]\n 50%|█████     | 5/10 [46:00<45:44, 548.82s/it]\n                                               \n\n 50%|█████     | 5/10 [46:00<45:44, 548.82s/it]\n 60%|██████    | 6/10 [55:23<36:53, 553.43s/it]\n                                               \n\n 60%|██████    | 6/10 [55:23<36:53, 553.43s/it]\n 70%|███████   | 7/10 [1:05:33<28:36, 572.08s/it]\n                                                 \n\n 70%|███████   | 7/10 [1:05:33<28:36, 572.08s/it]"
+  }
+ },
+ "env": {
+  "torch": "2.13.0+cu130",
+  "transformers": "5.17.0",
+  "trl": "1.19.0",
+  "peft": "0.21.2",
+  "vllm": "0.31.0",
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ]
+ },
+ "sft_data": {
+  "episodes": 24,
+  "tokens_max": 6191,
+  "tokens_mean": 5845.375,
+  "targets": {
+   "list_tickets": 119,
+   "get_draft": 23,
+   "get_room": 66,
+   "send_contract": 21,
+   "reply": 26,
+   "finish": 24,
+   "(text)": 24,
+   "list_viewings": 19,
+   "schedule_viewing": 19,
+   "issue_door_code": 19
+  },
+  "kept": {
+   "list_tickets": 45,
+   "get_draft": 23,
+   "get_room": 66,
+   "send_contract": 21,
+   "reply": 26,
+   "finish": 24,
+   "(text)": 24,
+   "list_viewings": 19,
+   "schedule_viewing": 19,
+   "issue_door_code": 19
+  },
+  "list_tickets_share_of_kept": 0.15734265734265734
+ },
+ "sft": {
+  "steps": 6,
+  "examples_seen": 24,
+  "trainable_params": 17432576,
+  "wall_s": 164.5,
+  "peak_mem_gb": 5.56
+ },
+ "vllm_server_up": true,
+ "wall_s": 5164.6
+}
