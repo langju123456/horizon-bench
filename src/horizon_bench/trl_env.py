@@ -22,6 +22,7 @@ import json
 import os
 import time
 from collections import Counter
+from itertools import pairwise
 from typing import Any, ClassVar
 
 from horizon_bench.agents.base import Action, Observation
@@ -115,8 +116,10 @@ class RentalShift:
             self.summary = self._summarise()
             path = os.environ.get("HB_RL_EPISODE_LOG")
             if path:
+                actions = [(r["tool"], r["args"]) for r in self.env.records if r.get("tool")]
+                repeats = sum(x == y for x, y in pairwise(actions))
                 with open(path, "a", encoding="utf-8") as fh:
-                    fh.write(json.dumps(self.summary, ensure_ascii=False) + "\n")
+                    fh.write(json.dumps({**self.summary, "consecutive_repeats": repeats}, ensure_ascii=False) + "\n")
         return self.reward
 
     # ---- one step --------------------------------------------------------------------------------------------

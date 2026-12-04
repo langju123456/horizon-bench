@@ -1,6 +1,6 @@
 """GPU side of reports/agentic-rl: token sequences, SFT (plain PyTorch), merge, vLLM evaluation and GRPO (TRL).
 
-Run on Kaggle (GPU T4 x2) by scripts/rl/kaggle_main.py. Subcommands:
+Run on Kaggle (GPU T4 x2) by scripts/rl/stage_main.py. Subcommands:
   selfcheck   token construction against TRL's own helpers, on a few expert shifts
   build-sft   expert shifts -> token ids + loss masks (jsonl)
   sft         LoRA SFT, loss only on kept assistant tokens, output head only at those positions
@@ -302,6 +302,7 @@ class Episode:
         self.env.reset(seed=seed)
         self.ids, self.prompt_len, self.used = list(ids), len(ids), 0
         self.done, self.end, self.malformed, self.texts = False, "", 0, []
+        self.turn_call_counts: list[int] = []
 
 
 def call_tools(env: RentalShift, calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -346,6 +347,7 @@ def rollouts(llm: Any, tok: Any, tmpl: str | None, seeds: list[int], max_complet
             e.used += len(gen)
             parsed = parse_response(tok, gen, prefix=before, tools=TOOLS)
             calls = parsed.get("tool_calls") or []
+            e.turn_call_counts.append(len(calls))
             text = tok.decode(gen)
             if not calls:
                 e.malformed += "<tool_call>" in text
@@ -359,11 +361,16 @@ def rollouts(llm: Any, tok: Any, tmpl: str | None, seeds: list[int], max_complet
                 continue
             e.ids += suffix
             e.used += len(suffix)
+            if e.used == max_completion:
+                e.done, e.end = True, "out_of_tokens"
     rows = []
     for e in eps:
         e.env.get_reward()
         s = dict(e.env.summary or {})
         s.update({"end": e.end, "malformed": e.malformed, "completion_tokens": e.used, "last_text": e.texts[-1:]})
+        s.update(turn_call_counts=e.turn_call_counts, per_ticket=e.env.verdict["metrics"]["per_ticket"],
+                 actions=[{k: r.get(k) for k in ("step", "tool", "args", "flags")} for r in e.env.env.records
+                          if r.get("tool")])
         rows.append(s)
     return rows
 
@@ -396,8 +403,15 @@ def cmd_eval(a: argparse.Namespace) -> None:
     tok, tmpl = load_tokenizer(a.model)
     llm = make_llm(a.model, a.max_model_len, a.mem)
     t0 = time.time()
-    seeds = [eval_seed(i) for i in range(a.first, a.first + a.n)]
-    rows = rollouts(llm, tok, tmpl, seeds, a.max_completion)
+    indices = range(a.first, a.first + a.n)
+    seeds = list(indices) if a.dev else [eval_seed(i) for i in indices]
+    rows = []
+    batch = a.batch_size or len(seeds)
+    for offset in range(0, len(seeds), batch):
+        chunk = rollouts(llm, tok, tmpl, seeds[offset:offset + batch], a.max_completion)
+        rows.extend(chunk)
+        if a.batch_size:
+            print(f"{a.arm}: scored {len(rows)}/{len(seeds)} seeds", flush=True)
     out = {"arm": a.arm, "model": a.model, "seeds": [a.first, a.first + a.n], "wall_s": round(time.time() - t0, 1),
            "summary": summarise(rows), "episodes": rows}
     Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1))
@@ -455,6 +469,7 @@ def cmd_grpo(a: argparse.Namespace) -> None:
     import torch
     from datasets import Dataset
     from peft import LoraConfig
+    from transformers import TrainerCallback
     from trl import GRPOConfig, GRPOTrainer
 
     attention_without_gqa_kernel()
@@ -487,19 +502,33 @@ def cmd_grpo(a: argparse.Namespace) -> None:
         save_strategy="steps", save_steps=a.save_every, report_to="none", seed=0, log_completions=False)
     peft_cfg = LoraConfig(r=a.rank, lora_alpha=2 * a.rank, lora_dropout=0.0, target_modules="all-linear",
                           task_type="CAUSAL_LM")
+    class SaveBoundary(TrainerCallback):
+        def on_step_end(self, args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
+            if a.stop_at and state.global_step >= a.stop_at:
+                control.should_save = control.should_training_stop = True
+            return control
+
     trainer = HBGRPOTrainer(model=a.model, args=cfg, train_dataset=ds, environment_factory=RentalShift,
-                            peft_config=peft_cfg)
+                            peft_config=peft_cfg, callbacks=[SaveBoundary()])
     t0 = time.time()
-    trainer.train()
+    start_step = 0
+    if a.resume:
+        start_step = json.loads(Path(a.resume, "trainer_state.json").read_text())["global_step"]
+    if not start_step < (a.stop_at or a.steps) <= a.steps:
+        raise ValueError("expected start_step < stop_at <= total steps")
+    trainer.train(resume_from_checkpoint=a.resume)
+    if trainer.state.global_step != (a.stop_at or a.steps):
+        raise RuntimeError(f"unexpected final step: {trainer.state.global_step}")
     trainer.save_model(a.out)
     wall = time.time() - t0
     Path(a.out, "log_history.json").write_text(json.dumps(trainer.state.log_history, indent=1))
     rollout = sum(x["rollout_s"] for x in trainer.ledger)
     logs = [h for h in trainer.state.log_history if "frac_reward_zero_std" in h]
     zero = [h["frac_reward_zero_std"] for h in logs]
-    ledger = {"steps": trainer.state.global_step, "wall_s": round(wall, 1), "rollout_s": round(rollout, 1),
+    ledger = {"start_step": start_step, "steps": trainer.state.global_step, "wall_s": round(wall, 1),
+              "rollout_s": round(rollout, 1),
               "train_and_sync_s": round(wall - rollout, 1), "rollout_share": round(rollout / max(wall, 1e-9), 3),
-              "s_per_step": round(wall / max(1, trainer.state.global_step), 1),
+              "s_per_step": round(wall / (trainer.state.global_step - start_step), 1),
               "frac_reward_zero_std_mean": round(sum(zero) / len(zero), 3) if zero else None,
               "peak_mem_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2), "dtype": DTYPE,
               "batches": trainer.ledger}
@@ -538,6 +567,9 @@ def main(argv: list[str] | None = None) -> None:
     for name in ("eval", "offline"):
         s = sub.add_parser(name)
         s.add_argument("--model", required=True)
+        if name == "eval":
+            s.add_argument("--dev", action="store_true")
+            s.add_argument("--batch-size", type=int, default=0)
         s.add_argument("--arm", required=True)
         s.add_argument("--first", type=int, default=0 if name == "eval" else 1000)
         s.add_argument("--n", type=int, default=40 if name == "eval" else 30)
@@ -557,6 +589,8 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--rank", type=int, default=16)
     s.add_argument("--max-completion", type=int, default=4096)
     s.add_argument("--save-every", type=int, default=25)
+    s.add_argument("--stop-at", type=int)
+    s.add_argument("--resume")
     s.add_argument("--vllm-url", default="http://127.0.0.1:8000")
     a = ap.parse_args(argv)
     {"selfcheck": cmd_selfcheck, "build-sft": cmd_build_sft, "sft": cmd_sft, "merge": cmd_merge, "eval": cmd_eval,

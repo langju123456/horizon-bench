@@ -13,6 +13,7 @@ Modes:
   grpo   GRPO from the merged SFT model (100 steps), merged; SFT+GRPO eval and offline accuracy
 """
 
+import hashlib
 import json
 import os
 import shutil
@@ -178,7 +179,7 @@ save()
 if not ok:
     note("stopped: environment")
     gpu_log.terminate()
-    sys.exit(0)
+    sys.exit(1 if MODE.startswith("formal-") else 0)
 
 HB = f"python {CODE}/scripts/rl/hbrl.py"
 GPU0, GPU1 = {"CUDA_VISIBLE_DEVICES": "0"}, {"CUDA_VISIBLE_DEVICES": "1"}
@@ -260,6 +261,92 @@ elif MODE == "grpo":
                                  f"--out {OUT}/offline_grpo.json", GPU1)])
             for name, ok_ in res.items():
                 RESULT[name] = last_json(name) if ok_ else None
+
+
+elif MODE in {"formal-grpo", "formal-mid", "formal-eval"}:
+    # All attached paths come from completed Kaggle kernel outputs.
+    inputs = Path("/kaggle/input")
+
+    def unique(relative: str) -> Path:
+        paths = list(inputs.rglob(relative))
+        if len(paths) != 1:
+            raise RuntimeError(f"expected one {relative} in attached outputs, found {paths}")
+        return paths[0]
+
+    gate_file = unique("out/sft.json")
+    sft_result = json.loads(gate_file.read_text())
+    gate = sft_result.get("gate", {})
+    if sft_result.get("sft", {}).get("steps") != 100 or gate.get("passed") is not True:
+        raise RuntimeError(f"formal SFT artifact did not pass the registered gate: {gate}")
+    sft_models = gate_file.parents[1] / "models"
+    SFT_MODEL = sft_models / "sft"
+    with (sft_models / "sft-adapter/adapter_model.safetensors").open("rb") as weights:
+        sft_hash = hashlib.file_digest(weights, "sha256").hexdigest()
+    RESULT.update(sft_adapter_sha256=sft_hash, gate=gate)
+
+    boundary = int(os.environ.get("HB_BOUNDARY", "0"))
+    if MODE == "formal-grpo":
+        target = int(os.environ["HB_GRPO_STEPS"])
+        start = boundary - 5
+        assert 0 <= start < boundary <= target and start % 5 == 0
+        adapter = MODELS / "grpo-adapter"
+        resume = ""
+        if start:
+            parent = json.loads(unique("out/formal-grpo.json").read_text())
+            if (parent["boundary"], parent["sft_adapter_sha256"], parent["target"]) != (start, sft_hash, target):
+                raise RuntimeError("incompatible checkpoint lineage")
+            state_file = unique(f"checkpoint-{start}/trainer_state.json")
+            if json.loads(state_file.read_text())["global_step"] != start:
+                raise RuntimeError("checkpoint step mismatch")
+            resume = f" --resume {state_file.parent}"
+        RESULT.update(boundary=boundary, target=target, start=start)
+
+        def train_segment() -> None:
+            env = {**GPU1, "HB_RL_EPISODE_LOG": str(OUT / "grpo_episodes.jsonl")}
+            cmd = (f"{HB} grpo --model {SFT_MODEL} --out {adapter} --steps {target} --stop-at {boundary} "
+                   f"--save-every 5{resume}")
+            if not sh("grpo", cmd, env):
+                raise RuntimeError("GRPO subprocess failed")
+        with_vllm_server(SFT_MODEL, train_segment)
+        checkpoint = adapter / f"checkpoint-{boundary}"
+        required = ["adapter_model.safetensors", "trainer_state.json", "optimizer.pt", "scheduler.pt", "rng_state.pth"]
+        if not all((checkpoint / f).is_file() for f in required):
+            raise RuntimeError("checkpoint incomplete; cannot publish a successful segment")
+        if json.loads((checkpoint / "trainer_state.json").read_text())["global_step"] != boundary:
+            raise RuntimeError("saved step differs from segment boundary")
+        for filename in ("ledger.json", "log_history.json"):
+            shutil.copy(adapter / filename, OUT / filename)
+        with (checkpoint / "adapter_model.safetensors").open("rb") as weights:
+            RESULT["adapter_sha256"] = hashlib.file_digest(weights, "sha256").hexdigest()
+    else:
+        arms = os.environ["HB_ARMS"].split(",")
+        if not arms or len(arms) > 2 or len(set(arms)) != len(arms) or set(arms) - {"base", "sft", "grpo"}:
+            raise ValueError("one or two distinct evaluation arms are required")
+        models = {"base": BASE, "sft": str(SFT_MODEL)}
+        if "grpo" in arms:
+            parent = json.loads(unique("out/formal-grpo.json").read_text())
+            if (parent["boundary"], parent["sft_adapter_sha256"]) != (boundary, sft_hash):
+                raise RuntimeError("evaluation checkpoint lineage differs")
+            adapter = unique(f"checkpoint-{boundary}/trainer_state.json").parent
+            with (adapter / "adapter_model.safetensors").open("rb") as weights:
+                if hashlib.file_digest(weights, "sha256").hexdigest() != parent["adapter_sha256"]:
+                    raise RuntimeError("adapter hash mismatch")
+            merged = TMP / "eval-merged"
+            if not sh("merge", f"{HB} merge --model {SFT_MODEL} --adapter {adapter} --out {merged}", GPU0):
+                raise RuntimeError("merge failed")
+            models["grpo"] = str(merged)
+            RESULT.update(boundary=boundary, adapter_sha256=parent["adapter_sha256"])
+        first, n = int(os.environ["HB_FIRST"]), int(os.environ["HB_COUNT"])
+        dev = " --dev" if MODE == "formal-mid" else ""
+        names = {"base": "base", "sft": "sft", "grpo": "sft+grpo"}
+        steps = []
+        for arm, gpu in zip(arms, [GPU0, GPU1], strict=False):
+            cmd = (f"{HB} eval --model {models[arm]} --arm {names[arm]} --first {first} --n {n} "
+                   f"--batch-size 40 --out {OUT}/eval_{arm}.json{dev}")
+            steps.append((f"eval_{arm}", cmd, gpu))
+        if not all(sh_parallel(steps, timeout=10 * 3600).values()):
+            raise RuntimeError("one or more evaluation arms failed")
+    RESULT["complete"] = True
 
 gpu_log.terminate()
 RESULT["wall_s"] = round(time.time() - t_start, 1)
