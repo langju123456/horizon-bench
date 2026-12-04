@@ -310,6 +310,8 @@ elif MODE in {"formal-grpo", "formal-mid", "formal-eval"}:
         with_vllm_server(SFT_MODEL, train_segment)
         checkpoint = adapter / f"checkpoint-{boundary}"
         required = ["adapter_model.safetensors", "trainer_state.json", "optimizer.pt", "scheduler.pt", "rng_state.pth"]
+        if json.loads((adapter / "ledger.json").read_text())["uses_grad_scaler"]:
+            required.append("scaler.pt")
         if not all((checkpoint / f).is_file() for f in required):
             raise RuntimeError("checkpoint incomplete; cannot publish a successful segment")
         if json.loads((checkpoint / "trainer_state.json").read_text())["global_step"] != boundary:
@@ -346,6 +348,13 @@ elif MODE in {"formal-grpo", "formal-mid", "formal-eval"}:
             steps.append((f"eval_{arm}", cmd, gpu))
         if not all(sh_parallel(steps, timeout=10 * 3600).values()):
             raise RuntimeError("one or more evaluation arms failed")
+        if MODE == "formal-eval" and first == 0:
+            offline = []
+            for arm, gpu in zip(arms, [GPU0, GPU1], strict=False):
+                cmd = f"{HB} offline --model {models[arm]} --arm {names[arm]} --out {OUT}/offline_{arm}.json"
+                offline.append((f"offline_{arm}", cmd, gpu))
+            if not all(sh_parallel(offline).values()):
+                raise RuntimeError("offline next-action evaluation failed")
     RESULT["complete"] = True
 
 gpu_log.terminate()

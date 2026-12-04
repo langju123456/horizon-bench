@@ -57,10 +57,7 @@ def main() -> None:
     if any(item.ref == "billina/" + a.slug for item in listing):
         raise ValueError(f"kernel already exists: {a.slug}")
     sha = subprocess.check_output(["git", "rev-parse", "--verify", a.commit + "^{commit}"], text=True).strip()
-    refreshed = subprocess.check_output(["git", "ls-remote", "--heads", "origin"], text=True)
-    remote_tips = {line.split()[0] for line in refreshed.splitlines()}
-    if sha not in remote_tips:
-        raise ValueError("pin a published branch tip so the kernel can clone the exact code")
+    subprocess.run(["git", "fetch", "--dry-run", "--no-tags", "origin", sha], check=True)
     stage = subprocess.check_output(["git", "show", f"{sha}:scripts/rl/stage_main.py"], text=True)
     env = {k: str(v) for k, v in {
         "HB_BOUNDARY": a.boundary, "HB_GRPO_STEPS": a.target, "HB_ARMS": a.arms,
