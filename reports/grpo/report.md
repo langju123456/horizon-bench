@@ -8,7 +8,7 @@
 
 ## 冒烟最终发生了什么
 
-Kaggle 将外层脚本标为 COMPLETE。训练子进程运行满 4,500 秒后以 -9 退出。进度条最后一次推进到 7/10，耗时 1:05:33。每个 rollout 批次用两个开发种子，每个种子采样八次，共 **16 个 episode**。日志有第 8 批的完整轨迹，缺少第 8 次优化更新完成的记录。冒烟配置每 1,000 步保存一次检查点，本次输出里没有可续训的 LoRA 文件。[子进程状态](raw/smoke/smoke-grpo.json) · [进度条](raw/smoke/grpo.log) · [逐 episode 记录](raw/smoke/smoke_grpo_episodes.jsonl)
+Kaggle 将外层脚本标为 COMPLETE。训练子进程运行满 4,500 秒后以 -9 退出。进度条最后一次推进到 7/10，耗时 1:05:33。每个 rollout 批次用两个开发种子，每个种子采样八次，共 **16 个 episode**。日志有第 8 批的完整轨迹，缺少第 8 次优化更新完成的记录。冒烟配置每 1,000 步保存一次检查点，本次输出里没有可续训的 LoRA 文件。[Kaggle 冒烟第 2 版](https://www.kaggle.com/code/billina/hb-arl-smoke-grpo/versions/2) · [子进程状态](raw/smoke/smoke-grpo.json) · [进度条](raw/smoke/grpo.log) · [逐 episode 记录](raw/smoke/smoke_grpo_episodes.jsonl)
 
 ![逐批平均奖励、工单合规完成率与工具调用构成，虚线右侧仅观察到 rollout](smoke.png)
 
@@ -22,7 +22,7 @@ Kaggle 将外层脚本标为 COMPLETE。训练子进程运行满 4,500 秒后以
 
 12 月 4 日账户已用 55,555.55 秒，Kaggle 的 30 小时免费额度剩 14.57 小时，按用户的 20 小时周上限可再用 4.57 小时。付费扩容关闭。一个 T4×2 会话的实际时长和两张卡的物理设备小时数分别记录。SFT 服务端上限 6,000 秒。按冒烟 7 步耗时估算，20 步 GRPO 净训练约需 3.12 会话小时，另计安装、评测及存盘。每 5 步结束一个可独立保存的会话，下段同时恢复权重、优化器、调度器和随机状态。超出当周余额的作业等待下一次免费刷新。[额度快照](raw/quota.json)
 
-原登记的 40 个种子单列，其中前 8 个在冒烟时用过。另设未看过结果的 560 个种子（索引 40–599，设置第 31 位），唯一主比较为 SFT+GRPO 减 SFT。以 15 个百分点为目标效应，双侧 5% 与 80% 名义功效，保守的配对比率方差上界为 3/1.90。正态近似至少需要 551 个种子。560 个种子的无动作环境清点共 1,102 张初始工单，平均 1.968 张，另有动作触发的工单。置信区间按班次种子配对重采样 10,000 次，每次重新计算各组的分子与分母，保留同班工单、同种子三组之间的相关性。该区间覆盖种子抽样变异，每组只训练一个模型。[样本量推导](../agentic-rl/PLAN.md) · [汇总及校验代码](../../scripts/rl/compare_grpo.py)
+原登记的 40 个种子单列，其中前 8 个在冒烟时用过。另设未看过结果的 560 个种子（索引 40–599，设置第 31 位），唯一主比较为 SFT+GRPO 减 SFT。以 15 个百分点为目标效应，双侧 5% 与 80% 名义功效，保守的配对比率方差上界为 3/1.90。正态近似至少需要 551 个种子。560 个种子的无动作环境清点共 1,102 张初始工单，平均 1.968 张，另有动作触发的工单。置信区间按班次种子配对重采样 10,000 次，每次重新计算各组的分子与分母，保留同班工单、同种子三组之间的相关性。该区间覆盖种子抽样变异，每组只训练一个模型。[逐种子工单清点](raw/power_census.csv) · [样本量推导](../agentic-rl/PLAN.md) · [汇总及校验代码](../../scripts/rl/compare_grpo.py)
 
 GRPO 组内相对优势的原始定义见 Shao 等人《DeepSeekMath》§4.1.1–4.1.3。实验使用 TRL 1.19.0 的环境接口，采样过程和奖励指标分别见 OpenEnv 示例和 GRPO Trainer 的 Logged metrics 小节。[DeepSeekMath §4.1](https://arxiv.org/html/2402.03300v3#S4.SS1) · [TRL OpenEnv](https://huggingface.co/docs/trl/en/openenv) · [TRL GRPO Trainer](https://huggingface.co/docs/trl/grpo_trainer#logged-metrics)
 

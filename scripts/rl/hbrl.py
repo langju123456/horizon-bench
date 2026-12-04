@@ -446,10 +446,12 @@ def cmd_offline(a: argparse.Namespace) -> None:
     outs = llm.generate([{"prompt_token_ids": it["ids"]} for it in items], sp, use_tqdm=False)
     cells: dict[str, Counter] = {"list_tickets": Counter(), "other": Counter()}
     predicted = Counter()
+    predictions = []
     for it, o in zip(items, outs, strict=True):
         gen = list(o.outputs[0].token_ids)
         parsed = parse_response(tok, gen, prefix=it["ids"], tools=TOOLS)
         got = (parsed.get("tool_calls") or [{}])[0].get("function", {})
+        predictions.append({"seed": it["seed"], "want": it["want"], "got": got})
         cell = cells["list_tickets" if it["want"]["name"] == "list_tickets" else "other"]
         cell["n"] += 1
         cell["name"] += got.get("name") == it["want"]["name"]
@@ -460,7 +462,7 @@ def cmd_offline(a: argparse.Namespace) -> None:
            "cells": {k: {**v, "name_acc": v["name"] / max(1, v["n"]), "name_args_acc": v["name_args"] / max(1, v["n"])}
                      for k, v in cells.items()},
            "predicted": dict(predicted.most_common(10))}
-    Path(a.out).write_text(json.dumps(out, indent=1))
+    Path(a.out).write_text(json.dumps({**out, "predictions": predictions}, ensure_ascii=False, indent=1))
     print(json.dumps(out))
 
 
@@ -526,6 +528,7 @@ def cmd_grpo(a: argparse.Namespace) -> None:
     logs = [h for h in trainer.state.log_history if "frac_reward_zero_std" in h]
     zero = [h["frac_reward_zero_std"] for h in logs]
     ledger = {"start_step": start_step, "steps": trainer.state.global_step, "wall_s": round(wall, 1),
+              "uses_grad_scaler": trainer.accelerator.scaler is not None,
               "rollout_s": round(rollout, 1),
               "train_and_sync_s": round(wall - rollout, 1), "rollout_share": round(rollout / max(wall, 1e-9), 3),
               "s_per_step": round(wall / (trainer.state.global_step - start_step), 1),
