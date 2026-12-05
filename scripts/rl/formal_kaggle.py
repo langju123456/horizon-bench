@@ -25,6 +25,7 @@ def main() -> None:
     ap.add_argument("--count", type=int, default=40)
     ap.add_argument("--timeout", required=True, type=int)
     ap.add_argument("--commit", required=True)
+    ap.add_argument("--stage", choices=("tiny", "small", "easy"), default="tiny")
     a = ap.parse_args()
     if a.mode == "formal-grpo":
         if a.boundary not in range(5, a.target + 1, 5) or len(a.source) != 1 + int(a.boundary > 5):
@@ -61,7 +62,7 @@ def main() -> None:
     stage = subprocess.check_output(["git", "show", f"{sha}:scripts/rl/stage_main.py"], text=True)
     env = {k: str(v) for k, v in {
         "HB_BOUNDARY": a.boundary, "HB_GRPO_STEPS": a.target, "HB_ARMS": a.arms,
-        "HB_FIRST": a.first, "HB_COUNT": a.count}.items()}
+        "HB_FIRST": a.first, "HB_COUNT": a.count, "HB_RL_STAGE": a.stage}.items()}
     source = stage.replace('MODE = "smoke"', f'os.environ.update({env!r})\nMODE = "{a.mode}"', 1)
     source = source.replace('COMMIT = "main"', f'COMMIT = "{sha}"', 1)
     meta = dict(id="billina/" + a.slug, title=a.slug, code_file="main.py", language="python", kernel_type="script",

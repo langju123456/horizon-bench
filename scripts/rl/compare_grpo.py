@@ -14,7 +14,7 @@ from horizon_bench.trl_env import eval_seed
 ARMS = ("base", "sft", "sft+grpo")
 
 
-def compare(paths: list[Path], first: int, n: int) -> dict:
+def compare(paths: list[Path], first: int, n: int, stage: str = "tiny") -> dict:
     seeds = [eval_seed(i) for i in range(first, first + n)]
     wanted = set(seeds)
     by_arm: dict[str, dict[int, dict]] = {arm: {} for arm in ARMS}
@@ -34,7 +34,7 @@ def compare(paths: list[Path], first: int, n: int) -> dict:
                 raise ValueError(f"ticket verdict mismatch at {path}:{seed}")
             if Counter(a["tool"] for a in row["actions"]) != Counter(row["tools"]):
                 raise ValueError(f"action record mismatch at {path}:{seed}")
-            if row["stage"] != "tiny" or sum(row["tools"].values()) != row["calls"] or not row["turn_call_counts"]:
+            if row["stage"] != stage or sum(row["tools"].values()) != row["calls"] or not row["turn_call_counts"]:
                 raise ValueError(f"invalid rollout at {path}:{seed}")
             arm[seed] = row
     rng = np.random.default_rng(0)
@@ -82,7 +82,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="+", type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--stage", default="tiny")
     args = parser.parse_args()
-    result = {name: compare(args.files, first, n) for name, first, n in
+    result = {name: compare(args.files, first, n, args.stage) for name, first, n in
               (("registered_40", 0, 40), ("confirmatory_560", 40, 560))}
     args.out.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
