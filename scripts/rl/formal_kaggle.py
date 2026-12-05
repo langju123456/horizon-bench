@@ -44,7 +44,7 @@ def main() -> None:
     g = q.gpu_quota
     now = datetime.now(UTC)
     used, reserved = g.time_used.total_seconds(), g.time_reserved.total_seconds()
-    remaining = min(20 * 3600, g.total_time_allowed.total_seconds()) - used - reserved
+    remaining = min(28 * 3600, g.total_time_allowed.total_seconds()) - used - reserved
     if not 0 < a.timeout <= remaining - 120 or g.is_pay_to_scale_enabled or reserved:
         raise SystemExit(f"budget gate: {used=} {reserved=} {remaining=} timeout={a.timeout}")
     if not a.source or len(a.source) != len(set(a.source)):

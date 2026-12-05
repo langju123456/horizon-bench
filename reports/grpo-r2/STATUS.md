@@ -36,3 +36,24 @@
 - 若想用 easy，需要放宽 token 上限，等于换评测协议，要另行登记。
 - 若 small 的 SFT 合规完成率高于 85%，监视进程会停下，届时再定。
 - 停掉第二轮：`launchctl bootout gui/$(id -u)/com.langju.horizon-bench.grpo-r2`（已提交的 Kaggle 任务会继续跑完）。
+
+## 更新（12-05 下午）：评测分片与周上限
+
+以下内容替代上文中「周自限 20h」「6 个评测分片」「等 7 个任务」和「`report_r2.py` 没有试跑过」几处。
+
+### 跑之前的检查
+1. 先例：超时取消的状态记录见 <https://github.com/TranBaDat2607/claude-code-kaggle-grandmaster/issues/55>（第三方记录，非官方说明）。内核长时间 QUEUED 的原因，搜索没有找到同类记录（只有一则无结论的旧帖 <https://forums.fast.ai/t/kaggle-kernel-stuck-draft-in-queued/60508>）。small 场景 80 种子分片的耗时没有先例，以下按第一轮 tiny 推算，是假设。
+2. 起点、官方默认、硬件：不涉及训练和协议改动，沿用登记。
+3. 资源：Kaggle 已用 2.55h / 30h。未用 Modal、API、Mac GPU。
+4. 小步实测：还没有；第一个 small 分片提交后才有实际耗时。
+5. 失败处理：分片超时则监视进程报错停下，按实测耗时缩小分片（切点保持 40 的倍数）；额度不足则等待刷新；汇总缺分片会直接报错，不耗 GPU。
+
+### 改动
+- `watch_r2.py`：base-sft 分片改为 80/80/40，grpo 仍为 200；超时仍按原公式（第一轮最慢分片的 2 倍，限 5400–10800 秒）；等待的第一轮任务名换成续跑后的 13 个；周上限 28h。
+- `scripts/rl/formal_kaggle.py`：提交脚本里另有一处 20h 上限，同步改为 28h。
+- `report_r2.py`：按分片清单读取并校验提交号、种子范围和条数。第二轮没有单独的 collect 脚本，汇总由它完成。
+- 改前副本：`~/.horizon-bench/kaggle/r2-dec05/*.before-shard`。
+- 假数据试跑通过（12 个分片，三个臂各覆盖种子索引 0–599，缺一个文件时报错）；base-sft 分片做过一次不推送的提交干跑。
+
+### 第一轮排队的内核
+`hb-formal-eval-base-sft-0n80-dec05` 北京时间 13:03 提交，14:30 仍为 QUEUED。账户内 12-03 以来的内核没有处于 RUNNING 的，配额接口的预留时长为 0。原因不明。网页上打开的交互式会话不在内核列表里，这一点没有核实。没有取消任何内核。
