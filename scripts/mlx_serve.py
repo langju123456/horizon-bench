@@ -10,10 +10,10 @@
    arguments, so the harness answers "malformed tool call" and the step counts against the model, as it would on any
    other API.
 """
+import json as _json
 import re
 import sys
 import types
-import json as _json
 
 import mlx.core as mx
 
@@ -37,5 +37,5 @@ shim = types.ModuleType("json")
 shim.__dict__.update({k: getattr(_json, k) for k in dir(_json) if not k.startswith("__")})
 shim.loads = _loads
 srv.json = shim
-sys.argv = ["mlx_lm.server"] + sys.argv[1:]
+sys.argv = ["mlx_lm.server", *sys.argv[1:]]
 srv.main()

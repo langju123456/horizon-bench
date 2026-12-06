@@ -71,7 +71,8 @@ def row(store: Store, label: str, batch: str, n: int) -> str | None:
     share = f"{cup / tickets:.3f}" if tickets else "—"
     tool_share = f"{with_tool / calls:.2f}" if calls else "—"
     left_out = len(every) - len(pairs)
-    return (f"| {label} | {len(pairs)}{f' (+{left_out} aborted, left out)' if left_out else ''} | {share} ({cup}/{tickets}) | {done} | "
+    aborted = f" (+{left_out} aborted, left out)" if left_out else ""
+    return (f"| {label} | {len(pairs)}{aborted} | {share} ({cup}/{tickets}) | {done} | "
             f"{sum(v['success'] for _, v in pairs)}/{len(pairs)} | {tool_share} ({with_tool}/{calls}) | {malformed} | "
             f"{sev['critical']} / {sev['high']} | {end_txt} |")
 
