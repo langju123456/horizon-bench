@@ -153,3 +153,24 @@ def shape_observation(name: str, args: dict[str, Any], result: dict[str, Any],
         lo, hi = (mid, hi) if _size(build(mid)) <= max_chars else (lo, mid - 1)
     upto = lo
     return build(upto)
+
+
+# 4. Few-shot drift. In a long run of similar items the history is full of the same shape (same tool-result layout, same
+#    wording of the replies), and the model copies the shape instead of reading the new item. Manus, "Don't get
+#    few-shotted": add a small amount of structured variation in serialization templates, wording and order.
+#    Off by default (config.VARIATION); same meaning, deterministic in the turn number so a run replays identically.
+RECORDS_LEAD = ("这位租客当前在业务系统里的工单和审批（本轮开始时读取，以此为准）：",
+                "业务系统里这位租客现有的工单和审批（本轮开始时的读数，以此为准）：",
+                "本轮开始时从业务系统读到的这位租客的工单和审批（以此为准）：")
+
+
+def vary(value: Any, turn: int) -> Any:
+    """The same JSON value with every object's keys rotated by an amount that depends on the turn number. Equal to
+    the input as data; different as text from one turn to the next."""
+    if isinstance(value, dict):
+        items = [(k, vary(v, turn)) for k, v in value.items()]
+        shift = turn % len(items) if items else 0
+        return dict(items[shift:] + items[:shift])
+    if isinstance(value, list):
+        return [vary(v, turn) for v in value]
+    return value

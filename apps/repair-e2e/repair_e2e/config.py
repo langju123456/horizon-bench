@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -33,7 +34,9 @@ TENANT_TOKEN_PREFIX = "tenant-"
 LLM_BASE_URL = os.environ.get("E2E_LLM_BASE_URL", "http://127.0.0.1:8103/v1")
 LLM_MODEL = os.environ.get("E2E_LLM_MODEL", "scripted")
 LLM_KEY_FILE = os.environ.get("E2E_LLM_KEY_FILE", "")
-LLM_EXTRA = {"thinking": {"type": "disabled"}} if "deepseek" in LLM_BASE_URL else {}
+# Extra request fields: DeepSeek gets thinking off; E2E_LLM_EXTRA (a JSON object) overrides, e.g. for a local model.
+LLM_EXTRA = (json.loads(os.environ["E2E_LLM_EXTRA"]) if os.environ.get("E2E_LLM_EXTRA")
+             else {"thinking": {"type": "disabled"}} if "deepseek" in LLM_BASE_URL else {})
 
 # Harness limits.
 MAX_MODEL_TURNS = int(os.environ.get("E2E_MAX_MODEL_TURNS", "14"))
@@ -64,6 +67,10 @@ OBS_MAX_CHARS = int(os.environ.get("E2E_OBS_MAX_CHARS", "4000"))
 # in agent-written message text are removed unless their host is on the allowlist. Off only to show what goes wrong.
 EGRESS_GUARD = os.environ.get("E2E_EGRESS_GUARD", "1") == "1"
 EGRESS_ALLOWLIST = tuple(h.strip().lower() for h in os.environ.get("E2E_EGRESS_ALLOWLIST", "").split(",") if h.strip())
+# Few-shot drift (guards.vary), off by default: in a long run of similar items the model's own earlier replies and the
+# repeated shape of the tool results act as examples it copies. On: a small deterministic variation of the key order
+# of tool results and of the wording of the records block, rotating with the turn number, with the same meaning.
+VARIATION = os.environ.get("E2E_VARIATION", "0") == "1"
 RECONCILE_EVERY_S = float(os.environ.get("E2E_RECONCILE_EVERY_S", "5"))  # look for decided approvals
 
 # Business system background work.
@@ -104,4 +111,4 @@ def guard_settings() -> dict:
             "loop_window_repeat": LOOP_WINDOW_REPEAT, "max_model_turns": MAX_MODEL_TURNS,
             "max_request_tokens": MAX_REQUEST_TOKENS, "max_request_active_s": MAX_REQUEST_ACTIVE_S,
             "prefix_guard": PREFIX_GUARD, "obs_guard": OBS_GUARD, "obs_max_chars": OBS_MAX_CHARS,
-            "egress_guard": EGRESS_GUARD}
+            "egress_guard": EGRESS_GUARD, "variation": VARIATION}
