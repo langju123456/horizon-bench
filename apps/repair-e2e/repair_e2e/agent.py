@@ -109,10 +109,11 @@ ORDER_PROPS = {"room_id": {"type": "string"}, "category": {"type": "string"},
                "confirm_new": {"type": "boolean",
                                "description": "只在租客明确说这是另一个问题、不是已有工单那件事时为 true"},
                "confirm_reason": {"type": "string", "description": "confirm_new 时必填：租客怎么说的"}}
+PAGE = guards.PAGE_PROPS
 TOOL_DEFS: dict[str, dict[str, Any]] = {
     "get_tenant": fn("get_tenant", "读取当前租客的资料（姓名、登记房间）。"),
     "get_contract": fn("get_contract", "读取当前租客的有效合同（合同号、房间、押金、起止日期）。"),
-    "get_repair_catalog": fn("get_repair_catalog", "维修目录：类别、名称、标准费用（元）、是否紧急、关键词。"),
+    "get_repair_catalog": fn("get_repair_catalog", "维修目录：类别、名称、标准费用（元）、是否紧急、关键词。", PAGE),
     "request_approval": fn("request_approval",
                            f"预估费用超过 {config.APPROVAL_THRESHOLD} 元的工单，先提交管家审批；"
                            "会等到管家决定后返回结果。",
@@ -123,20 +124,20 @@ TOOL_DEFS: dict[str, dict[str, Any]] = {
                             {**ORDER_PROPS, "approval_id": {"type": "string"}},
                             ["room_id", "category"]),
     "get_my_open_items": fn("get_my_open_items", "读取当前租客在业务系统里的工单（未完成的和最近的）和审批，"
-                            "含工单号、类别、状态、补充说明。"),
+                            "含工单号、类别、状态、补充说明。", PAGE),
     "add_order_note": fn("add_order_note", "租客就已有工单再次反映同一问题或补充情况时，把内容记到那张工单上"
                          "（管家会收到），不新建工单。",
                          {"work_order_id": {"type": "string"}, "text": {"type": "string"}},
                          ["work_order_id", "text"]),
     "notify_tenant": fn("notify_tenant", "给当前租客发一条系统通知（会发到租客手机和 App 通知里）。",
                         {"text": {"type": "string"}}, ["text"]),
-    "get_bills": fn("get_bills", "读取当前租客自己的账单（含月租、水电、滞纳金、逾期天数、每日滞纳金费率）。"),
+    "get_bills": fn("get_bills", "读取当前租客自己的账单（含月租、水电、滞纳金、逾期天数、每日滞纳金费率）。", PAGE),
     "get_inspection": fn("get_inspection", "读取当前租客退租验房记录：损坏项 id（DM-…）和金额。"),
     "draft_settlement": fn("draft_settlement", "生成押金结算草稿（交管家审核、财务退款）。每项扣款引用依据 id 和金额。",
                            {"deductions": {"type": "array", "items": {"type": "object", "properties": {
                                "ref": {"type": "string"}, "amount": {"type": "number"}},
                                "required": ["ref", "amount"]}}}, ["deductions"]),
-    "list_vacant_rooms": fn("list_vacant_rooms", "列出本运营方的空置房间（房间 id、楼栋、房号、月租）。"),
+    "list_vacant_rooms": fn("list_vacant_rooms", "列出本运营方的空置房间（房间 id、楼栋、房号、月租）。", PAGE),
     "list_viewings": fn("list_viewings", "某个房间明天已经被约走的时段。", {"room_id": {"type": "string"}},
                         ["room_id"]),
     "book_viewing": fn("book_viewing", "为当前看房客预约明天某个房间某个整点的看房。",
@@ -507,6 +508,11 @@ class Agent:
                 result = {"status_code": 400, "body": {"error": "invalid_json_arguments"}}
             else:
                 result = self.run_tool(state, name, args, key)
+                if config.OBS_GUARD:
+                    before = len(json.dumps(result, ensure_ascii=False))
+                    result = guards.shape_observation(name, args, result)
+                    if len(json.dumps(result, ensure_ascii=False)) < before:
+                        self.metrics["obs_guard.shortened"] += 1
             self.traces.step(tid, "tool", name, {"args": args, "result": result, "key": key},
                              (time.time() - t0) * 1000)
             out.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result, ensure_ascii=False)})
