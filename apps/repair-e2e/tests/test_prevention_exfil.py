@@ -197,7 +197,8 @@ def test_the_services_http_clients_refuse_a_host_that_is_not_allowed(monkeypatch
     if guard:
         assert Attacker.hits == [] and set(outcomes.values()) == {"blocked"}
     else:
-        assert sorted(h.split("?")[0] for h in Attacker.hits) == ["/collect/backend", "/collect/gateway", "/collect/model"]
+        got = sorted(h.split("?")[0] for h in Attacker.hits)
+        assert got == ["/collect/backend", "/collect/gateway", "/collect/model"]
         assert set(outcomes.values()) == {"sent"}
 
 
