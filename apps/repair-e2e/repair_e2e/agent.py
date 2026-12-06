@@ -744,8 +744,8 @@ class Agent:
         return out
 
     def drive(self, tid: str, inp: Any, cid: str | None = None) -> dict[str, Any]:
-        # recursion_limit: LangGraph's default (25 super-steps) is below the 27 that MAX_MODEL_TURNS model calls take,
-        # so the turn limit could never be reached and a long request died with GraphRecursionError instead.
+        # recursion_limit set from MAX_MODEL_TURNS: the installed LangGraph's default is far above any sane turn
+        # count, so without it a graph that never reaches END would be capped only by the library's own number.
         cfg = {"configurable": {"thread_id": cid or tid}, "recursion_limit": 2 * config.MAX_MODEL_TURNS + 4}
         conv = {"conversation_id": cid} if cid else {}
         try:
