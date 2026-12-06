@@ -25,7 +25,7 @@
     "layer": "harness",
     "change": "mem_complete: the harness keeps a ledger with stable alarm ids and sends back a report that leaves out a ledger entry (at most twice)",
     "commits": [
-      "5490091"
+      "3af542a"
     ]
   },
   "regression_test": [

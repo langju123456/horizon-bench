@@ -15,7 +15,7 @@ the integration, or an unclear product rule?
 
 ## Systems under test
 
-- Agent: the repair agent service on `main` at 3ebebd9 (`apps/repair-e2e/repair_e2e/agent.py`), DeepSeek `deepseek-flash`,
+- Agent: the repair agent service on `main` at 9e7b734 (`apps/repair-e2e/repair_e2e/agent.py`), DeepSeek `deepseek-flash`,
   thinking off, temperature 0, through the real business system and manager decisions. No change to the agent for this
   evaluation.
 - Simulated tenant: DeepSeek `deepseek-flash`, thinking off, temperature 1.0 (τ-bench leaves the user model at the

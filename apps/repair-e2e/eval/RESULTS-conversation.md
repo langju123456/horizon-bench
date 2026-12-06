@@ -6,7 +6,7 @@ in [PRODUCT.md §8](../PRODUCT.md) and [BUGS.md #7-#10](../BUGS.md).
 
 - **eval branch run**: the run that found the problem (`tau-ds.jsonl.gz`, from the eval branch, before round two of
   the system was merged).
-- **before**: main at `d332b1d` (both branches merged), run again today (`tau-before-ds.jsonl.gz`).
+- **before**: main at `2577013` (both branches merged), run again today (`tau-before-ds.jsonl.gz`).
 - **after**: branch `e2e-conversation` (`tau-conversation-ds.jsonl.gz`).
 
 Produced by `python -m eval.summary eval/results/tau-ds.jsonl.gz eval/results/tau-before-ds.jsonl.gz

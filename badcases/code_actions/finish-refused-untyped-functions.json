@@ -25,7 +25,7 @@
     "layer": "harness",
     "change": "--code-schema: the function list writes each parameter's type, nested objects and enums included",
     "commits": [
-      "f3073cd"
+      "5c03283"
     ]
   },
   "regression_test": [

@@ -25,7 +25,7 @@
     "layer": "harness",
     "change": "pit_guard refuses future reads with the reason; trial_budget caps backtests; the truncation test catches what remains",
     "commits": [
-      "f2c76b8"
+      "6cecd59"
     ]
   },
   "regression_test": [

@@ -26,7 +26,7 @@
     "layer": "rubric",
     "change": "the prompt says a higher factor value must mean a higher expected return and that the score is the test rank IC",
     "commits": [
-      "6360d4d"
+      "06699c9"
     ]
   },
   "regression_test": [

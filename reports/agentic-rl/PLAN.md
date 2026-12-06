@@ -147,8 +147,8 @@ need; unescaped Chinese), so numbers here are not comparable with the full-shift
 
 ## Deviations (written before the first full run)
 
-1. **2026-12-03, compute.** Smoke run 1 on Kaggle (commit `1cb5086`) stopped at SFT: out of GPU memory in the
-   backward pass (SDPA fell back to the math kernel; fixed in `4a95b04` by repeating the KV heads). The second smoke
+1. **2026-12-03, compute.** Smoke run 1 on Kaggle (commit `2e03961`) stopped at SFT: out of GPU memory in the
+   backward pass (SDPA fell back to the math kernel; fixed in `6383cf9` by repeating the KV heads). The second smoke
    run then waited in Kaggle's GPU queue for over 2 hours while a CPU-only probe kernel ran at once. The user chose
    to rent GPUs by the hour: one machine with 2 × RTX 4090 (24 GB), driven over SSH from the Mac
    (`scripts/rl/box.sh`). Same scripts, same arms, same seeds. Two settings change with the hardware:

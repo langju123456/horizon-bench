@@ -35,8 +35,8 @@
     "layer": "verifier",
     "change": "re-score all stored arms with the fixed judge and rule; check the judge on each arm's own trajectories before comparing arms",
     "commits": [
-      "cf32624",
-      "4aec47b"
+      "c975295",
+      "c79ee12"
     ]
   },
   "regression_test": [

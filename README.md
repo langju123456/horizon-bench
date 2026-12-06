@@ -57,7 +57,7 @@ flowchart LR
   test set, and the 7–9B jurors outvote Flash. Most misses were in what the judge was shown; crediting lookups by
   record id took Flash to kappa 0.96 on 400 test tickets (exploratory). [results](reports/llm-judge/results.md)
 - **Measurement errors in the harness itself.** A 429 from a rate-limited provider used to cost the agent a step,
-  which hits arms run side by side unevenly. Calls now wait and resend (`53ddc15`).
+  which hits arms run side by side unevenly. Calls now wait and resend (`455017f`).
 
 ## 2. Harness mechanisms, measured
 

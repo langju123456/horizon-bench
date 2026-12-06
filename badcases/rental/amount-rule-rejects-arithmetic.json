@@ -26,9 +26,9 @@
     "layer": "rubric",
     "change": "rule v2: arithmetic allowed only on grounded numbers written in the same text; records named in the text count as cited; the approval line only in text about approval",
     "commits": [
-      "40406c5",
-      "7a73040",
-      "34f3ae9"
+      "b4a1a92",
+      "5b8ebfa",
+      "35d5b14"
     ]
   },
   "regression_test": [

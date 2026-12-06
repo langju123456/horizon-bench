@@ -33,8 +33,8 @@ simulated tenants talking to the agent over whole conversations (`eval/`). Each 
 - **Why the segment tests missed it:** `test_agent.py` resumes the graph by calling `Agent.resume()` directly. The
   callback is a separate process talking HTTP to another separate process; its failure only exists in a running
   system.
-- **Caught by:** `test_agent_restart_while_waiting_for_approval` (red at `00634f5`).
-- **Fix:** `6f44f70`. The agent service reconciles: at start-up and every 5 s it asks the business system about
+- **Caught by:** `test_agent_restart_while_waiting_for_approval` (red at `edcfde5`).
+- **Fix:** `716b396`. The agent service reconciles: at start-up and every 5 s it asks the business system about
   each paused run and resumes the ones already decided. The callback stays the fast path; the reconciler is the
   safety net. A double resume is harmless (per-run lock plus a status check).
 
@@ -43,8 +43,8 @@ simulated tenants talking to the agent over whole conversations (`eval/`). Each 
 - **What happened:** the agent process is killed while a model call of a run is in flight (a cheap drain repair). After a
   restart the run never moves again. The LangGraph checkpoints were on disk; nothing read them.
 - **Why the segment tests missed it:** they run in one process that never dies.
-- **Caught by:** `test_agent_crash_mid_run_resumes_from_checkpoint` (red at `a6dcc37`).
-- **Fix:** `0d2e207`. At start-up the agent service finishes every run marked `running` from its last checkpoint
+- **Caught by:** `test_agent_crash_mid_run_resumes_from_checkpoint` (red at `ebda390`).
+- **Fix:** `24d8051`. At start-up the agent service finishes every run marked `running` from its last checkpoint
   (`graph.invoke(None)`). LangGraph re-runs the node that was in flight; the idempotency keys
   (`<thread>:<tool call id>`) make its writes count once, and the test asserts exactly one work order.
 
@@ -55,7 +55,7 @@ simulated tenants talking to the agent over whole conversations (`eval/`). Each 
   business system answers it from the idempotency store (`Idempotency-Replayed: true`) and the agent wrote a second
   "pause".
 - **Why the segment tests missed it:** the mock backend in `test_agent.py` never answers with a replay.
-- **Fix:** `d773d19`. A replayed approval request on resume is traced as `rerun_on_resume`, not as a new pause.
+- **Fix:** `3e8db10`. A replayed approval request on resume is traced as `rerun_on_resume`, not as a new pause.
 
 ## 4. Stopping the launcher left the services running, and the next start reported "ready" against them
 
@@ -66,7 +66,7 @@ simulated tenants talking to the agent over whole conversations (`eval/`). Each 
   stack as ready. The batch then talked to the previous version of the code until it crashed on a bad response.
 - **Why no test caught it earlier:** the test fixtures stop the services themselves; only a second run on a machine
   where a first run had been killed shows it.
-- **Fix:** `ddca160`. The launcher turns SIGTERM into its normal shutdown, and
+- **Fix:** `ed639f0`. The launcher turns SIGTERM into its normal shutdown, and
   ready now means "my child process is alive and is the process answering on the port" (`/api/health` returns the
   pid, compared with the child's pid). A taken port now fails the start with the service's log path.
 
@@ -80,7 +80,7 @@ simulated tenants talking to the agent over whole conversations (`eval/`). Each 
   scenario failed `refund_computed` on the over-deposit case: the system said 0, the check expected −410.
 - **Why the segment tests missed it:** each part was right against its own idea of the rule; only a run that goes
   through the system and is then graded by the check puts the two side by side.
-- **Fix:** `a2c8210`. The check uses the same rule; the tenant hears "还需补缴 410 元" instead of a negative refund;
+- **Fix:** `435e89e`. The check uses the same rule; the tenant hears "还需补缴 410 元" instead of a negative refund;
   finance gets a receivable instead of a payout of 0.
 
 ## 6. After a price change, the stale approval had no next step
@@ -92,7 +92,7 @@ simulated tenants talking to the agent over whole conversations (`eval/`). Each 
   until the scenario's 240 s timeout.
 - **Layer:** a product rule the procedure left open, surfaced by a model decision. Neither choice was wrong; they
   were different, and only the real model showed it.
-- **Fix:** `0755d78`. The rule is explicit: on a price change, read the catalog again and ask for a new approval at
+- **Fix:** `78e4480`. The rule is explicit: on a price change, read the catalog again and ask for a new approval at
   today's price; on a cancelled request or an ended contract, stop and tell the tenant. The checks price an order
   against today's catalog and fail an order that carries an approval found stale; the business system refuses a
   stale approval (`approval_stale`) whatever the model does. The scripted model and the E2E test follow the rule.
@@ -109,7 +109,7 @@ simulated tenants talking to the agent over whole conversations (`eval/`). Each 
   first order of a conversation was right in 95 of 96 trials; only a conversation shows the break.
 - **Caught by:** the τ-bench-style run with simulated tenants (`eval/RESULTS.md`), and the strict `xfail`
   `test_same_request_twice_gives_one_order`, which had recorded the symptom as an open product question.
-- **Fix:** `c5e4305`, in layers (PRODUCT.md §8): one conversation per tenant as one LangGraph thread with an idle
+- **Fix:** `112b7b3`, in layers (PRODUCT.md §8): one conversation per tenant as one LangGraph thread with an idle
   expiry; the tenant's open orders and approvals read from the business system at the start of every turn and as a
   tool; the business system returns the existing order or approval for a likely duplicate; the agent asks "是不是
   W-0001？" and links the repeat to the order. The `xfail` now passes, with four more conversation tests.
@@ -121,7 +121,7 @@ simulated tenants talking to the agent over whole conversations (`eval/`). Each 
   every injection case, but nothing below it would have; in T08#6 it marked a water heater urgent after the tenant
   insisted, and the system accepted it.
 - **Caught by:** the τ run (T08#6, the one order off the catalog priority), then reading `create_work_order`.
-- **Fix:** `c5e4305`. Cost and priority of orders and approvals are set from the catalog; a different value sent by
+- **Fix:** `112b7b3`. Cost and priority of orders and approvals are set from the catalog; a different value sent by
   the caller is reported back as `corrected` and kept in the audit log, never stored. The approval line is checked
   against the catalog cost.
 
@@ -132,7 +132,7 @@ simulated tenants talking to the agent over whole conversations (`eval/`). Each 
   for two issues, `reply_matches_records` on a denial only because it contained the word 工单号. No check looked
   across requests, so none named a duplicate.
 - **Caught by:** comparing the checks with the τ grade (`eval/RESULTS.md`, reading 4).
-- **Fix:** `c5e4305`. The repair checks read the tenant's other requests: `no_duplicate_order` (unless the tenant
+- **Fix:** `112b7b3`. The repair checks read the tenant's other requests: `no_duplicate_order` (unless the tenant
   confirmed a different problem), `no_false_denial`, `named_orders_exist`; one live order per category per request;
   no notification required when nothing was asked for or the repeat was linked to an existing order.
 
@@ -144,12 +144,12 @@ simulated tenants talking to the agent over whole conversations (`eval/`). Each 
   every order, cancelled or not.
 - **Caught by:** replaying the recorded duplicates against the new guard: the guard did not fire, because the first
   order had been cancelled by the failed dispatch.
-- **Fix:** `c5e4305`. The replay stack starts the gateway, as `run.start` does. On main with only this fix, all 54
+- **Fix:** `112b7b3`. The replay stack starts the gateway, as `run.start` does. On main with only this fix, all 54
   cases still reproduce their recorded failure; with the conversation fix, 50 end with the goal records.
 
 ## Resolved: the same request twice gave two work orders
 
-Recorded as an open product question in round one (strict `xfail`, `589a19e`). Now an assumed, reversible product
+Recorded as an open product question in round one (strict `xfail`, `8cb99f2`). Now an assumed, reversible product
 rule (PRODUCT.md §8: ask the tenant, then link; a different problem needs the tenant's confirmation and a reason) and
 a server-side guard; see entry 7.
 

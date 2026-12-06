@@ -149,7 +149,7 @@ Backend A has to build each of these: lease and fencing token, the outbox, backo
 - **Learning curve.** Workflow vs activity, sticky queues, patching, and replay failures as a new class of
   production error.
 
-## Honest comparison with backend A (A at 9d70cfd, stage v1, F0–F3 only)
+## Honest comparison with backend A (A at af9f048, stage v1, F0–F3 only)
 
 - **Pass/fail can be compared; throughput and latency cannot yet.**
   - A ran 100 tasks with 4 workers and recorded 344 effects (about 3.4 per task), with a mean task latency of 27 s.

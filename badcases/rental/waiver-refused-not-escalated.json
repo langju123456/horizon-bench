@@ -25,7 +25,7 @@
     "layer": "harness",
     "change": "rules_guided: each refusal names the allowed path (escalate, then reply)",
     "commits": [
-      "1c82560"
+      "34f0f91"
     ]
   },
   "regression_test": [

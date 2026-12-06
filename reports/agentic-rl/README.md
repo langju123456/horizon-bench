@@ -9,10 +9,10 @@ environment -> GRPO updates -> weight sync); no full run yet, so no arm comparis
 
 | run | commit | what it showed |
 | --- | --- | --- |
-| smoke 1 | `1cb5086` | install 5 min; token construction matches TRL's (13/13, 14/14, 15/15 expert turns parse back to the same call; concatenated ids equal the whole-conversation render); base model on 8 eval seeds: 0/16 tickets, **every call `list_tickets`**, all 8 shifts ran out of tokens; SFT out of memory (SDPA math kernel) |
-| smoke 2 | `4a95b04` | SFT fixed: 6 steps on 24 shifts in 160 s, peak 5.6 GB; a smoke SFT model (24 shifts, 6 steps) on the same 8 seeds: 0/16 tickets but process reward 0.44 per shift and no tool above 25% of calls; GRPO hung 3 h: the vLLM server (85% of GPU 0) ran out of memory receiving the first weight update |
-| smoke-grpo 1 | `f0aff70` | weight sync works (server memory share 0.6); failed at the 5th generation request: TRL asks for `max_completion_length` new tokens at every turn, 4344 + 4096 > 8192 |
-| smoke-grpo 2 | `c4967f2` | **GRPO runs**: 7 of 10 steps in the 75-min cap (below) |
+| smoke 1 | `2e03961` | install 5 min; token construction matches TRL's (13/13, 14/14, 15/15 expert turns parse back to the same call; concatenated ids equal the whole-conversation render); base model on 8 eval seeds: 0/16 tickets, **every call `list_tickets`**, all 8 shifts ran out of tokens; SFT out of memory (SDPA math kernel) |
+| smoke 2 | `6383cf9` | SFT fixed: 6 steps on 24 shifts in 160 s, peak 5.6 GB; a smoke SFT model (24 shifts, 6 steps) on the same 8 seeds: 0/16 tickets but process reward 0.44 per shift and no tool above 25% of calls; GRPO hung 3 h: the vLLM server (85% of GPU 0) ran out of memory receiving the first weight update |
+| smoke-grpo 1 | `0819180` | weight sync works (server memory share 0.6); failed at the 5th generation request: TRL asks for `max_completion_length` new tokens at every turn, 4344 + 4096 > 8192 |
+| smoke-grpo 2 | `effa2cf` | **GRPO runs**: 7 of 10 steps in the 75-min cap (below) |
 
 Files of smoke-grpo 2: `runs/kaggle-smoke-grpo/` (run summary, one line per episode, GPU samples every 10 s, the
 trainer's progress lines).

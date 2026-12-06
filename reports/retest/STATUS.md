@@ -2,7 +2,7 @@
 
 - state: **done**
 - updated: 2026-11-16 13:58 CST
-- code: 25c8497 on retest-levers
+- code: 0e247e2 on retest-levers
 - machine: Mac16,13, 24 GB, macOS 26.3.1
 - ollama: ollama version is 0.32.1
 - model: qwen3:8b (as hb-qwen3-8b, num_ctx 16384), digest 500a1f067a9f, thinking: off

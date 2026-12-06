@@ -44,8 +44,8 @@
     "layer": "verifier",
     "change": "judge v2 (rental_v2): negation-aware UNAVAILABLE pattern; amounts compared as numbers; hedged replies get no credit",
     "commits": [
-      "40406c5",
-      "8c7f16b"
+      "b4a1a92",
+      "10ceb67"
     ]
   },
   "regression_test": [

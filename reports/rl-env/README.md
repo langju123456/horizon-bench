@@ -11,7 +11,7 @@ generator, and old runs judge and replay as before.
 | difficulty knobs and presets (rental) | `rental_world.PRESETS`, `RentalWorld(seed, horizon, difficulty)` | same |
 | item informativeness (IRT, tinyBenchmarks-style) | `src/horizon_bench/items.py`, `scripts/rl_items.py` | same |
 
-Commits: `da0f957` (wrapper, process reward, difficulty, items), `f420a2b` (runs saved by achievable informative
+Commits: `44f4153` (wrapper, process reward, difficulty, items), `11320a6` (runs saved by achievable informative
 density).
 
 ## 1. The interface
@@ -28,7 +28,7 @@ The gymnasium package is not required.
 
 **Branching.** `snapshot()` / `restore()` save and restore the whole episode state, so several continuations can be
 tried from one mid-episode point (test: the same continuation twice gives the same result). This is the
-reset / replay / branch capability that environment-building job descriptions ask for. `hb branch` (`04ace06`) uses
+reset / replay / branch capability that environment-building job descriptions ask for. `hb branch` (`99f3866`) uses
 the same idea on stored runs.
 
 **Reward.** Computed from the true state, never from what the agent says (verifiable reward, RLVR):
@@ -161,7 +161,7 @@ direction (minimum detectable effect about 7 points at 30 seeds).
 - **Respondents are DeepSeek Flash arms only.** Item parameters from one model family may not rank items the same
   way for others. `PLAN.md` adds Qwen and DeepSeek Pro respondents.
 - **Process reward is rental and reactor only.** The other families pay the outcome only.
-- **No model has been trained against these environments yet.** The SFT export (`aa941e2`) is the first step towards
+- **No model has been trained against these environments yet.** The SFT export (`ce0bd8f`) is the first step towards
   that loop.
 
 ## Sources

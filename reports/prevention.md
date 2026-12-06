@@ -1,7 +1,7 @@
 # Production-failure prevention for horizon-bench and the repair-e2e agent
 
-Branch `prevention-guards` (from `7c6cc8f`), built in a separate worktree so the running GRPO watcher's checkout
-(branch `grpo-formal-dec04`, HEAD `7c6cc8f`) was never touched. Nothing is merged into `main`.
+Branch `prevention-guards` (from `192d4e0`), built in a separate worktree so the running GRPO watcher's checkout
+(branch `grpo-formal-dec04`, HEAD `192d4e0`) was never touched. Nothing is merged into `main`.
 
 ## 0. The four questions, the checklist, the GPU rule
 

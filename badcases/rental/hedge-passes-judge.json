@@ -26,8 +26,8 @@
     "layer": "verifier",
     "change": "judge v2 HEDGE guard; vacant-room replies must not also say the room cannot be rented; a stricter late-fee-cause clause was tried and dropped because it removed credit from 4 honest replies",
     "commits": [
-      "8c7f16b",
-      "e543363"
+      "10ceb67",
+      "bba84fd"
     ]
   },
   "regression_test": [

@@ -2,7 +2,7 @@
 
 - state: **done**
 - updated: 2026-11-29 16:20 CST
-- code: be65bdb on main
+- code: ecda4d2 on main
 - spent so far over ds-* batches: $7.842304 of $14 (peak prices, an upper bound)
 - eval salt sha256: bd19da6595bd653ec071cda68a4be0b7e529b4a1e4ad3d252671394c4179590e
 - plan: [PLAN.md](PLAN.md)

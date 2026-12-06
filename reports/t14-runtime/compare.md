@@ -1,9 +1,9 @@
 # T14: three durable runtimes for the rental agent, compared
 
 Three backends ran the same fault ids against the same rental agent loop:
-- **A, own runtime.** Postgres claiming, leases and fencing, an outbox with one sender, and row-level security. See [own.md](own.md), at commit f50f467, stages v1 to v3.
-- **B, Temporal.** A workflow per ticket on the Temporal CLI dev server. See [temporal.md](temporal.md), at dd778ee.
-- **C, LangGraph.** A `StateGraph` with `PostgresSaver`, plus our own claim, lease and fence layer. See [langgraph.md](langgraph.md), at 1c49167.
+- **A, own runtime.** Postgres claiming, leases and fencing, an outbox with one sender, and row-level security. See [own.md](own.md), at commit e8daf20, stages v1 to v3.
+- **B, Temporal.** A workflow per ticket on the Temporal CLI dev server. See [temporal.md](temporal.md), at 04110a2.
+- **C, LangGraph.** A `StateGraph` with `PostgresSaver`, plus our own claim, lease and fence layer. See [langgraph.md](langgraph.md), at 71ea568.
 
 The plan, written before any run, is [PLAN.md](PLAN.md). Raw results are in `own.json`, `temporal/*.json` and `langgraph-runs/*.json`. Each scenario ran once. This page adds no new runs: every number below comes from those three reports.
 
