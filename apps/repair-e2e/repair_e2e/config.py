@@ -58,6 +58,12 @@ PREFIX_GUARD = os.environ.get("E2E_PREFIX_GUARD", "1") == "1"
 # JSON (Chinese text is about one token per character). The repo's own default context budget is 8,000 tokens.
 OBS_GUARD = os.environ.get("E2E_OBS_GUARD", "1") == "1"
 OBS_MAX_CHARS = int(os.environ.get("E2E_OBS_MAX_CHARS", "4000"))
+# Egress guard (egress.py): who and where a message may go is decided by the business system from its records, never
+# by the model. Any recipient or URL argument a model sends is ignored; every outbound HTTP request of the services
+# must name a host on the allowlist (the services' own URLs plus E2E_EGRESS_ALLOWLIST, comma-separated hosts); links
+# in agent-written message text are removed unless their host is on the allowlist. Off only to show what goes wrong.
+EGRESS_GUARD = os.environ.get("E2E_EGRESS_GUARD", "1") == "1"
+EGRESS_ALLOWLIST = tuple(h.strip().lower() for h in os.environ.get("E2E_EGRESS_ALLOWLIST", "").split(",") if h.strip())
 RECONCILE_EVERY_S = float(os.environ.get("E2E_RECONCILE_EVERY_S", "5"))  # look for decided approvals
 
 # Business system background work.
@@ -97,4 +103,5 @@ def guard_settings() -> dict:
     return {"loop_guard": LOOP_GUARD, "loop_repeat": LOOP_REPEAT, "loop_window": LOOP_WINDOW,
             "loop_window_repeat": LOOP_WINDOW_REPEAT, "max_model_turns": MAX_MODEL_TURNS,
             "max_request_tokens": MAX_REQUEST_TOKENS, "max_request_active_s": MAX_REQUEST_ACTIVE_S,
-            "prefix_guard": PREFIX_GUARD, "obs_guard": OBS_GUARD, "obs_max_chars": OBS_MAX_CHARS}
+            "prefix_guard": PREFIX_GUARD, "obs_guard": OBS_GUARD, "obs_max_chars": OBS_MAX_CHARS,
+            "egress_guard": EGRESS_GUARD}

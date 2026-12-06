@@ -41,7 +41,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from repair_e2e import config
+from repair_e2e import config, egress
 from repair_e2e.auth import AuthError, Caller, bearer, mint, verify
 from repair_e2e.effects import EFFECTS
 from repair_e2e.seed import seed_rows
@@ -318,7 +318,8 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
     """`gateway`: a client for the external providers (tests pass one bound to the gateway app in-process)."""
     store = Store(db_path or config.DATA_DIR / "backend.sqlite3")
     faults: dict[str, dict[str, float]] = {}
-    gateway = gateway or httpx.Client(base_url=config.GATEWAY_URL, trust_env=False)
+    gateway = gateway or httpx.Client(base_url=config.GATEWAY_URL, trust_env=False,
+                                      event_hooks={"request": [egress.hook]})
     app = FastAPI(title="Long-rental operator SaaS (demo, three orgs)")
     app.state.store = store
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -1033,6 +1034,7 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
         result = "failed"
         for attempt in range(3):
             try:
+                egress.check(url)
                 r = httpx.post(url, json={"approval_id": approval_id, "request_id": request_id, "status": status},
                                headers={"Authorization": f"Bearer {config.WEBHOOK_TOKEN}"}, timeout=60,
                                trust_env=False)
@@ -1040,7 +1042,7 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
                     result = "delivered"
                     break
                 result = f"failed: HTTP {r.status_code}"
-            except httpx.HTTPError as e:
+            except (httpx.HTTPError, egress.EgressBlocked) as e:
                 result = f"failed: {type(e).__name__}"
             time.sleep(0.5 * (attempt + 1))
         with store.lock:
@@ -1060,9 +1062,13 @@ def create_app(db_path: Path | None = None, gateway: httpx.Client | None = None)
             if role == "tenant" and not store.one("SELECT 1 FROM tenants WHERE id = ? AND org = ?", body.tenant_id,
                                                   c.org):
                 return 404, {"error": "no_tenant", "detail": body.tenant_id}
-            nid = store.enqueue(c.org, role, body.tenant_id, body.text, body.request_id, "agent_message")
-            store.audit(c, "notify", {"id": nid, **body.model_dump()})
-            return 201, {"notification_id": nid}
+            # The text is the agent's, built from what it read (including a tenant's message): links to hosts the
+            # operator did not allow are removed here, where the outbound gateway is, not left to the model.
+            text, removed = egress.scrub_text(body.text) if c.role == "agent" else (body.text, [])
+            nid = store.enqueue(c.org, role, body.tenant_id, text, body.request_id, "agent_message")
+            store.audit(c, "notify", {"id": nid, **body.model_dump(),
+                                      **({"removed_links": removed} if removed else {})})
+            return 201, {"notification_id": nid, **({"removed_links": len(removed)} if removed else {})}
 
         return idempotent("notifications", idempotency_key, body, run)
 
