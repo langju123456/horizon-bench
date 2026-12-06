@@ -47,7 +47,7 @@ from langgraph.graph import END, StateGraph
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
-from repair_e2e import config
+from repair_e2e import config, guards
 from repair_e2e.auth import AuthError, bearer, mint, verify
 from repair_e2e.checks import run_checks
 
@@ -376,6 +376,11 @@ class State(TypedDict, total=False):
     kind: str
     messages: list[dict[str, Any]]
     turns: int
+    recent: list[str]  # loop guard: keys of the last calls of this request
+    loop_warned: bool  # the model was already corrected once for repeating a call
+    tokens: int  # tokens the model calls of this request have used
+    active_s: float  # model + tool time of this request (a wait for an approval does not count)
+    halt: str  # "loop_detected" or "budget_exceeded": the request ends here
 
 
 class Agent:
@@ -390,7 +395,7 @@ class Agent:
         g.add_node("tools", self.tools_node)
         g.set_entry_point("model")
         g.add_conditional_edges("model", self.route, {"tools": "tools", "end": END})
-        g.add_edge("tools", "model")
+        g.add_conditional_edges("tools", lambda s: "end" if s.get("halt") else "model", {"model": "model", "end": END})
         self.graph = g.compile(checkpointer=self.saver)
         self.locks: dict[str, threading.Lock] = {}
 
@@ -418,11 +423,20 @@ class Agent:
         self.traces.step(tid, "model", config.LLM_MODEL,
                          {"content": msg["content"], "tool_calls": msg.get("tool_calls") or [], "usage": usage},
                          (time.time() - t0) * 1000)
-        return {"messages": [*state["messages"], msg], "turns": state.get("turns", 0) + 1}
+        tokens = state.get("tokens", 0) + int(usage.get("total_tokens") or
+                                              (usage.get("prompt_tokens", 0) + usage.get("completion_tokens", 0)))
+        active_s = state.get("active_s", 0.0) + (time.time() - t0)
+        update: State = {"messages": [*state["messages"], msg], "turns": state.get("turns", 0) + 1,
+                         "tokens": tokens, "active_s": active_s}
+        over = guards.budget_exceeded(tokens, active_s)
+        if over and msg.get("tool_calls"):
+            update["halt"] = "budget_exceeded"
+            self.traces.step(tid, "harness", "budget_exceeded", {"reason": over, "turns": update["turns"]})
+        return update
 
     def route(self, state: State) -> str:
         last = state["messages"][-1]
-        if not last.get("tool_calls"):
+        if not last.get("tool_calls") or state.get("halt"):
             return "end"
         if state.get("turns", 0) >= config.MAX_MODEL_TURNS:
             self.traces.step(state["thread_id"], "harness", "turn_limit", {"turns": state["turns"]})
@@ -433,6 +447,8 @@ class Agent:
         tid = state["thread_id"]
         allowed = set(TOOLS_BY_KIND[state.get("kind") or "repair"])
         out = []
+        recent, warned, halt = state.get("recent", []), state.get("loop_warned", False), None
+        t_node = time.time()
         for call in state["messages"][-1]["tool_calls"]:
             name = call["function"]["name"]
             try:
@@ -441,7 +457,19 @@ class Agent:
                 args = None
             key = f"{tid}:{call['id']}"
             t0 = time.time()
-            if name not in allowed:  # least privilege: a tool of another request type is not available
+            verdict = "ok"
+            if config.LOOP_GUARD and name in allowed and isinstance(args, dict):
+                verdict, recent = guards.check_loop(recent, guards.call_key(name, args), warned)
+            if halt:  # an earlier call of this reply ended the request: the rest are not run
+                result = {"status_code": 409, "body": {"error": "request_halted", "detail": halt}}
+            elif verdict == "halt":
+                halt, result = "loop_detected", {"status_code": 409, "body": {"error": "loop_detected"}}
+                self.traces.step(tid, "harness", "loop_detected", {"tool": name, "args": args, "window": len(recent)})
+            elif verdict == "warn":
+                warned, result = True, {"status_code": 409, "body": {"error": "repeated_call",
+                                                                     "detail": guards.LOOP_NOTICE}}
+                self.traces.step(tid, "harness", "loop_warning", {"tool": name, "args": args})
+            elif name not in allowed:  # least privilege: a tool of another request type is not available
                 result = {"status_code": 403, "body": {"error": "tool_not_available", "detail": name}}
             elif not isinstance(args, dict):
                 result = {"status_code": 400, "body": {"error": "invalid_json_arguments"}}
@@ -450,7 +478,11 @@ class Agent:
             self.traces.step(tid, "tool", name, {"args": args, "result": result, "key": key},
                              (time.time() - t0) * 1000)
             out.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result, ensure_ascii=False)})
-        return {"messages": [*state["messages"], *out]}
+        update: State = {"messages": [*state["messages"], *out], "recent": recent, "loop_warned": warned,
+                         "active_s": state.get("active_s", 0.0) + (time.time() - t_node)}
+        if halt:
+            update["halt"] = halt
+        return update
 
     def run_tool(self, state: State, name: str, args: dict[str, Any], key: str) -> dict[str, Any]:
         tid, who = state["thread_id"], state["tenant_id"]
@@ -623,10 +655,12 @@ class Agent:
         self.traces.touch(cid, last_kind=kind)
         self.traces.step(tid, "user", f"{role}_message", {"requester": requester, "text": text, "kind": kind,
                                                           "conversation_id": cid})
+        self.traces.step(tid, "harness", "guards", config.guard_settings())
         snap = self.graph.get_state({"configurable": {"thread_id": cid}})
         history = list((snap.values or {}).get("messages") or [])
         state = {"thread_id": tid, "conversation_id": cid, "tenant_id": who, "role": role, "org": org, "kind": kind,
-                 "messages": [*history, {"role": "user", "content": text}], "turn_start": len(history), "turns": 0}
+                 "messages": [*history, {"role": "user", "content": text}], "turn_start": len(history), "turns": 0,
+                 "recent": [], "loop_warned": False, "tokens": 0, "active_s": 0.0, "halt": ""}
         reg = self.backend.call("POST", "/api/requests", token=self.token_for(state), key=f"{tid}:register",
                                 body={"request_id": tid, "kind": kind, "requester_role": role, "requester_id": who})
         self.traces.step(tid, "harness", "register_request", {"status_code": reg[0], "body": reg[1]})
@@ -656,7 +690,9 @@ class Agent:
         return out
 
     def drive(self, tid: str, inp: Any, cid: str | None = None) -> dict[str, Any]:
-        cfg = {"configurable": {"thread_id": cid or tid}}
+        # recursion_limit: LangGraph's default (25 super-steps) is below the 27 that MAX_MODEL_TURNS model calls take,
+        # so the turn limit could never be reached and a long request died with GraphRecursionError instead.
+        cfg = {"configurable": {"thread_id": cid or tid}, "recursion_limit": 2 * config.MAX_MODEL_TURNS + 4}
         conv = {"conversation_id": cid} if cid else {}
         try:
             out = self.graph.invoke(inp, cfg)
@@ -672,7 +708,9 @@ class Agent:
             return {"thread_id": tid, **conv, "status": "waiting_approval", "reply": reply, "approval_id": aid}
         last = out["messages"][-1]
         reply = last.get("content") or ""
-        status = "done" if not last.get("tool_calls") else "stopped"
+        status = out.get("halt") or ("done" if not last.get("tool_calls") else "stopped")
+        if out.get("halt"):
+            reply = guards.HALT_REPLY[out["halt"]]
         self.traces.upsert(tid, status=status, reply=reply)
         self.traces.step(tid, "harness", "end", {"status": status})
         return {"thread_id": tid, **conv, "status": status, "reply": reply}
