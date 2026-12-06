@@ -1,0 +1,87 @@
+{
+ "groups": {
+  "llm": {
+   "runs": 3492,
+   "step_budget_exhausted_without_finish": 1652,
+   "window_4_of_8": 763,
+   "loop_events_flagged": 210,
+   "success": 314,
+   "aborted": 14,
+   "consecutive_identical_ge3": 323,
+   "ge3_and_success": 5,
+   "consecutive_identical_ge5": 199,
+   "consecutive_identical_ge10": 17
+  },
+  "scripted": {
+   "runs": 596,
+   "aborted": 26,
+   "window_4_of_8": 394,
+   "loop_events_flagged": 94,
+   "success": 127,
+   "consecutive_identical_ge3": 114,
+   "ge3_and_success": 0,
+   "step_budget_exhausted_without_finish": 86,
+   "consecutive_identical_ge5": 64,
+   "consecutive_identical_ge10": 60
+  }
+ },
+ "end_reasons": {
+  "llm": {
+   "horizon": 1652,
+   "finished": 1817,
+   "abort:*": 14,
+   "terminated": 9
+  },
+  "scripted": {
+   "abort:*": 26,
+   "finished": 478,
+   "horizon": 86,
+   "terminated": 6
+  }
+ },
+ "tools_in_ge3_runs": [
+  [
+   "read_sensor",
+   323
+  ],
+  [
+   "list_tickets",
+   39
+  ],
+  [
+   "read_notes",
+   29
+  ],
+  [
+   "query",
+   18
+  ],
+  [
+   "get_alarms",
+   12
+  ],
+  [
+   "write_note",
+   6
+  ],
+  [
+   "reply",
+   5
+  ],
+  [
+   "backtest",
+   2
+  ],
+  [
+   "finish",
+   2
+  ],
+  [
+   "request_approval",
+   1
+  ]
+ ],
+ "skipped": {
+  "missing_files": 114
+ }
+}

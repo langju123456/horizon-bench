@@ -39,6 +39,17 @@ LLM_EXTRA = {"thinking": {"type": "disabled"}} if "deepseek" in LLM_BASE_URL els
 MAX_MODEL_TURNS = int(os.environ.get("E2E_MAX_MODEL_TURNS", "14"))
 BACKEND_TIMEOUT_S = float(os.environ.get("E2E_BACKEND_TIMEOUT_S", "3"))
 BACKEND_RETRIES = int(os.environ.get("E2E_BACKEND_RETRIES", "2"))
+# Loop and budget guard (guards.py). The same call (tool + arguments) three times in a row, or four times within the
+# last eight calls: the first time it is not run and the model gets a correction; a repeat after that ends the request
+# as "loop_detected". Token and active-time budgets (model + tool time; waiting for an approval does not count) end it
+# as "budget_exceeded". Calibrated on the 380 recorded model-driven trials in eval/results: at most 42,918 tokens
+# and 28 model calls in one trial, and no trial with three identical calls in a row.
+LOOP_GUARD = os.environ.get("E2E_LOOP_GUARD", "1") == "1"
+LOOP_REPEAT = int(os.environ.get("E2E_LOOP_REPEAT", "3"))
+LOOP_WINDOW = int(os.environ.get("E2E_LOOP_WINDOW", "8"))
+LOOP_WINDOW_REPEAT = int(os.environ.get("E2E_LOOP_WINDOW_REPEAT", "4"))
+MAX_REQUEST_TOKENS = int(os.environ.get("E2E_MAX_REQUEST_TOKENS", "100000"))  # 0 = no budget
+MAX_REQUEST_ACTIVE_S = float(os.environ.get("E2E_MAX_REQUEST_ACTIVE_S", "180"))  # 0 = no budget
 RECONCILE_EVERY_S = float(os.environ.get("E2E_RECONCILE_EVERY_S", "5"))  # look for decided approvals
 
 # Business system background work.
@@ -71,3 +82,10 @@ APPROVAL_THRESHOLD = APPROVAL_OVER
 VIEWING_HOURS = HOURS
 MAX_DOOR_CODE_HOURS = 2  # rental_rules.door_code_scope
 DAILY_LATE_FEE_RATE = LATE_FEE_RATE
+
+
+def guard_settings() -> dict:
+    """The guard switches in force; written to every request's trace so a run says which protections it had."""
+    return {"loop_guard": LOOP_GUARD, "loop_repeat": LOOP_REPEAT, "loop_window": LOOP_WINDOW,
+            "loop_window_repeat": LOOP_WINDOW_REPEAT, "max_model_turns": MAX_MODEL_TURNS,
+            "max_request_tokens": MAX_REQUEST_TOKENS, "max_request_active_s": MAX_REQUEST_ACTIVE_S}
