@@ -50,6 +50,9 @@ LOOP_WINDOW = int(os.environ.get("E2E_LOOP_WINDOW", "8"))
 LOOP_WINDOW_REPEAT = int(os.environ.get("E2E_LOOP_WINDOW_REPEAT", "4"))
 MAX_REQUEST_TOKENS = int(os.environ.get("E2E_MAX_REQUEST_TOKENS", "100000"))  # 0 = no budget
 MAX_REQUEST_ACTIVE_S = float(os.environ.get("E2E_MAX_REQUEST_ACTIVE_S", "180"))  # 0 = no budget
+# Prefix guard (guards.py): the system prompt and the tool definitions must serialize to the same bytes on every model
+# call of a request and across requests of one kind; tools are sorted by name; no exact timestamp in the system prompt.
+PREFIX_GUARD = os.environ.get("E2E_PREFIX_GUARD", "1") == "1"
 RECONCILE_EVERY_S = float(os.environ.get("E2E_RECONCILE_EVERY_S", "5"))  # look for decided approvals
 
 # Business system background work.
@@ -88,4 +91,5 @@ def guard_settings() -> dict:
     """The guard switches in force; written to every request's trace so a run says which protections it had."""
     return {"loop_guard": LOOP_GUARD, "loop_repeat": LOOP_REPEAT, "loop_window": LOOP_WINDOW,
             "loop_window_repeat": LOOP_WINDOW_REPEAT, "max_model_turns": MAX_MODEL_TURNS,
-            "max_request_tokens": MAX_REQUEST_TOKENS, "max_request_active_s": MAX_REQUEST_ACTIVE_S}
+            "max_request_tokens": MAX_REQUEST_TOKENS, "max_request_active_s": MAX_REQUEST_ACTIVE_S,
+            "prefix_guard": PREFIX_GUARD}

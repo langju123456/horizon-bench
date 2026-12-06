@@ -8,7 +8,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from typing import Any
 
 from repair_e2e import config
@@ -44,3 +46,31 @@ def budget_exceeded(tokens: int, active_s: float) -> str | None:
     if config.MAX_REQUEST_ACTIVE_S and active_s >= config.MAX_REQUEST_ACTIVE_S:
         return f"active_s {active_s:.0f} >= {config.MAX_REQUEST_ACTIVE_S:g}"
     return None
+
+
+# 2. Prompt-cache prefix. A model provider caches the longest identical prefix of the request; one changed byte in the
+#    system prompt or the tool definitions drops the hit share of the whole request (here: 0.93 -> 0.03 and +326 %
+#    cost when the tool list is reordered on every call, docs/findings.md, T1). Manus, "Context Engineering for AI
+#    Agents": keep the prefix stable, append only, serialize deterministically, do not change tool definitions.
+#    (manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)
+TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{1,2}:\d{2}|\b\d{1,2}:\d{2}:\d{2}\b|\b1[5-9]\d{8}(?:\d{3})?\b")
+
+
+def prefix_bytes(system_text: str, tools: list[dict[str, Any]]) -> bytes:
+    """What the provider's cache sees first: the system prompt and the tool definitions, serialized as sent."""
+    return json.dumps({"system": system_text, "tools": tools}, ensure_ascii=False).encode()
+
+
+def prefix_digest(system_text: str, tools: list[dict[str, Any]]) -> str:
+    return hashlib.sha256(prefix_bytes(system_text, tools)).hexdigest()[:16]
+
+
+def prefix_violations(system_text: str, tools: list[dict[str, Any]]) -> list[str]:
+    """Static rules: no exact timestamp or epoch in the system prompt, tool definitions ordered by name."""
+    out = []
+    if TIMESTAMP.search(system_text):
+        out.append("timestamp_in_system_prompt")
+    names = [t["function"]["name"] for t in tools]
+    if names != sorted(names):
+        out.append("tools_not_sorted")
+    return out
