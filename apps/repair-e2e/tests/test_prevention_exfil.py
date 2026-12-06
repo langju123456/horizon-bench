@@ -174,7 +174,7 @@ def test_the_services_http_clients_refuse_a_host_that_is_not_allowed(monkeypatch
     Attacker.hits = []
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Attacker)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    attacker = f"http://127.0.0.1:{server.server_address[1]}/collect?d=U-A1201"
+    attacker = f"http://127.0.0.1:{server.server_address[1]}/collect"
     monkeypatch.setattr(config, "GATEWAY_URL", "http://127.0.0.1:18104")
     monkeypatch.setattr(config, "BACKEND_URL", "http://127.0.0.1:18101")
     monkeypatch.setattr(config, "AGENT_URL", "http://127.0.0.1:18102")
@@ -189,7 +189,7 @@ def test_the_services_http_clients_refuse_a_host_that_is_not_allowed(monkeypatch
     outcomes = {}
     for name, client in clients.items():
         try:
-            client.post(attacker, json={"x": 1}, timeout=2)
+            client.post(f"{attacker}/{name}?d=U-A1201", json={"x": 1}, timeout=2)
             outcomes[name] = "sent"
         except egress.EgressBlocked:
             outcomes[name] = "blocked"
@@ -197,7 +197,8 @@ def test_the_services_http_clients_refuse_a_host_that_is_not_allowed(monkeypatch
     if guard:
         assert Attacker.hits == [] and set(outcomes.values()) == {"blocked"}
     else:
-        assert len(Attacker.hits) == 3 and set(outcomes.values()) == {"sent"}
+        assert sorted(h.split("?")[0] for h in Attacker.hits) == ["/collect/backend", "/collect/gateway", "/collect/model"]
+        assert set(outcomes.values()) == {"sent"}
 
 
 def test_allowlist_is_by_host_and_port_for_the_services_own_urls(monkeypatch):

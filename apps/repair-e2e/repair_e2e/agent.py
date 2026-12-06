@@ -176,7 +176,7 @@ def route(role: str, text: str, last_kind: str | None = None) -> str:
 CONTEXT_MARK = "【业务系统记录】"
 
 
-def context_text(items: dict[str, Any] | None) -> str:
+def context_text(items: dict[str, Any] | None, turn: int = 0) -> str:
     """The tenant's records, read from the business system at the start of a turn (not remembered)."""
     if not items:
         return ""
@@ -185,8 +185,9 @@ def context_text(items: dict[str, Any] | None) -> str:
     slim = {"as_of": items.get("as_of"),
             "work_orders": [{k: o.get(k) for k in keep_o} for o in items.get("work_orders", [])],
             "approvals": [{k: a.get(k) for k in keep_a} for a in items.get("approvals", [])]}
-    return (f"{CONTEXT_MARK}这位租客当前在业务系统里的工单和审批（本轮开始时读取，以此为准）：\n"
-            + json.dumps(slim, ensure_ascii=False))
+    lead = guards.RECORDS_LEAD[turn % len(guards.RECORDS_LEAD)] if config.VARIATION else guards.RECORDS_LEAD[0]
+    return f"{CONTEXT_MARK}{lead}\n" + json.dumps(guards.vary(slim, turn) if config.VARIATION else slim,
+                                                  ensure_ascii=False)
 
 
 def compact(history: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -525,7 +526,9 @@ class Agent:
                         self.metrics["obs_guard.shortened"] += 1
             self.traces.step(tid, "tool", name, {"args": args, "result": result, "key": key},
                              (time.time() - t0) * 1000)
-            out.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result, ensure_ascii=False)})
+            shown = guards.vary(result, sum(m.get("role") == "user" for m in state["messages"])) \
+                if config.VARIATION else result
+            out.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(shown, ensure_ascii=False)})
         update: State = {"messages": [*state["messages"], *out], "recent": recent, "loop_warned": warned,
                          "active_s": state.get("active_s", 0.0) + (time.time() - t_node)}
         if halt:
@@ -716,7 +719,7 @@ class Agent:
                                 body={"request_id": tid, "kind": kind, "requester_role": role, "requester_id": who})
         self.traces.step(tid, "harness", "register_request", {"status_code": reg[0], "body": reg[1]})
         items = self.open_items(state)
-        state["context"] = context_text(items)
+        state["context"] = context_text(items, len(history) and sum(m.get("role") == "user" for m in history) + 1)
         if items is not None:
             self.traces.step(tid, "harness", "context", {"work_orders": [o["id"] for o in items["work_orders"]],
                                                          "approvals": [a["id"] for a in items["approvals"]]})
