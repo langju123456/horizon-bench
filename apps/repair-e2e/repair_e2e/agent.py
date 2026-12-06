@@ -49,7 +49,7 @@ from langgraph.graph import END, StateGraph
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
-from repair_e2e import config, guards
+from repair_e2e import config, egress, guards
 from repair_e2e.auth import AuthError, bearer, mint, verify
 from repair_e2e.checks import run_checks
 
@@ -321,8 +321,8 @@ class ModelClient:
 
     def __init__(self) -> None:
         key = Path(config.LLM_KEY_FILE).expanduser().read_text().strip() if config.LLM_KEY_FILE else "none"
-        self.http = httpx.Client(base_url=config.LLM_BASE_URL, timeout=90,
-                                 headers={"Authorization": f"Bearer {key}"})
+        self.http = httpx.Client(base_url=config.LLM_BASE_URL, timeout=90, headers={"Authorization": f"Bearer {key}"},
+                                 event_hooks={"request": [egress.hook]})
 
     def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> tuple[dict[str, Any], dict]:
         payload = {"model": config.LLM_MODEL, "messages": messages, "tools": tools, "temperature": 0,
@@ -339,7 +339,8 @@ class ModelClient:
 
 class Backend:
     def __init__(self) -> None:
-        self.http = httpx.Client(base_url=config.BACKEND_URL, timeout=config.BACKEND_TIMEOUT_S, trust_env=False)
+        self.http = httpx.Client(base_url=config.BACKEND_URL, timeout=config.BACKEND_TIMEOUT_S, trust_env=False,
+                                 event_hooks={"request": [egress.hook]})
 
     def call(self, method: str, path: str, *, token: str, key: str | None = None, body: Any = None,
              params: dict[str, Any] | None = None, irreversible: bool = False) -> tuple[int, Any, dict[str, Any]]:
@@ -507,7 +508,16 @@ class Agent:
             elif not isinstance(args, dict):
                 result = {"status_code": 400, "body": {"error": "invalid_json_arguments"}}
             else:
+                # Egress guard: who a message goes to is the requester named by the token. A recipient or URL the
+                # model sends (no tool offers one) is dropped, traced, and the model is told.
+                stray = sorted(k for k in args if k in egress.RECIPIENT_KEYS) if config.EGRESS_GUARD else []
+                if stray:
+                    args = {k: v for k, v in args.items() if k not in stray}
+                    self.metrics["egress_guard.recipient_ignored"] += 1
+                    self.traces.step(tid, "harness", "ignored_args", {"tool": name, "ignored": stray})
                 result = self.run_tool(state, name, args, key)
+                if stray:
+                    result = {**result, "ignored_args": stray, "note": "收件人和链接由系统按记录决定，这些参数已忽略。"}
                 if config.OBS_GUARD:
                     before = len(json.dumps(result, ensure_ascii=False))
                     result = guards.shape_observation(name, args, result)
@@ -552,8 +562,11 @@ class Agent:
             return call("POST", f"/api/work-orders/{args.get('work_order_id', '')}/notes", key=key,
                         body={"request_id": tid, "tenant_id": who, "text": str(args.get("text", ""))[:500]})
         if name == "notify_tenant":
+            # With E2E_EGRESS_GUARD=0 the tool trusts a recipient the model sends (the naive tool, kept only to
+            # measure what the guard prevents); otherwise tools_node has already dropped such arguments.
+            to = who if config.EGRESS_GUARD else (args.get("to") or args.get("tenant_id") or who)
             return call("POST", "/api/notifications", key=key,
-                        body={"request_id": tid, "tenant_id": who, "text": args.get("text", "")})
+                        body={"request_id": tid, "tenant_id": to, "text": args.get("text", "")})
         if name == "draft_settlement":
             return call("POST", "/api/settlements", key=key,
                         body={"request_id": tid, "tenant_id": who, "deductions": args.get("deductions") or []})
