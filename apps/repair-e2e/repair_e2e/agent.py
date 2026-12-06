@@ -30,11 +30,13 @@ Harness rules (code, not prompt):
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sqlite3
 import threading
 import time
 import uuid
+from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, TypedDict
@@ -50,6 +52,8 @@ from pydantic import BaseModel, Field
 from repair_e2e import config, guards
 from repair_e2e.auth import AuthError, bearer, mint, verify
 from repair_e2e.checks import run_checks
+
+log = logging.getLogger("repair_e2e.agent")
 
 COMMON = """你是长租公寓运营方的助手，代表运营方处理租客或看房客的请求。
 你只能通过工具读写运营系统，工具结果是唯一事实来源：没有记录支持的金额、工单号、预约号都不能说。
@@ -198,6 +202,12 @@ def compact(history: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def system_prompt(kind: str) -> str:
     return f"{COMMON}\n\n{PROCEDURE[kind]}"
+
+
+def tools_for(kind: str) -> list[dict[str, Any]]:
+    """The request type's tool definitions in a fixed order (by name), so the bytes sent never depend on dict order
+    or on how TOOLS_BY_KIND happens to be written: a reordered tool list breaks the provider's prompt cache."""
+    return [TOOL_DEFS[n] for n in sorted(TOOLS_BY_KIND[kind])]
 
 
 def now() -> str:
@@ -380,6 +390,7 @@ class State(TypedDict, total=False):
     loop_warned: bool  # the model was already corrected once for repeating a call
     tokens: int  # tokens the model calls of this request have used
     active_s: float  # model + tool time of this request (a wait for an approval does not count)
+    prefix_sha: str  # prefix guard: digest of the system prompt + tool definitions at this request's first model call
     halt: str  # "loop_detected" or "budget_exceeded": the request ends here
 
 
@@ -398,6 +409,8 @@ class Agent:
         g.add_conditional_edges("tools", lambda s: "end" if s.get("halt") else "model", {"model": "model", "end": END})
         self.graph = g.compile(checkpointer=self.saver)
         self.locks: dict[str, threading.Lock] = {}
+        self.static_prefix: dict[str, str] = {}  # request type -> digest of its system prompt + tool definitions
+        self.metrics: Counter[str] = Counter()
 
     # tokens: one per requester (act_for), one per org for the service's own reads (reconcile, checks)
     @staticmethod
@@ -413,10 +426,11 @@ class Agent:
     def model_node(self, state: State) -> State:
         tid, kind = state["thread_id"], state.get("kind") or "repair"
         t0 = time.time()
-        tools = [TOOL_DEFS[n] for n in TOOLS_BY_KIND[kind]]
+        tools, system = tools_for(kind), system_prompt(kind)
+        prefix_sha = self.check_prefix(state, kind, system, tools) if config.PREFIX_GUARD else ""
         msgs, start = state["messages"], state.get("turn_start", 0)
         ctx = [{"role": "system", "content": state["context"]}] if state.get("context") else []
-        msg, usage = self.model.chat([{"role": "system", "content": system_prompt(kind)}, *ctx,
+        msg, usage = self.model.chat([{"role": "system", "content": system}, *ctx,
                                       *compact(msgs[:start]), *msgs[start:]], tools)
         msg = {k: v for k, v in msg.items() if k in ("role", "content", "tool_calls")}
         msg["content"] = msg.get("content") or ""
@@ -428,11 +442,29 @@ class Agent:
         active_s = state.get("active_s", 0.0) + (time.time() - t0)
         update: State = {"messages": [*state["messages"], msg], "turns": state.get("turns", 0) + 1,
                          "tokens": tokens, "active_s": active_s}
+        if prefix_sha:
+            update["prefix_sha"] = prefix_sha
         over = guards.budget_exceeded(tokens, active_s)
         if over and msg.get("tool_calls"):
             update["halt"] = "budget_exceeded"
             self.traces.step(tid, "harness", "budget_exceeded", {"reason": over, "turns": update["turns"]})
         return update
+
+    def check_prefix(self, state: State, kind: str, system: str, tools: list[dict[str, Any]]) -> str:
+        """Prefix guard: count and log every way the cacheable prefix is unstable. Returns this call's digest."""
+        digest = guards.prefix_digest(system, tools)
+        found = guards.prefix_violations(system, tools)
+        if state.get("prefix_sha") and state["prefix_sha"] != digest:
+            found.append("prefix_changed_within_request")
+        if self.static_prefix.setdefault(kind, digest) != digest:
+            found.append("prefix_changed_across_requests")
+        for v in found:
+            self.metrics[f"prefix_guard.{v}"] += 1
+        if found:
+            log.warning("prefix guard: %s (request %s, kind %s, prefix %s)", ", ".join(found), state["thread_id"],
+                        kind, digest)
+            self.traces.step(state["thread_id"], "harness", "prefix_guard", {"violations": found, "prefix": digest})
+        return digest
 
     def route(self, state: State) -> str:
         last = state["messages"][-1]
@@ -786,7 +818,8 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         return {"model": config.LLM_MODEL, "model_host": httpx.URL(config.LLM_BASE_URL).host,
                 "backend": config.BACKEND_URL, "gateway": config.GATEWAY_URL, "org": config.ORG_NAME,
                 "approval_threshold": config.APPROVAL_THRESHOLD, "demo_login": config.DEMO_LOGIN,
-                "manager_token": config.MANAGER_TOKEN if config.LEGACY_TOKENS else None}
+                "manager_token": config.MANAGER_TOKEN if config.LEGACY_TOKENS else None,
+                "guards": config.guard_settings(), "guard_metrics": dict(agent.metrics)}
 
     @app.post("/api/chat")
     def chat(body: ChatIn, authorization: str = Header(default="")) -> dict[str, Any]:
