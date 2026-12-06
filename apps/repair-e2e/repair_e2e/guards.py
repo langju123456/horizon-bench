@@ -74,3 +74,82 @@ def prefix_violations(system_text: str, tools: list[dict[str, Any]]) -> list[str
     if names != sorted(names):
         out.append("tools_not_sorted")
     return out
+
+
+# 3. Tool result length. A long observation is paid for on every later model call and pushes the useful part out of the
+#    model's attention. Anthropic, "Writing effective tools for agents": paginate, filter, truncate with sensible
+#    defaults, offer a concise / detailed response_format, and tell the model how to fetch more when a result is cut.
+#    (anthropic.com/engineering/writing-tools-for-agents)
+CONCISE: dict[str, tuple[str, ...]] = {
+    "get_repair_catalog": ("category", "label", "standard_cost", "urgent"),
+    "get_bills": ("id", "month", "total", "status", "late_fee", "late_days"),
+    "list_vacant_rooms": ("id", "building", "number", "rent"),
+    "get_my_open_items": ("id", "category", "status", "priority", "est_cost"),
+}
+PAGED = tuple(CONCISE)  # tools whose definition has limit / offset / response_format
+PAGE_PROPS = {"limit": {"type": "integer", "description": "最多返回多少条（默认全部；过长会被截断并提示翻页）"},
+              "offset": {"type": "integer", "description": "从第几条开始（0 起），用于翻页"},
+              "response_format": {"type": "string", "enum": ["concise", "detailed"],
+                                  "description": "concise 只返回关键字段，detailed（默认）返回全部字段"}}
+
+
+def _main_list(body: Any) -> tuple[list[Any], str | None] | None:
+    """The list a result is mostly made of: the body itself, or its longest list field."""
+    if isinstance(body, list):
+        return body, None
+    if isinstance(body, dict):
+        lists = [(k, v) for k, v in body.items() if isinstance(v, list)]
+        if lists:
+            k, v = max(lists, key=lambda kv: _size(kv[1]))
+            return v, k
+    return None
+
+
+def _size(x: Any) -> int:
+    return len(json.dumps(x, ensure_ascii=False))
+
+
+def _int(x: Any, default: int) -> int:
+    return x if isinstance(x, int) and not isinstance(x, bool) and x >= 0 else default
+
+
+def shape_observation(name: str, args: dict[str, Any], result: dict[str, Any],
+                      max_chars: int | None = None) -> dict[str, Any]:
+    """Apply the tool's own paging arguments, then cut what still exceeds ``max_chars`` at a whole item. A result
+    that fits and was not paged comes back unchanged, so short observations are byte-for-byte what they were."""
+    max_chars = max_chars or config.OBS_MAX_CHARS
+    body = result.get("body")
+    found = _main_list(body)
+    paged = any(args.get(k) is not None for k in ("limit", "offset", "response_format")) and name in PAGED
+    if found is None or result.get("status_code") != 200:
+        if _size(result) <= max_chars:
+            return result
+        text = json.dumps(body, ensure_ascii=False)
+        return {**result, "body": {"truncated": True, "chars_total": len(text), "chars_shown": max_chars,
+                                   "text": text[:max_chars], "hint": "结果太长已截断；换一个更具体的查询。"}}
+    items, field = found
+    total = len(items)
+    if args.get("response_format") == "concise" and name in CONCISE:
+        items = [{k: it.get(k) for k in CONCISE[name] if k in it} if isinstance(it, dict) else it for it in items]
+    offset = _int(args.get("offset"), 0) if name in PAGED else 0
+    end = min(total, offset + _int(args.get("limit"), total)) if name in PAGED else total
+
+    def build(upto: int) -> dict[str, Any]:
+        page = {"offset": offset, "returned": upto - offset, "total": total}
+        if upto < total:
+            page["next_offset"] = upto
+            page["hint"] = (f"还有 {total - upto} 条没有显示；用 offset={upto} 再调用 {name} 取下一页"
+                            + ("，也可以加 response_format=concise 只取关键字段。" if name in PAGED
+                               else "；该工具不支持翻页，请换更具体的查询。"))
+        shown = items[offset:upto]
+        out = ({**body, field: shown} if field else {"items": shown})
+        return {**result, "body": {**out, "page": page}}
+
+    if not paged and _size(result) <= max_chars:
+        return result
+    lo, hi = offset + 1, max(end, offset + 1)  # the largest page that fits (at least one item)
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        lo, hi = (mid, hi) if _size(build(mid)) <= max_chars else (lo, mid - 1)
+    upto = lo
+    return build(upto)

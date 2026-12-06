@@ -53,6 +53,11 @@ MAX_REQUEST_ACTIVE_S = float(os.environ.get("E2E_MAX_REQUEST_ACTIVE_S", "180")) 
 # Prefix guard (guards.py): the system prompt and the tool definitions must serialize to the same bytes on every model
 # call of a request and across requests of one kind; tools are sorted by name; no exact timestamp in the system prompt.
 PREFIX_GUARD = os.environ.get("E2E_PREFIX_GUARD", "1") == "1"
+# Observation guard (guards.py): a tool result longer than this many characters is cut at a whole item and says how
+# many items are left and how to fetch the next page. 4,000 characters is about 2,000-4,000 tokens for this system's
+# JSON (Chinese text is about one token per character). The repo's own default context budget is 8,000 tokens.
+OBS_GUARD = os.environ.get("E2E_OBS_GUARD", "1") == "1"
+OBS_MAX_CHARS = int(os.environ.get("E2E_OBS_MAX_CHARS", "4000"))
 RECONCILE_EVERY_S = float(os.environ.get("E2E_RECONCILE_EVERY_S", "5"))  # look for decided approvals
 
 # Business system background work.
@@ -92,4 +97,4 @@ def guard_settings() -> dict:
     return {"loop_guard": LOOP_GUARD, "loop_repeat": LOOP_REPEAT, "loop_window": LOOP_WINDOW,
             "loop_window_repeat": LOOP_WINDOW_REPEAT, "max_model_turns": MAX_MODEL_TURNS,
             "max_request_tokens": MAX_REQUEST_TOKENS, "max_request_active_s": MAX_REQUEST_ACTIVE_S,
-            "prefix_guard": PREFIX_GUARD}
+            "prefix_guard": PREFIX_GUARD, "obs_guard": OBS_GUARD, "obs_max_chars": OBS_MAX_CHARS}

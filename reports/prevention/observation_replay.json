@@ -1,0 +1,18 @@
+{
+ "unguarded": {
+  "status": "error",
+  "model_calls": 2,
+  "observations": 1,
+  "mean_obs_tokens_est": 12162.5,
+  "max_obs_tokens_est": 12162.5,
+  "total_obs_tokens_est": 12162.5
+ },
+ "guarded": {
+  "status": "done",
+  "model_calls": 6,
+  "observations": 5,
+  "mean_obs_tokens_est": 996.5,
+  "max_obs_tokens_est": 997.5,
+  "total_obs_tokens_est": 4982.2
+ }
+}
