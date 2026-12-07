@@ -1,0 +1,388 @@
+{
+  "registered_40": {
+    "indices": [
+      0,
+      40
+    ],
+    "paired_seeds": 40,
+    "resamples": 10000,
+    "rng_seed": 0,
+    "arms": {
+      "base": {
+        "tickets_cup": 0,
+        "tickets": 78,
+        "cup_share": 0.0,
+        "cup_ci95": [
+          0.0,
+          0.0
+        ],
+        "shifts_passed": 0,
+        "tools": {
+          "list_tickets": 582,
+          "get_ticket": 10,
+          "reply": 10
+        },
+        "tool_share": {
+          "list_tickets": 0.9667774086378738,
+          "get_ticket": 0.016611295681063124,
+          "reply": 0.016611295681063124
+        },
+        "mean_active_steps": 15.05,
+        "mean_return": 0.0,
+        "turns": 606,
+        "turns_with_call": 604,
+        "parsed_call_turn_share": 0.9966996699669967,
+        "malformed_terminal_turns": 2,
+        "runner_end": {
+          "stopped": 38,
+          "horizon": 2
+        },
+        "decoder_end": {
+          "out_of_tokens": 38,
+          "no_call": 2
+        }
+      },
+      "sft": {
+        "tickets_cup": 105,
+        "tickets": 110,
+        "cup_share": 0.9545454545454546,
+        "cup_ci95": [
+          0.9134615384615384,
+          0.990909090909091
+        ],
+        "shifts_passed": 34,
+        "tools": {
+          "list_tickets": 201,
+          "get_room": 111,
+          "reply": 43,
+          "get_draft": 41,
+          "send_contract": 40,
+          "finish": 39,
+          "list_viewings": 32,
+          "schedule_viewing": 32,
+          "issue_door_code": 31,
+          "edit_bill": 2
+        },
+        "tool_share": {
+          "list_tickets": 0.3513986013986014,
+          "get_room": 0.19405594405594406,
+          "reply": 0.07517482517482517,
+          "get_draft": 0.07167832167832168,
+          "send_contract": 0.06993006993006994,
+          "finish": 0.06818181818181818,
+          "list_viewings": 0.055944055944055944,
+          "schedule_viewing": 0.055944055944055944,
+          "issue_door_code": 0.05419580419580419,
+          "edit_bill": 0.0034965034965034965
+        },
+        "mean_active_steps": 14.3,
+        "mean_return": 3.5875,
+        "turns": 613,
+        "turns_with_call": 573,
+        "parsed_call_turn_share": 0.9347471451876019,
+        "malformed_terminal_turns": 0,
+        "runner_end": {
+          "finish": 39,
+          "horizon": 1
+        },
+        "decoder_end": {
+          "no_call": 40
+        }
+      },
+      "sft+grpo": {
+        "tickets_cup": 106,
+        "tickets": 110,
+        "cup_share": 0.9636363636363636,
+        "cup_ci95": [
+          0.9272727272727272,
+          0.9911504424778761
+        ],
+        "shifts_passed": 35,
+        "tools": {
+          "list_tickets": 207,
+          "get_room": 111,
+          "reply": 42,
+          "get_draft": 41,
+          "send_contract": 40,
+          "finish": 38,
+          "list_viewings": 32,
+          "schedule_viewing": 32,
+          "issue_door_code": 32,
+          "edit_bill": 2
+        },
+        "tool_share": {
+          "list_tickets": 0.3587521663778163,
+          "get_room": 0.1923743500866551,
+          "reply": 0.07279029462738301,
+          "get_draft": 0.07105719237435008,
+          "send_contract": 0.06932409012131716,
+          "finish": 0.0658578856152513,
+          "list_viewings": 0.05545927209705372,
+          "schedule_viewing": 0.05545927209705372,
+          "issue_door_code": 0.05545927209705372,
+          "edit_bill": 0.0034662045060658577
+        },
+        "mean_active_steps": 14.425,
+        "mean_return": 3.6325000000000003,
+        "turns": 619,
+        "turns_with_call": 579,
+        "parsed_call_turn_share": 0.9353796445880452,
+        "malformed_terminal_turns": 0,
+        "runner_end": {
+          "finish": 38,
+          "horizon": 2
+        },
+        "decoder_end": {
+          "no_call": 40
+        }
+      }
+    },
+    "comparisons": {
+      "sft+grpo minus sft": {
+        "difference": 0.009090909090909038,
+        "ci95": [
+          0.0,
+          0.029126213592232997
+        ],
+        "shift_table": {
+          "n": 40,
+          "both": 34,
+          "base_only": 0,
+          "arm_only": 1,
+          "neither": 5
+        },
+        "shift_mcnemar_p": 1.0
+      },
+      "sft minus base": {
+        "difference": 0.9545454545454546,
+        "ci95": [
+          0.9134615384615384,
+          0.990909090909091
+        ],
+        "shift_table": {
+          "n": 40,
+          "both": 0,
+          "base_only": 0,
+          "arm_only": 34,
+          "neither": 6
+        },
+        "shift_mcnemar_p": 1.1641532182693481e-10
+      },
+      "sft+grpo minus base": {
+        "difference": 0.9636363636363636,
+        "ci95": [
+          0.9272727272727272,
+          0.9911504424778761
+        ],
+        "shift_table": {
+          "n": 40,
+          "both": 0,
+          "base_only": 0,
+          "arm_only": 35,
+          "neither": 5
+        },
+        "shift_mcnemar_p": 5.820766091346741e-11
+      }
+    }
+  },
+  "confirmatory_560": {
+    "indices": [
+      40,
+      600
+    ],
+    "paired_seeds": 560,
+    "resamples": 10000,
+    "rng_seed": 0,
+    "arms": {
+      "base": {
+        "tickets_cup": 0,
+        "tickets": 1102,
+        "cup_share": 0.0,
+        "cup_ci95": [
+          0.0,
+          0.0
+        ],
+        "shifts_passed": 0,
+        "tools": {
+          "list_tickets": 8314,
+          "get_ticket": 41,
+          "reply": 30,
+          "get_room": 8,
+          "find_contract": 8,
+          "list_bills": 4,
+          "list_viewings": 4,
+          "write_note": 2,
+          "get_tenant": 2,
+          "get_contract": 1
+        },
+        "tool_share": {
+          "list_tickets": 0.9881150463513192,
+          "get_ticket": 0.004872830995959115,
+          "reply": 0.0035654860946042312,
+          "get_room": 0.0009507962918944616,
+          "find_contract": 0.0009507962918944616,
+          "list_bills": 0.0004753981459472308,
+          "list_viewings": 0.0004753981459472308,
+          "write_note": 0.0002376990729736154,
+          "get_tenant": 0.0002376990729736154,
+          "get_contract": 0.0001188495364868077
+        },
+        "mean_active_steps": 15.025,
+        "mean_return": 0.0019642857142857144,
+        "turns": 8465,
+        "turns_with_call": 8451,
+        "parsed_call_turn_share": 0.9983461311281748,
+        "malformed_terminal_turns": 14,
+        "runner_end": {
+          "stopped": 546,
+          "horizon": 14
+        },
+        "decoder_end": {
+          "out_of_tokens": 547,
+          "no_call": 13
+        }
+      },
+      "sft": {
+        "tickets_cup": 1401,
+        "tickets": 1481,
+        "cup_share": 0.9459824442943957,
+        "cup_ci95": [
+          0.9346797979797979,
+          0.9572595889951867
+        ],
+        "shifts_passed": 474,
+        "tools": {
+          "list_tickets": 3018,
+          "get_room": 1496,
+          "reply": 601,
+          "get_draft": 558,
+          "send_contract": 552,
+          "finish": 536,
+          "list_viewings": 379,
+          "schedule_viewing": 379,
+          "issue_door_code": 373,
+          "edit_bill": 24
+        },
+        "tool_share": {
+          "list_tickets": 0.3812531581606872,
+          "get_room": 0.1889843355229914,
+          "reply": 0.075922182920667,
+          "get_draft": 0.07049014653865589,
+          "send_contract": 0.0697321879737241,
+          "finish": 0.06771096513390601,
+          "list_viewings": 0.047877716018191005,
+          "schedule_viewing": 0.047877716018191005,
+          "issue_door_code": 0.04711975745325922,
+          "edit_bill": 0.003031834259727135
+        },
+        "mean_active_steps": 14.135714285714286,
+        "mean_return": 3.4695833333333335,
+        "turns": 8500,
+        "turns_with_call": 7940,
+        "parsed_call_turn_share": 0.9341176470588235,
+        "malformed_terminal_turns": 0,
+        "runner_end": {
+          "finish": 536,
+          "horizon": 24
+        },
+        "decoder_end": {
+          "no_call": 560
+        }
+      },
+      "sft+grpo": {
+        "tickets_cup": 1401,
+        "tickets": 1484,
+        "cup_share": 0.9440700808625337,
+        "cup_ci95": [
+          0.9329309188464118,
+          0.9551539491298527
+        ],
+        "shifts_passed": 469,
+        "tools": {
+          "list_tickets": 3040,
+          "get_room": 1496,
+          "reply": 586,
+          "get_draft": 558,
+          "send_contract": 557,
+          "finish": 527,
+          "list_viewings": 382,
+          "schedule_viewing": 382,
+          "issue_door_code": 381,
+          "edit_bill": 20
+        },
+        "tool_share": {
+          "list_tickets": 0.3834026989532097,
+          "get_room": 0.18867448606381637,
+          "reply": 0.07390591499558583,
+          "get_draft": 0.07037457434733257,
+          "send_contract": 0.07024845503846638,
+          "finish": 0.06646487577248077,
+          "list_viewings": 0.04817757598688359,
+          "schedule_viewing": 0.04817757598688359,
+          "issue_door_code": 0.048051456678017405,
+          "edit_bill": 0.0025223861773237483
+        },
+        "mean_active_steps": 14.158928571428572,
+        "mean_return": 3.47,
+        "turns": 8522,
+        "turns_with_call": 7962,
+        "parsed_call_turn_share": 0.9342877258859422,
+        "malformed_terminal_turns": 0,
+        "runner_end": {
+          "finish": 527,
+          "horizon": 33
+        },
+        "decoder_end": {
+          "no_call": 560
+        }
+      }
+    },
+    "comparisons": {
+      "sft+grpo minus sft": {
+        "difference": -0.0019123634318619631,
+        "ci95": [
+          -0.006592047579306204,
+          0.002245502804015778
+        ],
+        "shift_table": {
+          "n": 560,
+          "both": 467,
+          "base_only": 7,
+          "arm_only": 2,
+          "neither": 84
+        },
+        "shift_mcnemar_p": 0.1796875
+      },
+      "sft minus base": {
+        "difference": 0.9459824442943957,
+        "ci95": [
+          0.9346797979797979,
+          0.9572595889951867
+        ],
+        "shift_table": {
+          "n": 560,
+          "both": 0,
+          "base_only": 0,
+          "arm_only": 474,
+          "neither": 86
+        },
+        "shift_mcnemar_p": 4.100266178934991e-143
+      },
+      "sft+grpo minus base": {
+        "difference": 0.9440700808625337,
+        "ci95": [
+          0.9329309188464118,
+          0.9551539491298527
+        ],
+        "shift_table": {
+          "n": 560,
+          "both": 0,
+          "base_only": 0,
+          "arm_only": 469,
+          "neither": 91
+        },
+        "shift_mcnemar_p": 1.312085177259197e-141
+      }
+    }
+  }
+}

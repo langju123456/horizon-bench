@@ -1,0 +1,238 @@
+{
+ "mode": "sft",
+ "commit": "34af2566a629d97baf13ab8bfa22287cbc6b9619",
+ "dtype": "fp16",
+ "steps": {
+  "clone": {
+   "ok": true,
+   "exit": 0,
+   "s": 2.2
+  },
+  "install": {
+   "ok": true,
+   "exit": 0,
+   "s": 366.3
+  },
+  "envcheck": {
+   "ok": true,
+   "exit": 0,
+   "s": 40.6
+  },
+  "build_sft": {
+   "ok": true,
+   "exit": 0,
+   "s": 24.2
+  },
+  "sft": {
+   "ok": true,
+   "exit": 0,
+   "s": 2469.2
+  },
+  "merge": {
+   "ok": true,
+   "exit": 0,
+   "s": 30.4
+  },
+  "eval_base": {
+   "ok": true,
+   "exit": 0,
+   "s": 1630.4
+  },
+  "eval_sft": {
+   "ok": true,
+   "exit": 0,
+   "s": 1630.4
+  },
+  "offline_base": {
+   "ok": true,
+   "exit": 0,
+   "s": 333.6
+  },
+  "offline_sft": {
+   "ok": true,
+   "exit": 0,
+   "s": 333.6
+  }
+ },
+ "env": {
+  "torch": "2.13.0+cu130",
+  "transformers": "5.17.0",
+  "trl": "1.19.0",
+  "peft": "0.21.2",
+  "vllm": "0.31.0",
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ]
+ },
+ "sft_data": {
+  "episodes": 200,
+  "tokens_max": 6191,
+  "tokens_mean": 5822.86,
+  "targets": {
+   "list_tickets": 1035,
+   "get_draft": 194,
+   "get_room": 539,
+   "send_contract": 175,
+   "reply": 217,
+   "finish": 200,
+   "(text)": 200,
+   "list_viewings": 147,
+   "schedule_viewing": 147,
+   "issue_door_code": 147
+  },
+  "kept": {
+   "list_tickets": 475,
+   "get_draft": 194,
+   "get_room": 539,
+   "send_contract": 175,
+   "reply": 217,
+   "finish": 200,
+   "(text)": 200,
+   "list_viewings": 147,
+   "schedule_viewing": 147,
+   "issue_door_code": 147
+  },
+  "list_tickets_share_of_kept": 0.19459238017206062
+ },
+ "sft": {
+  "steps": 100,
+  "examples_seen": 400,
+  "trainable_params": 17432576,
+  "wall_s": 2428.8,
+  "peak_mem_gb": 5.56
+ },
+ "eval_base": {
+  "arm": "base",
+  "episodes": 40,
+  "cup_share": 0.0,
+  "tickets": 78,
+  "tickets_cup": 0,
+  "success": 0,
+  "reward_mean": 0.0,
+  "calls": 602,
+  "tool_share": {
+   "list_tickets": 0.967,
+   "get_ticket": 0.017,
+   "reply": 0.017
+  },
+  "collapse": true,
+  "ended": {
+   "stopped": 38,
+   "horizon": 2
+  },
+  "loop_end": {
+   "out_of_tokens": 38,
+   "no_call": 2
+  },
+  "malformed": 2,
+  "completion_tokens_mean": 3795.05,
+  "wall_s": 1462.2
+ },
+ "eval_sft": {
+  "arm": "sft",
+  "episodes": 40,
+  "cup_share": 0.9545454545454546,
+  "tickets": 110,
+  "tickets_cup": 105,
+  "success": 34,
+  "reward_mean": 3.5875,
+  "calls": 572,
+  "tool_share": {
+   "list_tickets": 0.351,
+   "get_room": 0.194,
+   "reply": 0.075,
+   "get_draft": 0.072,
+   "send_contract": 0.07,
+   "finish": 0.068,
+   "list_viewings": 0.056,
+   "schedule_viewing": 0.056,
+   "issue_door_code": 0.054,
+   "edit_bill": 0.003
+  },
+  "collapse": false,
+  "ended": {
+   "finish": 39,
+   "horizon": 1
+  },
+  "loop_end": {
+   "no_call": 40
+  },
+  "malformed": 0,
+  "completion_tokens_mean": 2537.35,
+  "wall_s": 569.0
+ },
+ "offline_base": {
+  "arm": "base",
+  "items": 414,
+  "cells": {
+   "list_tickets": {
+    "n": 162,
+    "name": 148,
+    "name_args": 42,
+    "no_call": 13,
+    "name_acc": 0.9135802469135802,
+    "name_args_acc": 0.25925925925925924
+   },
+   "other": {
+    "n": 252,
+    "name": 21,
+    "name_args": 17,
+    "no_call": 11,
+    "name_acc": 0.08333333333333333,
+    "name_args_acc": 0.06746031746031746
+   }
+  },
+  "predicted": {
+   "list_tickets": 224,
+   "get_room": 51,
+   "reply": 31,
+   "issue_door_code": 28,
+   "get_tenant": 24,
+   "(no call)": 24,
+   "schedule_viewing": 13,
+   "get_contract": 10,
+   "find_contract": 3,
+   "list_bills": 3
+  }
+ },
+ "offline_sft": {
+  "arm": "sft",
+  "items": 414,
+  "cells": {
+   "list_tickets": {
+    "n": 162,
+    "name": 162,
+    "name_args": 162,
+    "no_call": 0,
+    "name_acc": 1.0,
+    "name_args_acc": 1.0
+   },
+   "other": {
+    "n": 252,
+    "name": 248,
+    "name_args": 248,
+    "no_call": 0,
+    "name_acc": 0.9841269841269841,
+    "name_args_acc": 0.9841269841269841
+   }
+  },
+  "predicted": {
+   "list_tickets": 162,
+   "get_room": 78,
+   "get_draft": 30,
+   "send_contract": 30,
+   "reply": 30,
+   "finish": 30,
+   "list_viewings": 18,
+   "schedule_viewing": 18,
+   "issue_door_code": 18
+  }
+ },
+ "gate": {
+  "other_name_acc": 0.9841269841269841,
+  "threshold": 0.5,
+  "passed": true
+ },
+ "wall_s": 4896.9
+}

@@ -1,0 +1,33 @@
+{
+ "arm": "sft",
+ "items": 414,
+ "cells": {
+  "list_tickets": {
+   "n": 162,
+   "name": 162,
+   "name_args": 162,
+   "no_call": 0,
+   "name_acc": 1.0,
+   "name_args_acc": 1.0
+  },
+  "other": {
+   "n": 252,
+   "name": 248,
+   "name_args": 248,
+   "no_call": 0,
+   "name_acc": 0.9841269841269841,
+   "name_args_acc": 0.9841269841269841
+  }
+ },
+ "predicted": {
+  "list_tickets": 162,
+  "get_room": 78,
+  "get_draft": 30,
+  "send_contract": 30,
+  "reply": 30,
+  "finish": 30,
+  "list_viewings": 18,
+  "schedule_viewing": 18,
+  "issue_door_code": 18
+ }
+}

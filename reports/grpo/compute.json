@@ -1,0 +1,117 @@
+[
+  {
+    "kernel": "hb-formal-sft-dec04",
+    "mode": "sft",
+    "wall_s": 4896.9,
+    "commit": "34af2566a629d97baf13ab8bfa22287cbc6b9619"
+  },
+  {
+    "kernel": "hb-formal-grpo-r1-05-dec04",
+    "mode": "formal-grpo",
+    "wall_s": 2012.4,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-grpo-r1-10-dec04",
+    "mode": "formal-grpo",
+    "wall_s": 2120.2,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-grpo-r1-15-dec04",
+    "mode": "formal-grpo",
+    "wall_s": 2298.4,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-grpo-r1-20-dec04",
+    "mode": "formal-grpo",
+    "wall_s": 2164.9,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-dev10-dec04",
+    "mode": "formal-mid",
+    "wall_s": 1443.6,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "cancelled-hb-formal-eval-base-sft-0-dec04",
+    "mode": "formal-eval",
+    "wall_s": 7000,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619",
+    "note": "cancelled at the 7000 s session limit; wall_s is that limit"
+  },
+  {
+    "kernel": "hb-formal-eval-base-sft-0n80-dec05",
+    "mode": "formal-eval",
+    "wall_s": 3849.8,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-eval-base-sft-160n40-dec05",
+    "mode": "formal-eval",
+    "wall_s": 2099.9,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-eval-base-sft-200n80-dec05",
+    "mode": "formal-eval",
+    "wall_s": 3541.7,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-eval-base-sft-280n80-dec05",
+    "mode": "formal-eval",
+    "wall_s": 3523.1,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-eval-base-sft-360n40-dec05",
+    "mode": "formal-eval",
+    "wall_s": 1972.3,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-eval-base-sft-400n80-dec05",
+    "mode": "formal-eval",
+    "wall_s": 3481.6,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-eval-base-sft-480n80-dec05",
+    "mode": "formal-eval",
+    "wall_s": 3638.4,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-eval-base-sft-560n40-dec05",
+    "mode": "formal-eval",
+    "wall_s": 2055.2,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-eval-base-sft-80n80-dec05",
+    "mode": "formal-eval",
+    "wall_s": 3590.5,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-eval-grpo-0-dec04",
+    "mode": "formal-eval",
+    "wall_s": 3939.9,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-eval-grpo-200-dec04",
+    "mode": "formal-eval",
+    "wall_s": 3461.5,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  },
+  {
+    "kernel": "hb-formal-eval-grpo-400-dec04",
+    "mode": "formal-eval",
+    "wall_s": 3605.5,
+    "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619"
+  }
+]

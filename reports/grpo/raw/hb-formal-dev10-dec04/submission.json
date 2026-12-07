@@ -1,0 +1,36 @@
+{
+  "utc": "2026-12-04T11:39:46.524002+00:00",
+  "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619",
+  "env": {
+    "HB_BOUNDARY": "10",
+    "HB_GRPO_STEPS": "20",
+    "HB_ARMS": "sft,grpo",
+    "HB_FIRST": "5000",
+    "HB_COUNT": "32"
+  },
+  "mode": "formal-mid",
+  "metadata": {
+    "id": "billina/hb-formal-dev10-dec04",
+    "title": "hb-formal-dev10-dec04",
+    "code_file": "main.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": true,
+    "enable_tpu": false,
+    "enable_internet": true,
+    "dataset_sources": [],
+    "kernel_sources": [
+      "billina/hb-formal-sft-dec04",
+      "billina/hb-formal-grpo-r1-10-dec04"
+    ],
+    "competition_sources": [],
+    "model_sources": [],
+    "machine_shape": "NvidiaTeslaT4"
+  },
+  "used_s": 64605.344,
+  "reserved_s": 0.0,
+  "remaining_under_cap_s": 7394.656000000003,
+  "refresh_utc": "2026-12-05T00:00:00",
+  "timeout_s": 2400
+}

@@ -1,0 +1,33 @@
+{
+ "mode": "formal-eval",
+ "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619",
+ "dtype": "fp16",
+ "steps": {
+  "clone": {
+   "ok": true,
+   "exit": 0,
+   "s": 2.2
+  },
+  "install": {
+   "ok": true,
+   "exit": 0,
+   "s": 231.0
+  },
+  "envcheck": {
+   "ok": true,
+   "exit": 0,
+   "s": 26.7
+  }
+ },
+ "env": {
+  "torch": "2.13.0+cu130",
+  "transformers": "5.17.0",
+  "trl": "1.19.0",
+  "peft": "0.21.2",
+  "vllm": "0.31.0",
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ]
+ }
+}

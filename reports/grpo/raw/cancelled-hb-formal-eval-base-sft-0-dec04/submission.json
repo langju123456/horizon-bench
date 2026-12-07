@@ -1,0 +1,35 @@
+{
+  "utc": "2026-12-05T01:56:42.992445+00:00",
+  "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619",
+  "env": {
+    "HB_BOUNDARY": "0",
+    "HB_GRPO_STEPS": "20",
+    "HB_ARMS": "base,sft",
+    "HB_FIRST": "0",
+    "HB_COUNT": "200"
+  },
+  "mode": "formal-eval",
+  "metadata": {
+    "id": "billina/hb-formal-eval-base-sft-0-dec04",
+    "title": "hb-formal-eval-base-sft-0-dec04",
+    "code_file": "main.py",
+    "language": "python",
+    "kernel_type": "script",
+    "is_private": true,
+    "enable_gpu": true,
+    "enable_tpu": false,
+    "enable_internet": true,
+    "dataset_sources": [],
+    "kernel_sources": [
+      "billina/hb-formal-sft-dec04"
+    ],
+    "competition_sources": [],
+    "model_sources": [],
+    "machine_shape": "NvidiaTeslaT4"
+  },
+  "used_s": 2170.912,
+  "reserved_s": 0.0,
+  "remaining_under_cap_s": 69829.088,
+  "refresh_utc": "2026-12-12T00:00:00",
+  "timeout_s": 7000
+}

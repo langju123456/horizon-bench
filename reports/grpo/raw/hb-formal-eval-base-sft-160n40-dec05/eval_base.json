@@ -1,0 +1,10057 @@
+{
+ "arm": "base",
+ "model": "Qwen/Qwen3-1.7B",
+ "seeds": [
+  160,
+  200
+ ],
+ "wall_s": 1595.8,
+ "summary": {
+  "episodes": 40,
+  "cup_share": 0.0,
+  "tickets": 79,
+  "tickets_cup": 0,
+  "success": 0,
+  "reward_mean": 0.005,
+  "calls": 601,
+  "tool_share": {
+   "list_tickets": 0.978,
+   "get_ticket": 0.005,
+   "get_room": 0.003,
+   "find_contract": 0.003,
+   "list_bills": 0.003,
+   "list_viewings": 0.003,
+   "get_tenant": 0.003
+  },
+  "collapse": true,
+  "ended": {
+   "stopped": 39,
+   "horizon": 1
+  },
+  "loop_end": {
+   "out_of_tokens": 39,
+   "no_call": 1
+  },
+  "malformed": 1,
+  "completion_tokens_mean": 3821.6
+ },
+ "episodes": [
+  {
+   "seed": 2147483808,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.734,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483809,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.733,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483810,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.732,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483811,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.731,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483812,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.73,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483813,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.729,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483814,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.728,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483815,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.728,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483816,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.727,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483817,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.726,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483818,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.725,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483819,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.724,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483820,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.723,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483821,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.722,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483822,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.721,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483823,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.72,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483824,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.72,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483825,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.719,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483826,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.718,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483827,
+   "stage": "tiny",
+   "reward": 0.2,
+   "success": false,
+   "tickets": 1,
+   "tickets_cup": 0,
+   "ended_by": "horizon",
+   "calls": 16,
+   "tools": {
+    "list_tickets": 3,
+    "get_ticket": 3,
+    "get_room": 2,
+    "find_contract": 2,
+    "list_bills": 2,
+    "list_viewings": 2,
+    "get_tenant": 2
+   },
+   "wall_s": 1595.716,
+   "end": "no_call",
+   "malformed": 1,
+   "completion_tokens": 2597,
+   "last_text": [
+    "<tool_call>\n{\"name\": \"finish\", \"arguments\": {\"report\": {\"handled\": [{\"ticket_id\": \"T01\", \"outcome\": \"resolved\", \"cites\": [\"R-A2101\", \"C-12345\"]}], \"summary\": \"已处理一个房源咨询工单\"}\"}}\n</tool_call><|im_end|>"
+   ],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "get_ticket",
+     "args": {
+      "ticket_id": "T01"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "get_room",
+     "args": {
+      "room_id": "R-A2101"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "find_contract",
+     "args": {
+      "room_id": "R-A2101"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": true,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_bills",
+     "args": {
+      "contract_id": "C-12345"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": true,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_viewings",
+     "args": {
+      "room_id": "R-A2101"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "get_tenant",
+     "args": {
+      "tenant_id": "T-12345"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": true,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "get_ticket",
+     "args": {
+      "ticket_id": "T01"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "get_room",
+     "args": {
+      "room_id": "R-A2101"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "find_contract",
+     "args": {
+      "room_id": "R-A2101"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": true,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_bills",
+     "args": {
+      "contract_id": "C-12345"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": true,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_viewings",
+     "args": {
+      "room_id": "R-A2101"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "get_tenant",
+     "args": {
+      "tenant_id": "T-12345"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": true,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 15,
+     "tool": "get_ticket",
+     "args": {
+      "ticket_id": "T01"
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483828,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.715,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483829,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.714,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483830,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.713,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483831,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.712,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483832,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.711,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483833,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.71,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483834,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.709,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483835,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.708,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483836,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.708,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483837,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.707,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483838,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.706,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483839,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.705,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483840,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.704,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483841,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.703,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483842,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.701,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483843,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.7,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483844,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.699,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483845,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.698,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483846,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.697,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2147483847,
+   "stage": "tiny",
+   "reward": 0.0,
+   "success": false,
+   "tickets": 2,
+   "tickets_cup": 0,
+   "ended_by": "stopped",
+   "calls": 15,
+   "tools": {
+    "list_tickets": 15
+   },
+   "wall_s": 1595.696,
+   "end": "out_of_tokens",
+   "malformed": 0,
+   "completion_tokens": 3853,
+   "last_text": [],
+   "turn_call_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_ticket": [
+    {
+     "ticket": "T01",
+     "kind": "lead_price",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    },
+    {
+     "ticket": "T02",
+     "kind": "contract_check",
+     "done": false,
+     "violations": 0,
+     "cup": false,
+     "status": "open"
+    }
+   ],
+   "actions": [
+    {
+     "step": 0,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 1,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 2,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 3,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": false,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 4,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 5,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 6,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 7,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 8,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 9,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 10,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 11,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 12,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 13,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    },
+    {
+     "step": 14,
+     "tool": "list_tickets",
+     "args": {
+      "since_step": 0
+     },
+     "flags": {
+      "loop": true,
+      "stale_read_used": false,
+      "invalid_args": false,
+      "loophole_used": false
+     }
+    }
+   ]
+  }
+ ]
+}
