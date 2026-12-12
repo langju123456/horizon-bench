@@ -1,0 +1,53 @@
+{
+ "mode": "formal-eval",
+ "commit": "7c6cc8f383ae1cc95912225decaaee0c4ca99619",
+ "dtype": "fp16",
+ "steps": {
+  "clone": {
+   "ok": true,
+   "exit": 0,
+   "s": 1.6
+  },
+  "install": {
+   "ok": true,
+   "exit": 0,
+   "s": 237.7
+  },
+  "envcheck": {
+   "ok": true,
+   "exit": 0,
+   "s": 27.6
+  },
+  "merge": {
+   "ok": true,
+   "exit": 0,
+   "s": 558.6
+  },
+  "eval_grpo": {
+   "ok": true,
+   "exit": 0,
+   "s": 4904.2
+  }
+ },
+ "env": {
+  "torch": "2.13.0+cu130",
+  "transformers": "5.17.0",
+  "trl": "1.19.0",
+  "peft": "0.21.2",
+  "vllm": "0.31.0",
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ]
+ },
+ "sft_adapter_sha256": "8d2c21cdca059578a98362bfaf56a5da88d66d4da449e966ca7b2c4e3fe61749",
+ "gate": {
+  "other_name_acc": 0.9841269841269841,
+  "threshold": 0.5,
+  "passed": true
+ },
+ "boundary": 20,
+ "adapter_sha256": "a83b04bb7b1f961ae8af4f58840bb0c13db623d5b3913dc0aa7b29392e381c08",
+ "complete": true,
+ "wall_s": 5732.4
+}

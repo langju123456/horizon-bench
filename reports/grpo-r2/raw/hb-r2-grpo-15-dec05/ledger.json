@@ -1,0 +1,40 @@
+{
+ "start_step": 10,
+ "steps": 15,
+ "wall_s": 2308.7,
+ "uses_grad_scaler": true,
+ "rollout_s": 1275.1,
+ "train_and_sync_s": 1033.6,
+ "rollout_share": 0.552,
+ "s_per_step": 461.7,
+ "frac_reward_zero_std_mean": 0.133,
+ "peak_mem_gb": 6.47,
+ "dtype": "fp16",
+ "batches": [
+  {
+   "step": 10,
+   "rollout_s": 243.37418270111084,
+   "at": 1796705892.9915893
+  },
+  {
+   "step": 11,
+   "rollout_s": 309.26139879226685,
+   "at": 1796706393.4170349
+  },
+  {
+   "step": 12,
+   "rollout_s": 249.53018236160278,
+   "at": 1796706861.484873
+  },
+  {
+   "step": 13,
+   "rollout_s": 233.67575478553772,
+   "at": 1796707299.1452153
+  },
+  {
+   "step": 14,
+   "rollout_s": 239.24434280395508,
+   "at": 1796707739.0691795
+  }
+ ]
+}

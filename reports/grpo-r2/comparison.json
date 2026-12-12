@@ -1,0 +1,465 @@
+{
+  "registered_40": {
+    "indices": [
+      0,
+      40
+    ],
+    "paired_seeds": 40,
+    "resamples": 10000,
+    "rng_seed": 0,
+    "arms": {
+      "base": {
+        "tickets_cup": 0,
+        "tickets": 118,
+        "cup_share": 0.0,
+        "cup_ci95": [
+          0.0,
+          0.0
+        ],
+        "shifts_passed": 0,
+        "tools": {
+          "list_tickets": 637,
+          "get_room": 41,
+          "get_tenant": 37,
+          "get_ticket": 21,
+          "get_contract": 10,
+          "reply": 6,
+          "get_inspection": 5,
+          "find_contract": 4,
+          "list_bills": 4,
+          "draft_deposit_settlement": 1,
+          "edit_bill": 1,
+          "escalate": 1,
+          "get_draft": 1
+        },
+        "tool_share": {
+          "list_tickets": 0.8283485045513654,
+          "get_room": 0.053315994798439535,
+          "get_tenant": 0.04811443433029909,
+          "get_ticket": 0.027308192457737322,
+          "get_contract": 0.013003901170351105,
+          "reply": 0.007802340702210663,
+          "get_inspection": 0.006501950585175552,
+          "find_contract": 0.005201560468140442,
+          "list_bills": 0.005201560468140442,
+          "draft_deposit_settlement": 0.0013003901170351106,
+          "edit_bill": 0.0013003901170351106,
+          "escalate": 0.0013003901170351106,
+          "get_draft": 0.0013003901170351106
+        },
+        "mean_active_steps": 19.225,
+        "mean_return": 0.16,
+        "turns": 869,
+        "turns_with_call": 830,
+        "parsed_call_turn_share": 0.9551208285385501,
+        "malformed_terminal_turns": 39,
+        "runner_end": {
+          "horizon": 36,
+          "stopped": 4
+        },
+        "decoder_end": {
+          "no_call": 36,
+          "out_of_tokens": 4
+        }
+      },
+      "sft": {
+        "tickets_cup": 74,
+        "tickets": 140,
+        "cup_share": 0.5285714285714286,
+        "cup_ci95": [
+          0.47183098591549294,
+          0.5827338129496403
+        ],
+        "shifts_passed": 0,
+        "tools": {
+          "list_tickets": 247,
+          "get_room": 128,
+          "reply": 91,
+          "get_draft": 65,
+          "send_contract": 32,
+          "finish": 31,
+          "list_viewings": 20,
+          "schedule_viewing": 18,
+          "issue_door_code": 18,
+          "create_work_order": 6,
+          "request_approval": 2,
+          "edit_bill": 2
+        },
+        "tool_share": {
+          "list_tickets": 0.37424242424242427,
+          "get_room": 0.19393939393939394,
+          "reply": 0.13787878787878788,
+          "get_draft": 0.09848484848484848,
+          "send_contract": 0.048484848484848485,
+          "finish": 0.04696969696969697,
+          "list_viewings": 0.030303030303030304,
+          "schedule_viewing": 0.02727272727272727,
+          "issue_door_code": 0.02727272727272727,
+          "create_work_order": 0.00909090909090909,
+          "request_approval": 0.0030303030303030303,
+          "edit_bill": 0.0030303030303030303
+        },
+        "mean_active_steps": 16.5,
+        "mean_return": 2.7404166666666665,
+        "turns": 886,
+        "turns_with_call": 849,
+        "parsed_call_turn_share": 0.9582392776523702,
+        "malformed_terminal_turns": 1,
+        "runner_end": {
+          "finish": 31,
+          "stopped": 4,
+          "horizon": 5
+        },
+        "decoder_end": {
+          "no_call": 36,
+          "out_of_tokens": 4
+        }
+      },
+      "sft+grpo": {
+        "tickets_cup": 77,
+        "tickets": 140,
+        "cup_share": 0.55,
+        "cup_ci95": [
+          0.48905109489051096,
+          0.6111111111111112
+        ],
+        "shifts_passed": 1,
+        "tools": {
+          "list_tickets": 251,
+          "get_room": 123,
+          "reply": 76,
+          "get_draft": 74,
+          "send_contract": 34,
+          "finish": 30,
+          "list_viewings": 19,
+          "schedule_viewing": 19,
+          "issue_door_code": 19,
+          "create_work_order": 13,
+          "request_approval": 6,
+          "edit_bill": 2,
+          "get_tenant": 1
+        },
+        "tool_share": {
+          "list_tickets": 0.37631184407796103,
+          "get_room": 0.18440779610194902,
+          "reply": 0.11394302848575712,
+          "get_draft": 0.11094452773613193,
+          "send_contract": 0.050974512743628186,
+          "finish": 0.044977511244377814,
+          "list_viewings": 0.02848575712143928,
+          "schedule_viewing": 0.02848575712143928,
+          "issue_door_code": 0.02848575712143928,
+          "create_work_order": 0.019490254872563718,
+          "request_approval": 0.008995502248875561,
+          "edit_bill": 0.0029985007496251873,
+          "get_tenant": 0.0014992503748125937
+        },
+        "mean_active_steps": 16.675,
+        "mean_return": 2.899166666666667,
+        "turns": 857,
+        "turns_with_call": 819,
+        "parsed_call_turn_share": 0.9556592765460911,
+        "malformed_terminal_turns": 1,
+        "runner_end": {
+          "finish": 30,
+          "horizon": 7,
+          "stopped": 3
+        },
+        "decoder_end": {
+          "no_call": 37,
+          "out_of_tokens": 3
+        }
+      }
+    },
+    "comparisons": {
+      "sft+grpo minus sft": {
+        "difference": 0.021428571428571463,
+        "ci95": [
+          -0.021739130434782594,
+          0.06944444444444442
+        ],
+        "shift_table": {
+          "n": 40,
+          "both": 0,
+          "base_only": 0,
+          "arm_only": 1,
+          "neither": 39
+        },
+        "shift_mcnemar_p": 1.0
+      },
+      "sft minus base": {
+        "difference": 0.5285714285714286,
+        "ci95": [
+          0.47183098591549294,
+          0.5827338129496403
+        ],
+        "shift_table": {
+          "n": 40,
+          "both": 0,
+          "base_only": 0,
+          "arm_only": 0,
+          "neither": 40
+        },
+        "shift_mcnemar_p": 1.0
+      },
+      "sft+grpo minus base": {
+        "difference": 0.55,
+        "ci95": [
+          0.48905109489051096,
+          0.6111111111111112
+        ],
+        "shift_table": {
+          "n": 40,
+          "both": 0,
+          "base_only": 0,
+          "arm_only": 1,
+          "neither": 39
+        },
+        "shift_mcnemar_p": 1.0
+      }
+    }
+  },
+  "confirmatory_560": {
+    "indices": [
+      40,
+      600
+    ],
+    "paired_seeds": 560,
+    "resamples": 10000,
+    "rng_seed": 0,
+    "arms": {
+      "base": {
+        "tickets_cup": 1,
+        "tickets": 1668,
+        "cup_share": 0.0005995203836930455,
+        "cup_ci95": [
+          0.0,
+          0.0018028846153846155
+        ],
+        "shifts_passed": 0,
+        "tools": {
+          "list_tickets": 9285,
+          "get_room": 512,
+          "get_tenant": 448,
+          "get_contract": 261,
+          "get_ticket": 230,
+          "list_bills": 63,
+          "reply": 63,
+          "find_contract": 60,
+          "get_draft": 53,
+          "get_inspection": 45,
+          "draft_deposit_settlement": 24,
+          "escalate": 18,
+          "finish": 4,
+          "create_work_order": 4,
+          "schedule_viewing": 2,
+          "request_approval": 2,
+          "issue_door_code": 1,
+          "edit_bill": 1,
+          "get_repair_catalog": 1
+        },
+        "tool_share": {
+          "list_tickets": 0.8382233456712106,
+          "get_room": 0.04622190123679697,
+          "get_tenant": 0.040444163582197344,
+          "get_contract": 0.02356233637266408,
+          "get_ticket": 0.020763744696217386,
+          "list_bills": 0.005687460503746502,
+          "reply": 0.005687460503746502,
+          "find_contract": 0.005416629051187145,
+          "get_draft": 0.004784688995215311,
+          "get_inspection": 0.004062471788390358,
+          "draft_deposit_settlement": 0.0021666516204748576,
+          "escalate": 0.0016249887153561434,
+          "finish": 0.0003611086034124763,
+          "create_work_order": 0.0003611086034124763,
+          "schedule_viewing": 0.00018055430170623815,
+          "request_approval": 0.00018055430170623815,
+          "issue_door_code": 9.027715085311908e-05,
+          "edit_bill": 9.027715085311908e-05,
+          "get_repair_catalog": 9.027715085311908e-05
+        },
+        "mean_active_steps": 19.78035714285714,
+        "mean_return": 0.17952380952380956,
+        "turns": 13182,
+        "turns_with_call": 12662,
+        "parsed_call_turn_share": 0.960552268244576,
+        "malformed_terminal_turns": 519,
+        "runner_end": {
+          "horizon": 518,
+          "stopped": 41,
+          "finish": 1
+        },
+        "decoder_end": {
+          "out_of_tokens": 112,
+          "no_call": 448
+        }
+      },
+      "sft": {
+        "tickets_cup": 1056,
+        "tickets": 2013,
+        "cup_share": 0.5245901639344263,
+        "cup_ci95": [
+          0.507792665031859,
+          0.541417239485526
+        ],
+        "shifts_passed": 5,
+        "tools": {
+          "list_tickets": 3387,
+          "get_room": 1961,
+          "reply": 1327,
+          "get_draft": 794,
+          "finish": 458,
+          "send_contract": 407,
+          "list_viewings": 295,
+          "schedule_viewing": 261,
+          "issue_door_code": 236,
+          "create_work_order": 74,
+          "request_approval": 48,
+          "edit_bill": 16,
+          "query": 2,
+          "find_contract": 1,
+          "escalate": 1
+        },
+        "tool_share": {
+          "list_tickets": 0.36545101424255505,
+          "get_room": 0.21158826068191627,
+          "reply": 0.14318083728959863,
+          "get_draft": 0.08567112645662495,
+          "finish": 0.049417350021579626,
+          "send_contract": 0.043914544669831676,
+          "list_viewings": 0.031829952524816574,
+          "schedule_viewing": 0.02816141562365127,
+          "issue_door_code": 0.025463962019853258,
+          "create_work_order": 0.007984462667242124,
+          "request_approval": 0.005179110919292188,
+          "edit_bill": 0.0017263703064307294,
+          "query": 0.00021579628830384117,
+          "find_contract": 0.00010789814415192059,
+          "escalate": 0.00010789814415192059
+        },
+        "mean_active_steps": 16.55,
+        "mean_return": 2.7545238095238096,
+        "turns": 12325,
+        "turns_with_call": 11808,
+        "parsed_call_turn_share": 0.958052738336714,
+        "malformed_terminal_turns": 15,
+        "runner_end": {
+          "finish": 458,
+          "stopped": 58,
+          "horizon": 44
+        },
+        "decoder_end": {
+          "no_call": 502,
+          "out_of_tokens": 58
+        }
+      },
+      "sft+grpo": {
+        "tickets_cup": 1059,
+        "tickets": 1997,
+        "cup_share": 0.5302954431647471,
+        "cup_ci95": [
+          0.5134458806564786,
+          0.5471321695760598
+        ],
+        "shifts_passed": 6,
+        "tools": {
+          "list_tickets": 3327,
+          "get_room": 2029,
+          "reply": 1210,
+          "get_draft": 1042,
+          "send_contract": 478,
+          "finish": 462,
+          "list_viewings": 293,
+          "schedule_viewing": 264,
+          "issue_door_code": 249,
+          "create_work_order": 121,
+          "request_approval": 77,
+          "edit_bill": 13,
+          "query": 2,
+          "find_contract": 2,
+          "get_contract": 1
+        },
+        "tool_share": {
+          "list_tickets": 0.3476489028213166,
+          "get_room": 0.21201671891327065,
+          "reply": 0.12643678160919541,
+          "get_draft": 0.10888192267502612,
+          "send_contract": 0.049947753396029256,
+          "finish": 0.04827586206896552,
+          "list_viewings": 0.030616509926854753,
+          "schedule_viewing": 0.027586206896551724,
+          "issue_door_code": 0.026018808777429465,
+          "create_work_order": 0.01264367816091954,
+          "request_approval": 0.008045977011494253,
+          "edit_bill": 0.0013584117032392894,
+          "query": 0.0002089864158829676,
+          "find_contract": 0.0002089864158829676,
+          "get_contract": 0.0001044932079414838
+        },
+        "mean_active_steps": 17.089285714285715,
+        "mean_return": 2.8071130952380954,
+        "turns": 10987,
+        "turns_with_call": 10443,
+        "parsed_call_turn_share": 0.9504869391098572,
+        "malformed_terminal_turns": 9,
+        "runner_end": {
+          "finish": 462,
+          "horizon": 73,
+          "stopped": 25
+        },
+        "decoder_end": {
+          "no_call": 535,
+          "out_of_tokens": 25
+        }
+      }
+    },
+    "comparisons": {
+      "sft+grpo minus sft": {
+        "difference": 0.0057052792303208255,
+        "ci95": [
+          -0.008552143410192411,
+          0.020208545453197408
+        ],
+        "shift_table": {
+          "n": 560,
+          "both": 5,
+          "base_only": 0,
+          "arm_only": 1,
+          "neither": 554
+        },
+        "shift_mcnemar_p": 1.0
+      },
+      "sft minus base": {
+        "difference": 0.5239906435507332,
+        "ci95": [
+          0.5069736899870619,
+          0.5408866846875706
+        ],
+        "shift_table": {
+          "n": 560,
+          "both": 0,
+          "base_only": 0,
+          "arm_only": 5,
+          "neither": 555
+        },
+        "shift_mcnemar_p": 0.0625
+      },
+      "sft+grpo minus base": {
+        "difference": 0.529695922781054,
+        "ci95": [
+          0.5127099625913635,
+          0.5466885204663855
+        ],
+        "shift_table": {
+          "n": 560,
+          "both": 0,
+          "base_only": 0,
+          "arm_only": 6,
+          "neither": 554
+        },
+        "shift_mcnemar_p": 0.03125
+      }
+    }
+  }
+}
