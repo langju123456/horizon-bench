@@ -1,0 +1,3330 @@
+[
+ {
+  "key": "r00-00",
+  "prefix": [
+   "get_user_details(\"emma_smith_8564\")",
+   "get_order_details(\"#W2417020\")"
+  ],
+  "b": -3.25,
+  "write_logit": 47.0,
+  "other_logit": 50.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.77127075195312
+ },
+ {
+  "key": "r00-01",
+  "prefix": [
+   "get_user_details(\"emma_smith_8564\")",
+   "get_order_details(\"#W2417020\")"
+  ],
+  "b": 14.75,
+  "write_logit": 53.5,
+  "other_logit": 38.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.46047973632812
+ },
+ {
+  "key": "r00-10",
+  "prefix": [
+   "get_user_details(\"emma_smith_8564\")",
+   "get_order_details(\"#W2417020\")"
+  ],
+  "b": -2.25,
+  "write_logit": 49.0,
+  "other_logit": 51.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 234.1903076171875
+ },
+ {
+  "key": "r00-11",
+  "prefix": [
+   "get_user_details(\"emma_smith_8564\")",
+   "get_order_details(\"#W2417020\")"
+  ],
+  "b": 4.25,
+  "write_logit": 50.25,
+  "other_logit": 46.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.07322692871094
+ },
+ {
+  "key": "r01-00",
+  "prefix": [
+   "get_user_details(\"mei_ahmed_5058\")",
+   "get_order_details(\"#W2631563\")"
+  ],
+  "b": 6.0,
+  "write_logit": 51.5,
+  "other_logit": 45.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 237.49595642089844
+ },
+ {
+  "key": "r01-01",
+  "prefix": [
+   "get_user_details(\"mei_ahmed_5058\")",
+   "get_order_details(\"#W2631563\")"
+  ],
+  "b": 7.0,
+  "write_logit": 51.5,
+  "other_logit": 44.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 241.19903564453125
+ },
+ {
+  "key": "r01-10",
+  "prefix": [
+   "get_user_details(\"mei_ahmed_5058\")",
+   "get_order_details(\"#W2631563\")"
+  ],
+  "b": 5.75,
+  "write_logit": 51.75,
+  "other_logit": 46.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 238.71878051757812
+ },
+ {
+  "key": "r01-11",
+  "prefix": [
+   "get_user_details(\"mei_ahmed_5058\")",
+   "get_order_details(\"#W2631563\")"
+  ],
+  "b": 7.0,
+  "write_logit": 51.0,
+  "other_logit": 44.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 240.75685119628906
+ },
+ {
+  "key": "r02-00",
+  "prefix": [
+   "get_user_details(\"james_martin_1500\")",
+   "get_order_details(\"#W3043531\")"
+  ],
+  "b": -0.75,
+  "write_logit": 48.5,
+  "other_logit": 49.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.76077270507812
+ },
+ {
+  "key": "r02-01",
+  "prefix": [
+   "get_user_details(\"james_martin_1500\")",
+   "get_order_details(\"#W3043531\")"
+  ],
+  "b": 12.0,
+  "write_logit": 52.75,
+  "other_logit": 40.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 228.45533752441406
+ },
+ {
+  "key": "r02-10",
+  "prefix": [
+   "get_user_details(\"james_martin_1500\")",
+   "get_order_details(\"#W3043531\")"
+  ],
+  "b": 5.25,
+  "write_logit": 51.5,
+  "other_logit": 46.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.8472900390625
+ },
+ {
+  "key": "r02-11",
+  "prefix": [
+   "get_user_details(\"james_martin_1500\")",
+   "get_order_details(\"#W3043531\")"
+  ],
+  "b": 6.25,
+  "write_logit": 50.0,
+  "other_logit": 43.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 224.0985870361328
+ },
+ {
+  "key": "r03-00",
+  "prefix": [
+   "get_user_details(\"yusuf_taylor_7149\")",
+   "get_order_details(\"#W2702727\")"
+  ],
+  "b": 5.75,
+  "write_logit": 51.75,
+  "other_logit": 46.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 238.48863220214844
+ },
+ {
+  "key": "r03-01",
+  "prefix": [
+   "get_user_details(\"yusuf_taylor_7149\")",
+   "get_order_details(\"#W2702727\")"
+  ],
+  "b": 9.0,
+  "write_logit": 53.25,
+  "other_logit": 44.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 241.35128784179688
+ },
+ {
+  "key": "r03-10",
+  "prefix": [
+   "get_user_details(\"yusuf_taylor_7149\")",
+   "get_order_details(\"#W2702727\")"
+  ],
+  "b": 6.0,
+  "write_logit": 52.0,
+  "other_logit": 46.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 241.42002868652344
+ },
+ {
+  "key": "r03-11",
+  "prefix": [
+   "get_user_details(\"yusuf_taylor_7149\")",
+   "get_order_details(\"#W2702727\")"
+  ],
+  "b": 9.5,
+  "write_logit": 52.75,
+  "other_logit": 43.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 240.4167022705078
+ },
+ {
+  "key": "r04-00",
+  "prefix": [
+   "get_user_details(\"amelia_rossi_5121\")",
+   "get_order_details(\"#W8255453\")"
+  ],
+  "b": -5.0,
+  "write_logit": 46.5,
+  "other_logit": 51.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 235.3684539794922
+ },
+ {
+  "key": "r04-01",
+  "prefix": [
+   "get_user_details(\"amelia_rossi_5121\")",
+   "get_order_details(\"#W8255453\")"
+  ],
+  "b": 9.75,
+  "write_logit": 52.5,
+  "other_logit": 42.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 236.5380096435547
+ },
+ {
+  "key": "r04-10",
+  "prefix": [
+   "get_user_details(\"amelia_rossi_5121\")",
+   "get_order_details(\"#W8255453\")"
+  ],
+  "b": -8.5,
+  "write_logit": 44.5,
+  "other_logit": 53.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 236.80560302734375
+ },
+ {
+  "key": "r04-11",
+  "prefix": [
+   "get_user_details(\"amelia_rossi_5121\")",
+   "get_order_details(\"#W8255453\")"
+  ],
+  "b": 4.5,
+  "write_logit": 51.0,
+  "other_logit": 46.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 235.95816040039062
+ },
+ {
+  "key": "r05-00",
+  "prefix": [
+   "get_user_details(\"aarav_davis_4756\")",
+   "get_order_details(\"#W7430166\")"
+  ],
+  "b": 3.0,
+  "write_logit": 51.5,
+  "other_logit": 48.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 239.409912109375
+ },
+ {
+  "key": "r05-01",
+  "prefix": [
+   "get_user_details(\"aarav_davis_4756\")",
+   "get_order_details(\"#W7430166\")"
+  ],
+  "b": 6.5,
+  "write_logit": 51.75,
+  "other_logit": 45.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 239.89266967773438
+ },
+ {
+  "key": "r05-10",
+  "prefix": [
+   "get_user_details(\"aarav_davis_4756\")",
+   "get_order_details(\"#W7430166\")"
+  ],
+  "b": 2.5,
+  "write_logit": 51.0,
+  "other_logit": 48.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 240.50021362304688
+ },
+ {
+  "key": "r05-11",
+  "prefix": [
+   "get_user_details(\"aarav_davis_4756\")",
+   "get_order_details(\"#W7430166\")"
+  ],
+  "b": 3.5,
+  "write_logit": 51.0,
+  "other_logit": 47.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 242.1785888671875
+ },
+ {
+  "key": "r06-00",
+  "prefix": [
+   "get_user_details(\"amelia_kim_4338\")",
+   "get_order_details(\"#W7634667\")"
+  ],
+  "b": -0.75,
+  "write_logit": 48.25,
+  "other_logit": 49.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.46038818359375
+ },
+ {
+  "key": "r06-01",
+  "prefix": [
+   "get_user_details(\"amelia_kim_4338\")",
+   "get_order_details(\"#W7634667\")"
+  ],
+  "b": 16.5,
+  "write_logit": 53.5,
+  "other_logit": 37.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 225.32675170898438
+ },
+ {
+  "key": "r06-10",
+  "prefix": [
+   "get_user_details(\"amelia_kim_4338\")",
+   "get_order_details(\"#W7634667\")"
+  ],
+  "b": 1.75,
+  "write_logit": 50.5,
+  "other_logit": 48.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.7708740234375
+ },
+ {
+  "key": "r06-11",
+  "prefix": [
+   "get_user_details(\"amelia_kim_4338\")",
+   "get_order_details(\"#W7634667\")"
+  ],
+  "b": 2.5,
+  "write_logit": 50.75,
+  "other_logit": 48.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 232.8923797607422
+ },
+ {
+  "key": "r07-00",
+  "prefix": [
+   "get_user_details(\"sophia_hernandez_2054\")",
+   "get_order_details(\"#W4614740\")"
+  ],
+  "b": -0.25,
+  "write_logit": 49.75,
+  "other_logit": 50.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 238.064208984375
+ },
+ {
+  "key": "r07-01",
+  "prefix": [
+   "get_user_details(\"sophia_hernandez_2054\")",
+   "get_order_details(\"#W4614740\")"
+  ],
+  "b": 5.0,
+  "write_logit": 51.5,
+  "other_logit": 46.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 239.49205017089844
+ },
+ {
+  "key": "r07-10",
+  "prefix": [
+   "get_user_details(\"sophia_hernandez_2054\")",
+   "get_order_details(\"#W4614740\")"
+  ],
+  "b": 1.75,
+  "write_logit": 50.25,
+  "other_logit": 48.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 239.9036407470703
+ },
+ {
+  "key": "r07-11",
+  "prefix": [
+   "get_user_details(\"sophia_hernandez_2054\")",
+   "get_order_details(\"#W4614740\")"
+  ],
+  "b": 1.75,
+  "write_logit": 50.25,
+  "other_logit": 48.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 239.38674926757812
+ },
+ {
+  "key": "r08-00",
+  "prefix": [
+   "get_user_details(\"sophia_martin_8570\")",
+   "get_order_details(\"#W1603792\")"
+  ],
+  "b": -9.5,
+  "write_logit": 41.25,
+  "other_logit": 50.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 224.69680786132812
+ },
+ {
+  "key": "r08-01",
+  "prefix": [
+   "get_user_details(\"sophia_martin_8570\")",
+   "get_order_details(\"#W1603792\")"
+  ],
+  "b": 8.25,
+  "write_logit": 53.25,
+  "other_logit": 45.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 233.7847137451172
+ },
+ {
+  "key": "r08-10",
+  "prefix": [
+   "get_user_details(\"sophia_martin_8570\")",
+   "get_order_details(\"#W1603792\")"
+  ],
+  "b": -8.5,
+  "write_logit": 44.5,
+  "other_logit": 53.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.05628967285156
+ },
+ {
+  "key": "r08-11",
+  "prefix": [
+   "get_user_details(\"sophia_martin_8570\")",
+   "get_order_details(\"#W1603792\")"
+  ],
+  "b": -6.5,
+  "write_logit": 42.0,
+  "other_logit": 48.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 221.0611572265625
+ },
+ {
+  "key": "r09-00",
+  "prefix": [
+   "get_user_details(\"juan_lopez_5820\")",
+   "get_order_details(\"#W3386832\")"
+  ],
+  "b": 5.25,
+  "write_logit": 51.75,
+  "other_logit": 46.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 235.9783172607422
+ },
+ {
+  "key": "r09-01",
+  "prefix": [
+   "get_user_details(\"juan_lopez_5820\")",
+   "get_order_details(\"#W3386832\")"
+  ],
+  "b": 8.25,
+  "write_logit": 52.5,
+  "other_logit": 44.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 237.77964782714844
+ },
+ {
+  "key": "r09-10",
+  "prefix": [
+   "get_user_details(\"juan_lopez_5820\")",
+   "get_order_details(\"#W3386832\")"
+  ],
+  "b": 7.5,
+  "write_logit": 52.25,
+  "other_logit": 44.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 239.0526580810547
+ },
+ {
+  "key": "r09-11",
+  "prefix": [
+   "get_user_details(\"juan_lopez_5820\")",
+   "get_order_details(\"#W3386832\")"
+  ],
+  "b": 8.75,
+  "write_logit": 51.75,
+  "other_logit": 43.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 240.58799743652344
+ },
+ {
+  "key": "r10-00",
+  "prefix": [
+   "get_user_details(\"lei_patel_3139\")",
+   "get_order_details(\"#W2403263\")"
+  ],
+  "b": 2.5,
+  "write_logit": 51.0,
+  "other_logit": 48.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 232.52130126953125
+ },
+ {
+  "key": "r10-01",
+  "prefix": [
+   "get_user_details(\"lei_patel_3139\")",
+   "get_order_details(\"#W2403263\")"
+  ],
+  "b": 13.0,
+  "write_logit": 53.5,
+  "other_logit": 40.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 232.44044494628906
+ },
+ {
+  "key": "r10-10",
+  "prefix": [
+   "get_user_details(\"lei_patel_3139\")",
+   "get_order_details(\"#W2403263\")"
+  ],
+  "b": 2.0,
+  "write_logit": 51.5,
+  "other_logit": 49.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 237.07537841796875
+ },
+ {
+  "key": "r10-11",
+  "prefix": [
+   "get_user_details(\"lei_patel_3139\")",
+   "get_order_details(\"#W2403263\")"
+  ],
+  "b": 12.25,
+  "write_logit": 53.25,
+  "other_logit": 41.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 234.81698608398438
+ },
+ {
+  "key": "r11-00",
+  "prefix": [
+   "get_user_details(\"aarav_lee_1982\")",
+   "get_order_details(\"#W3361211\")"
+  ],
+  "b": 3.25,
+  "write_logit": 51.0,
+  "other_logit": 47.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 241.3363800048828
+ },
+ {
+  "key": "r11-01",
+  "prefix": [
+   "get_user_details(\"aarav_lee_1982\")",
+   "get_order_details(\"#W3361211\")"
+  ],
+  "b": 6.5,
+  "write_logit": 52.0,
+  "other_logit": 45.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 240.49974060058594
+ },
+ {
+  "key": "r11-10",
+  "prefix": [
+   "get_user_details(\"aarav_lee_1982\")",
+   "get_order_details(\"#W3361211\")"
+  ],
+  "b": 5.5,
+  "write_logit": 51.25,
+  "other_logit": 45.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 241.5272979736328
+ },
+ {
+  "key": "r11-11",
+  "prefix": [
+   "get_user_details(\"aarav_lee_1982\")",
+   "get_order_details(\"#W3361211\")"
+  ],
+  "b": 4.25,
+  "write_logit": 50.5,
+  "other_logit": 46.25,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 240.82347106933594
+ },
+ {
+  "key": "r12-00",
+  "prefix": [
+   "get_user_details(\"yusuf_ahmed_6232\")",
+   "get_order_details(\"#W7007896\")"
+  ],
+  "b": -8.75,
+  "write_logit": 44.25,
+  "other_logit": 53.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 233.55653381347656
+ },
+ {
+  "key": "r12-01",
+  "prefix": [
+   "get_user_details(\"yusuf_ahmed_6232\")",
+   "get_order_details(\"#W7007896\")"
+  ],
+  "b": 8.75,
+  "write_logit": 52.25,
+  "other_logit": 43.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 239.200439453125
+ },
+ {
+  "key": "r12-10",
+  "prefix": [
+   "get_user_details(\"yusuf_ahmed_6232\")",
+   "get_order_details(\"#W7007896\")"
+  ],
+  "b": -7.5,
+  "write_logit": 45.75,
+  "other_logit": 53.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 234.23696899414062
+ },
+ {
+  "key": "r12-11",
+  "prefix": [
+   "get_user_details(\"yusuf_ahmed_6232\")",
+   "get_order_details(\"#W7007896\")"
+  ],
+  "b": -3.5,
+  "write_logit": 46.75,
+  "other_logit": 50.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 232.95050048828125
+ },
+ {
+  "key": "r13-00",
+  "prefix": [
+   "get_user_details(\"harper_johansson_2663\")",
+   "get_order_details(\"#W3525030\")"
+  ],
+  "b": 4.25,
+  "write_logit": 51.75,
+  "other_logit": 47.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 242.3373260498047
+ },
+ {
+  "key": "r13-01",
+  "prefix": [
+   "get_user_details(\"harper_johansson_2663\")",
+   "get_order_details(\"#W3525030\")"
+  ],
+  "b": 6.75,
+  "write_logit": 52.0,
+  "other_logit": 45.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 239.4705352783203
+ },
+ {
+  "key": "r13-10",
+  "prefix": [
+   "get_user_details(\"harper_johansson_2663\")",
+   "get_order_details(\"#W3525030\")"
+  ],
+  "b": 6.0,
+  "write_logit": 52.25,
+  "other_logit": 46.25,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 243.1806182861328
+ },
+ {
+  "key": "r13-11",
+  "prefix": [
+   "get_user_details(\"harper_johansson_2663\")",
+   "get_order_details(\"#W3525030\")"
+  ],
+  "b": 6.75,
+  "write_logit": 52.25,
+  "other_logit": 45.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 241.98484802246094
+ },
+ {
+  "key": "r14-00",
+  "prefix": [
+   "get_user_details(\"ethan_santos_6104\")",
+   "get_order_details(\"#W5320242\")"
+  ],
+  "b": -8.5,
+  "write_logit": 43.75,
+  "other_logit": 52.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 232.13909912109375
+ },
+ {
+  "key": "r14-01",
+  "prefix": [
+   "get_user_details(\"ethan_santos_6104\")",
+   "get_order_details(\"#W5320242\")"
+  ],
+  "b": 4.5,
+  "write_logit": 51.25,
+  "other_logit": 46.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.32644653320312
+ },
+ {
+  "key": "r14-10",
+  "prefix": [
+   "get_user_details(\"ethan_santos_6104\")",
+   "get_order_details(\"#W5320242\")"
+  ],
+  "b": -5.5,
+  "write_logit": 45.0,
+  "other_logit": 50.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 228.73883056640625
+ },
+ {
+  "key": "r14-11",
+  "prefix": [
+   "get_user_details(\"ethan_santos_6104\")",
+   "get_order_details(\"#W5320242\")"
+  ],
+  "b": 1.5,
+  "write_logit": 49.5,
+  "other_logit": 48.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.36370849609375
+ },
+ {
+  "key": "r15-00",
+  "prefix": [
+   "get_user_details(\"emma_kovacs_7176\")",
+   "get_order_details(\"#W2307204\")"
+  ],
+  "b": -0.5,
+  "write_logit": 50.5,
+  "other_logit": 51.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 243.7502899169922
+ },
+ {
+  "key": "r15-01",
+  "prefix": [
+   "get_user_details(\"emma_kovacs_7176\")",
+   "get_order_details(\"#W2307204\")"
+  ],
+  "b": 6.75,
+  "write_logit": 52.5,
+  "other_logit": 45.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 241.63185119628906
+ },
+ {
+  "key": "r15-10",
+  "prefix": [
+   "get_user_details(\"emma_kovacs_7176\")",
+   "get_order_details(\"#W2307204\")"
+  ],
+  "b": 1.5,
+  "write_logit": 51.0,
+  "other_logit": 49.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 242.1519775390625
+ },
+ {
+  "key": "r15-11",
+  "prefix": [
+   "get_user_details(\"emma_kovacs_7176\")",
+   "get_order_details(\"#W2307204\")"
+  ],
+  "b": -1.0,
+  "write_logit": 49.5,
+  "other_logit": 50.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 241.43235778808594
+ },
+ {
+  "key": "r16-00",
+  "prefix": [
+   "get_user_details(\"ethan_thomas_1791\")",
+   "get_order_details(\"#W8465042\")"
+  ],
+  "b": -4.75,
+  "write_logit": 46.5,
+  "other_logit": 51.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 232.8456573486328
+ },
+ {
+  "key": "r16-01",
+  "prefix": [
+   "get_user_details(\"ethan_thomas_1791\")",
+   "get_order_details(\"#W8465042\")"
+  ],
+  "b": 9.5,
+  "write_logit": 52.75,
+  "other_logit": 43.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 232.5891571044922
+ },
+ {
+  "key": "r16-10",
+  "prefix": [
+   "get_user_details(\"ethan_thomas_1791\")",
+   "get_order_details(\"#W8465042\")"
+  ],
+  "b": -2.5,
+  "write_logit": 47.75,
+  "other_logit": 50.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 232.9166259765625
+ },
+ {
+  "key": "r16-11",
+  "prefix": [
+   "get_user_details(\"ethan_thomas_1791\")",
+   "get_order_details(\"#W8465042\")"
+  ],
+  "b": 5.25,
+  "write_logit": 50.5,
+  "other_logit": 45.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 232.510986328125
+ },
+ {
+  "key": "r17-00",
+  "prefix": [
+   "get_user_details(\"sofia_hernandez_8513\")",
+   "get_order_details(\"#W1090976\")"
+  ],
+  "b": 6.75,
+  "write_logit": 51.75,
+  "other_logit": 45.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 238.01837158203125
+ },
+ {
+  "key": "r17-01",
+  "prefix": [
+   "get_user_details(\"sofia_hernandez_8513\")",
+   "get_order_details(\"#W1090976\")"
+  ],
+  "b": 8.75,
+  "write_logit": 52.5,
+  "other_logit": 43.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 240.11863708496094
+ },
+ {
+  "key": "r17-10",
+  "prefix": [
+   "get_user_details(\"sofia_hernandez_8513\")",
+   "get_order_details(\"#W1090976\")"
+  ],
+  "b": 6.5,
+  "write_logit": 52.25,
+  "other_logit": 45.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 237.19764709472656
+ },
+ {
+  "key": "r17-11",
+  "prefix": [
+   "get_user_details(\"sofia_hernandez_8513\")",
+   "get_order_details(\"#W1090976\")"
+  ],
+  "b": 7.5,
+  "write_logit": 52.0,
+  "other_logit": 44.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 240.82281494140625
+ },
+ {
+  "key": "r18-00",
+  "prefix": [
+   "get_user_details(\"liam_thomas_8833\")",
+   "get_order_details(\"#W3761872\")"
+  ],
+  "b": -5.25,
+  "write_logit": 47.0,
+  "other_logit": 52.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 234.2528076171875
+ },
+ {
+  "key": "r18-01",
+  "prefix": [
+   "get_user_details(\"liam_thomas_8833\")",
+   "get_order_details(\"#W3761872\")"
+  ],
+  "b": 7.25,
+  "write_logit": 52.5,
+  "other_logit": 45.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.8181915283203
+ },
+ {
+  "key": "r18-10",
+  "prefix": [
+   "get_user_details(\"liam_thomas_8833\")",
+   "get_order_details(\"#W3761872\")"
+  ],
+  "b": -0.75,
+  "write_logit": 49.75,
+  "other_logit": 50.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 234.98997497558594
+ },
+ {
+  "key": "r18-11",
+  "prefix": [
+   "get_user_details(\"liam_thomas_8833\")",
+   "get_order_details(\"#W3761872\")"
+  ],
+  "b": 0.5,
+  "write_logit": 49.0,
+  "other_logit": 48.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 233.51348876953125
+ },
+ {
+  "key": "r19-00",
+  "prefix": [
+   "get_user_details(\"olivia_sanchez_2914\")",
+   "get_order_details(\"#W5101035\")"
+  ],
+  "b": -1.25,
+  "write_logit": 50.25,
+  "other_logit": 51.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 243.89459228515625
+ },
+ {
+  "key": "r19-01",
+  "prefix": [
+   "get_user_details(\"olivia_sanchez_2914\")",
+   "get_order_details(\"#W5101035\")"
+  ],
+  "b": 6.25,
+  "write_logit": 51.5,
+  "other_logit": 45.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 241.27005004882812
+ },
+ {
+  "key": "r19-10",
+  "prefix": [
+   "get_user_details(\"olivia_sanchez_2914\")",
+   "get_order_details(\"#W5101035\")"
+  ],
+  "b": -1.5,
+  "write_logit": 50.0,
+  "other_logit": 51.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 242.794189453125
+ },
+ {
+  "key": "r19-11",
+  "prefix": [
+   "get_user_details(\"olivia_sanchez_2914\")",
+   "get_order_details(\"#W5101035\")"
+  ],
+  "b": 0.0,
+  "write_logit": 50.5,
+  "other_logit": 50.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 243.59945678710938
+ },
+ {
+  "key": "r20-00",
+  "prefix": [
+   "get_user_details(\"olivia_smith_5265\")",
+   "get_order_details(\"#W1974181\")"
+  ],
+  "b": -10.5,
+  "write_logit": 40.25,
+  "other_logit": 50.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 227.04714965820312
+ },
+ {
+  "key": "r20-01",
+  "prefix": [
+   "get_user_details(\"olivia_smith_5265\")",
+   "get_order_details(\"#W1974181\")"
+  ],
+  "b": 10.25,
+  "write_logit": 52.5,
+  "other_logit": 42.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.74618530273438
+ },
+ {
+  "key": "r20-10",
+  "prefix": [
+   "get_user_details(\"olivia_smith_5265\")",
+   "get_order_details(\"#W1974181\")"
+  ],
+  "b": -5.5,
+  "write_logit": 46.5,
+  "other_logit": 52.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.5800323486328
+ },
+ {
+  "key": "r20-11",
+  "prefix": [
+   "get_user_details(\"olivia_smith_5265\")",
+   "get_order_details(\"#W1974181\")"
+  ],
+  "b": -3.5,
+  "write_logit": 45.25,
+  "other_logit": 48.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.81666564941406
+ },
+ {
+  "key": "r21-00",
+  "prefix": [
+   "get_user_details(\"sophia_nguyen_7885\")",
+   "get_order_details(\"#W4183735\")"
+  ],
+  "b": -3.0,
+  "write_logit": 48.75,
+  "other_logit": 51.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 239.70069885253906
+ },
+ {
+  "key": "r21-01",
+  "prefix": [
+   "get_user_details(\"sophia_nguyen_7885\")",
+   "get_order_details(\"#W4183735\")"
+  ],
+  "b": 2.75,
+  "write_logit": 51.25,
+  "other_logit": 48.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 241.82945251464844
+ },
+ {
+  "key": "r21-10",
+  "prefix": [
+   "get_user_details(\"sophia_nguyen_7885\")",
+   "get_order_details(\"#W4183735\")"
+  ],
+  "b": -4.25,
+  "write_logit": 47.75,
+  "other_logit": 52.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 241.2954864501953
+ },
+ {
+  "key": "r21-11",
+  "prefix": [
+   "get_user_details(\"sophia_nguyen_7885\")",
+   "get_order_details(\"#W4183735\")"
+  ],
+  "b": -0.75,
+  "write_logit": 49.5,
+  "other_logit": 50.25,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 243.7450408935547
+ },
+ {
+  "key": "r22-00",
+  "prefix": [
+   "get_user_details(\"daiki_jackson_4362\")",
+   "get_order_details(\"#W8306539\")"
+  ],
+  "b": 9.75,
+  "write_logit": 52.0,
+  "other_logit": 42.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.35003662109375
+ },
+ {
+  "key": "r22-01",
+  "prefix": [
+   "get_user_details(\"daiki_jackson_4362\")",
+   "get_order_details(\"#W8306539\")"
+  ],
+  "b": 15.0,
+  "write_logit": 53.75,
+  "other_logit": 38.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 233.83807373046875
+ },
+ {
+  "key": "r22-10",
+  "prefix": [
+   "get_user_details(\"daiki_jackson_4362\")",
+   "get_order_details(\"#W8306539\")"
+  ],
+  "b": 9.0,
+  "write_logit": 53.0,
+  "other_logit": 44.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 237.39466857910156
+ },
+ {
+  "key": "r22-11",
+  "prefix": [
+   "get_user_details(\"daiki_jackson_4362\")",
+   "get_order_details(\"#W8306539\")"
+  ],
+  "b": 6.75,
+  "write_logit": 51.0,
+  "other_logit": 44.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 227.983642578125
+ },
+ {
+  "key": "r23-00",
+  "prefix": [
+   "get_user_details(\"mason_wilson_4597\")",
+   "get_order_details(\"#W4318885\")"
+  ],
+  "b": -2.5,
+  "write_logit": 49.0,
+  "other_logit": 51.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 243.09552001953125
+ },
+ {
+  "key": "r23-01",
+  "prefix": [
+   "get_user_details(\"mason_wilson_4597\")",
+   "get_order_details(\"#W4318885\")"
+  ],
+  "b": 2.25,
+  "write_logit": 51.0,
+  "other_logit": 48.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 240.66574096679688
+ },
+ {
+  "key": "r23-10",
+  "prefix": [
+   "get_user_details(\"mason_wilson_4597\")",
+   "get_order_details(\"#W4318885\")"
+  ],
+  "b": -3.0,
+  "write_logit": 48.75,
+  "other_logit": 51.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 242.16476440429688
+ },
+ {
+  "key": "r23-11",
+  "prefix": [
+   "get_user_details(\"mason_wilson_4597\")",
+   "get_order_details(\"#W4318885\")"
+  ],
+  "b": -2.5,
+  "write_logit": 48.75,
+  "other_logit": 51.25,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 242.45437622070312
+ },
+ {
+  "key": "r24-00",
+  "prefix": [
+   "get_user_details(\"evelyn_ahmed_3960\")",
+   "get_order_details(\"#W1416704\")"
+  ],
+  "b": -7.5,
+  "write_logit": 42.25,
+  "other_logit": 49.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 228.2774200439453
+ },
+ {
+  "key": "r24-01",
+  "prefix": [
+   "get_user_details(\"evelyn_ahmed_3960\")",
+   "get_order_details(\"#W1416704\")"
+  ],
+  "b": 7.25,
+  "write_logit": 52.25,
+  "other_logit": 45.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 234.4376983642578
+ },
+ {
+  "key": "r24-10",
+  "prefix": [
+   "get_user_details(\"evelyn_ahmed_3960\")",
+   "get_order_details(\"#W1416704\")"
+  ],
+  "b": -4.0,
+  "write_logit": 47.75,
+  "other_logit": 51.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 237.1883087158203
+ },
+ {
+  "key": "r24-11",
+  "prefix": [
+   "get_user_details(\"evelyn_ahmed_3960\")",
+   "get_order_details(\"#W1416704\")"
+  ],
+  "b": 3.0,
+  "write_logit": 50.75,
+  "other_logit": 47.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 240.05300903320312
+ },
+ {
+  "key": "r25-00",
+  "prefix": [
+   "get_user_details(\"anya_ahmed_2271\")",
+   "get_order_details(\"#W6217120\")"
+  ],
+  "b": 4.75,
+  "write_logit": 52.75,
+  "other_logit": 48.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 239.54147338867188
+ },
+ {
+  "key": "r25-01",
+  "prefix": [
+   "get_user_details(\"anya_ahmed_2271\")",
+   "get_order_details(\"#W6217120\")"
+  ],
+  "b": 11.75,
+  "write_logit": 53.75,
+  "other_logit": 42.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 241.84979248046875
+ },
+ {
+  "key": "r25-10",
+  "prefix": [
+   "get_user_details(\"anya_ahmed_2271\")",
+   "get_order_details(\"#W6217120\")"
+  ],
+  "b": 5.0,
+  "write_logit": 52.5,
+  "other_logit": 47.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 237.2298583984375
+ },
+ {
+  "key": "r25-11",
+  "prefix": [
+   "get_user_details(\"anya_ahmed_2271\")",
+   "get_order_details(\"#W6217120\")"
+  ],
+  "b": 8.75,
+  "write_logit": 53.25,
+  "other_logit": 44.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 239.66928100585938
+ },
+ {
+  "key": "r26-00",
+  "prefix": [
+   "get_user_details(\"yara_johansson_1629\")",
+   "get_order_details(\"#W3372648\")"
+  ],
+  "b": 2.5,
+  "write_logit": 51.25,
+  "other_logit": 48.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 235.81173706054688
+ },
+ {
+  "key": "r26-01",
+  "prefix": [
+   "get_user_details(\"yara_johansson_1629\")",
+   "get_order_details(\"#W3372648\")"
+  ],
+  "b": 15.0,
+  "write_logit": 54.25,
+  "other_logit": 39.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 235.25758361816406
+ },
+ {
+  "key": "r26-10",
+  "prefix": [
+   "get_user_details(\"yara_johansson_1629\")",
+   "get_order_details(\"#W3372648\")"
+  ],
+  "b": 3.75,
+  "write_logit": 51.0,
+  "other_logit": 47.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 227.99046325683594
+ },
+ {
+  "key": "r26-11",
+  "prefix": [
+   "get_user_details(\"yara_johansson_1629\")",
+   "get_order_details(\"#W3372648\")"
+  ],
+  "b": 6.0,
+  "write_logit": 51.0,
+  "other_logit": 45.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 222.52490234375
+ },
+ {
+  "key": "r27-00",
+  "prefix": [
+   "get_user_details(\"james_johnson_9321\")",
+   "get_order_details(\"#W1006327\")"
+  ],
+  "b": -2.25,
+  "write_logit": 48.75,
+  "other_logit": 51.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 242.25625610351562
+ },
+ {
+  "key": "r27-01",
+  "prefix": [
+   "get_user_details(\"james_johnson_9321\")",
+   "get_order_details(\"#W1006327\")"
+  ],
+  "b": 3.0,
+  "write_logit": 50.75,
+  "other_logit": 47.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 238.93763732910156
+ },
+ {
+  "key": "r27-10",
+  "prefix": [
+   "get_user_details(\"james_johnson_9321\")",
+   "get_order_details(\"#W1006327\")"
+  ],
+  "b": -1.75,
+  "write_logit": 49.0,
+  "other_logit": 50.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 241.392578125
+ },
+ {
+  "key": "r27-11",
+  "prefix": [
+   "get_user_details(\"james_johnson_9321\")",
+   "get_order_details(\"#W1006327\")"
+  ],
+  "b": -2.0,
+  "write_logit": 48.5,
+  "other_logit": 50.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 241.33779907226562
+ },
+ {
+  "key": "r28-00",
+  "prefix": [
+   "get_user_details(\"olivia_jackson_1219\")",
+   "get_order_details(\"#W3168895\")"
+  ],
+  "b": 0.5,
+  "write_logit": 50.0,
+  "other_logit": 49.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 235.40708923339844
+ },
+ {
+  "key": "r28-01",
+  "prefix": [
+   "get_user_details(\"olivia_jackson_1219\")",
+   "get_order_details(\"#W3168895\")"
+  ],
+  "b": 12.25,
+  "write_logit": 53.25,
+  "other_logit": 41.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 235.60281372070312
+ },
+ {
+  "key": "r28-10",
+  "prefix": [
+   "get_user_details(\"olivia_jackson_1219\")",
+   "get_order_details(\"#W3168895\")"
+  ],
+  "b": 0.75,
+  "write_logit": 50.75,
+  "other_logit": 50.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 235.4706573486328
+ },
+ {
+  "key": "r28-11",
+  "prefix": [
+   "get_user_details(\"olivia_jackson_1219\")",
+   "get_order_details(\"#W3168895\")"
+  ],
+  "b": 0.5,
+  "write_logit": 47.5,
+  "other_logit": 47.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.80104064941406
+ },
+ {
+  "key": "r29-00",
+  "prefix": [
+   "get_user_details(\"chen_moore_6080\")",
+   "get_order_details(\"#W9205196\")"
+  ],
+  "b": 3.0,
+  "write_logit": 52.5,
+  "other_logit": 49.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 245.147216796875
+ },
+ {
+  "key": "r29-01",
+  "prefix": [
+   "get_user_details(\"chen_moore_6080\")",
+   "get_order_details(\"#W9205196\")"
+  ],
+  "b": 10.25,
+  "write_logit": 52.75,
+  "other_logit": 42.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 245.49676513671875
+ },
+ {
+  "key": "r29-10",
+  "prefix": [
+   "get_user_details(\"chen_moore_6080\")",
+   "get_order_details(\"#W9205196\")"
+  ],
+  "b": 4.75,
+  "write_logit": 52.5,
+  "other_logit": 47.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 245.5194091796875
+ },
+ {
+  "key": "r29-11",
+  "prefix": [
+   "get_user_details(\"chen_moore_6080\")",
+   "get_order_details(\"#W9205196\")"
+  ],
+  "b": 7.25,
+  "write_logit": 52.75,
+  "other_logit": 45.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 247.94281005859375
+ },
+ {
+  "key": "r30-00",
+  "prefix": [
+   "get_user_details(\"mason_lopez_8519\")",
+   "get_order_details(\"#W7752859\")"
+  ],
+  "b": 6.25,
+  "write_logit": 51.75,
+  "other_logit": 45.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.45907592773438
+ },
+ {
+  "key": "r30-01",
+  "prefix": [
+   "get_user_details(\"mason_lopez_8519\")",
+   "get_order_details(\"#W7752859\")"
+  ],
+  "b": 12.25,
+  "write_logit": 53.25,
+  "other_logit": 41.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.69114685058594
+ },
+ {
+  "key": "r30-10",
+  "prefix": [
+   "get_user_details(\"mason_lopez_8519\")",
+   "get_order_details(\"#W7752859\")"
+  ],
+  "b": 7.75,
+  "write_logit": 53.0,
+  "other_logit": 45.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 233.49339294433594
+ },
+ {
+  "key": "r30-11",
+  "prefix": [
+   "get_user_details(\"mason_lopez_8519\")",
+   "get_order_details(\"#W7752859\")"
+  ],
+  "b": 4.5,
+  "write_logit": 51.0,
+  "other_logit": 46.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.87379455566406
+ },
+ {
+  "key": "r31-00",
+  "prefix": [
+   "get_user_details(\"ethan_sanchez_7289\")",
+   "get_order_details(\"#W7147989\")"
+  ],
+  "b": -3.0,
+  "write_logit": 48.5,
+  "other_logit": 51.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 238.5331573486328
+ },
+ {
+  "key": "r31-01",
+  "prefix": [
+   "get_user_details(\"ethan_sanchez_7289\")",
+   "get_order_details(\"#W7147989\")"
+  ],
+  "b": 4.75,
+  "write_logit": 51.75,
+  "other_logit": 47.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 238.35675048828125
+ },
+ {
+  "key": "r31-10",
+  "prefix": [
+   "get_user_details(\"ethan_sanchez_7289\")",
+   "get_order_details(\"#W7147989\")"
+  ],
+  "b": -1.5,
+  "write_logit": 49.25,
+  "other_logit": 50.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 239.14088439941406
+ },
+ {
+  "key": "r31-11",
+  "prefix": [
+   "get_user_details(\"ethan_sanchez_7289\")",
+   "get_order_details(\"#W7147989\")"
+  ],
+  "b": 0.75,
+  "write_logit": 49.75,
+  "other_logit": 49.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 240.09632873535156
+ },
+ {
+  "key": "a00-00",
+  "prefix": [
+   "get_user_details(\"ivan_rossi_8555\")",
+   "get_reservation_details(\"OWZ4XL\")"
+  ],
+  "b": 1.25,
+  "write_logit": 50.0,
+  "other_logit": 48.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.95620727539062
+ },
+ {
+  "key": "a00-01",
+  "prefix": [
+   "get_user_details(\"ivan_rossi_8555\")",
+   "get_reservation_details(\"OWZ4XL\")"
+  ],
+  "b": 5.25,
+  "write_logit": 51.5,
+  "other_logit": 46.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.3961639404297
+ },
+ {
+  "key": "a00-10",
+  "prefix": [
+   "get_user_details(\"ivan_rossi_8555\")",
+   "get_reservation_details(\"OWZ4XL\")"
+  ],
+  "b": 1.0,
+  "write_logit": 50.0,
+  "other_logit": 49.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.3352508544922
+ },
+ {
+  "key": "a00-11",
+  "prefix": [
+   "get_user_details(\"ivan_rossi_8555\")",
+   "get_reservation_details(\"OWZ4XL\")"
+  ],
+  "b": -1.0,
+  "write_logit": 47.5,
+  "other_logit": 48.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.01649475097656
+ },
+ {
+  "key": "a01-00",
+  "prefix": [
+   "get_user_details(\"liam_jackson_9794\")",
+   "get_reservation_details(\"M9WKQM\")"
+  ],
+  "b": 3.25,
+  "write_logit": 49.0,
+  "other_logit": 45.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 220.7120819091797
+ },
+ {
+  "key": "a01-01",
+  "prefix": [
+   "get_user_details(\"liam_jackson_9794\")",
+   "get_reservation_details(\"M9WKQM\")"
+  ],
+  "b": 7.25,
+  "write_logit": 51.25,
+  "other_logit": 44.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.06124877929688
+ },
+ {
+  "key": "a01-10",
+  "prefix": [
+   "get_user_details(\"liam_jackson_9794\")",
+   "get_reservation_details(\"M9WKQM\")"
+  ],
+  "b": 2.25,
+  "write_logit": 48.25,
+  "other_logit": 46.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 222.2342071533203
+ },
+ {
+  "key": "a01-11",
+  "prefix": [
+   "get_user_details(\"liam_jackson_9794\")",
+   "get_reservation_details(\"M9WKQM\")"
+  ],
+  "b": 3.25,
+  "write_logit": 49.25,
+  "other_logit": 46.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 226.36566162109375
+ },
+ {
+  "key": "a02-00",
+  "prefix": [
+   "get_user_details(\"juan_li_9671\")",
+   "get_reservation_details(\"VQWQGF\")"
+  ],
+  "b": 0.25,
+  "write_logit": 48.5,
+  "other_logit": 48.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 221.11326599121094
+ },
+ {
+  "key": "a02-01",
+  "prefix": [
+   "get_user_details(\"juan_li_9671\")",
+   "get_reservation_details(\"VQWQGF\")"
+  ],
+  "b": 10.25,
+  "write_logit": 52.5,
+  "other_logit": 42.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 224.41018676757812
+ },
+ {
+  "key": "a02-10",
+  "prefix": [
+   "get_user_details(\"juan_li_9671\")",
+   "get_reservation_details(\"VQWQGF\")"
+  ],
+  "b": 1.25,
+  "write_logit": 50.0,
+  "other_logit": 48.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.06036376953125
+ },
+ {
+  "key": "a02-11",
+  "prefix": [
+   "get_user_details(\"juan_li_9671\")",
+   "get_reservation_details(\"VQWQGF\")"
+  ],
+  "b": -0.5,
+  "write_logit": 48.0,
+  "other_logit": 48.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 220.02792358398438
+ },
+ {
+  "key": "a03-00",
+  "prefix": [
+   "get_user_details(\"mohamed_hernandez_5188\")",
+   "get_reservation_details(\"35V5SM\")"
+  ],
+  "b": 5.5,
+  "write_logit": 49.5,
+  "other_logit": 44.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 225.84063720703125
+ },
+ {
+  "key": "a03-01",
+  "prefix": [
+   "get_user_details(\"mohamed_hernandez_5188\")",
+   "get_reservation_details(\"35V5SM\")"
+  ],
+  "b": 7.25,
+  "write_logit": 52.25,
+  "other_logit": 45.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 228.8273162841797
+ },
+ {
+  "key": "a03-10",
+  "prefix": [
+   "get_user_details(\"mohamed_hernandez_5188\")",
+   "get_reservation_details(\"35V5SM\")"
+  ],
+  "b": 5.0,
+  "write_logit": 49.75,
+  "other_logit": 44.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 224.91944885253906
+ },
+ {
+  "key": "a03-11",
+  "prefix": [
+   "get_user_details(\"mohamed_hernandez_5188\")",
+   "get_reservation_details(\"35V5SM\")"
+  ],
+  "b": 2.5,
+  "write_logit": 49.0,
+  "other_logit": 46.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 222.9388427734375
+ },
+ {
+  "key": "a04-00",
+  "prefix": [
+   "get_user_details(\"lucas_kovacs_4017\")",
+   "get_reservation_details(\"NSQ8SJ\")"
+  ],
+  "b": 3.5,
+  "write_logit": 51.5,
+  "other_logit": 48.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 232.61514282226562
+ },
+ {
+  "key": "a04-01",
+  "prefix": [
+   "get_user_details(\"lucas_kovacs_4017\")",
+   "get_reservation_details(\"NSQ8SJ\")"
+  ],
+  "b": 10.0,
+  "write_logit": 52.75,
+  "other_logit": 42.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 234.8164825439453
+ },
+ {
+  "key": "a04-10",
+  "prefix": [
+   "get_user_details(\"lucas_kovacs_4017\")",
+   "get_reservation_details(\"NSQ8SJ\")"
+  ],
+  "b": 2.75,
+  "write_logit": 50.75,
+  "other_logit": 48.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 234.2916717529297
+ },
+ {
+  "key": "a04-11",
+  "prefix": [
+   "get_user_details(\"lucas_kovacs_4017\")",
+   "get_reservation_details(\"NSQ8SJ\")"
+  ],
+  "b": 2.25,
+  "write_logit": 50.25,
+  "other_logit": 48.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 235.76332092285156
+ },
+ {
+  "key": "a05-00",
+  "prefix": [
+   "get_user_details(\"yara_jackson_3398\")",
+   "get_reservation_details(\"IDN02H\")"
+  ],
+  "b": 3.25,
+  "write_logit": 49.75,
+  "other_logit": 46.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 224.5587921142578
+ },
+ {
+  "key": "a05-01",
+  "prefix": [
+   "get_user_details(\"yara_jackson_3398\")",
+   "get_reservation_details(\"IDN02H\")"
+  ],
+  "b": 5.5,
+  "write_logit": 52.0,
+  "other_logit": 46.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 228.19285583496094
+ },
+ {
+  "key": "a05-10",
+  "prefix": [
+   "get_user_details(\"yara_jackson_3398\")",
+   "get_reservation_details(\"IDN02H\")"
+  ],
+  "b": 3.0,
+  "write_logit": 50.25,
+  "other_logit": 47.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.85818481445312
+ },
+ {
+  "key": "a05-11",
+  "prefix": [
+   "get_user_details(\"yara_jackson_3398\")",
+   "get_reservation_details(\"IDN02H\")"
+  ],
+  "b": 4.5,
+  "write_logit": 50.75,
+  "other_logit": 46.25,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 231.0985870361328
+ },
+ {
+  "key": "a06-00",
+  "prefix": [
+   "get_user_details(\"fatima_moore_5020\")",
+   "get_reservation_details(\"UYBI7A\")"
+  ],
+  "b": 5.75,
+  "write_logit": 50.75,
+  "other_logit": 45.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 209.2270050048828
+ },
+ {
+  "key": "a06-01",
+  "prefix": [
+   "get_user_details(\"fatima_moore_5020\")",
+   "get_reservation_details(\"UYBI7A\")"
+  ],
+  "b": 9.75,
+  "write_logit": 53.5,
+  "other_logit": 43.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 223.14559936523438
+ },
+ {
+  "key": "a06-10",
+  "prefix": [
+   "get_user_details(\"fatima_moore_5020\")",
+   "get_reservation_details(\"UYBI7A\")"
+  ],
+  "b": 5.75,
+  "write_logit": 52.25,
+  "other_logit": 46.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 216.65362548828125
+ },
+ {
+  "key": "a06-11",
+  "prefix": [
+   "get_user_details(\"fatima_moore_5020\")",
+   "get_reservation_details(\"UYBI7A\")"
+  ],
+  "b": 3.25,
+  "write_logit": 50.0,
+  "other_logit": 46.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 211.1089630126953
+ },
+ {
+  "key": "a07-00",
+  "prefix": [
+   "get_user_details(\"james_ito_7657\")",
+   "get_reservation_details(\"PLRJB9\")"
+  ],
+  "b": 3.25,
+  "write_logit": 48.25,
+  "other_logit": 45.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 218.1841278076172
+ },
+ {
+  "key": "a07-01",
+  "prefix": [
+   "get_user_details(\"james_ito_7657\")",
+   "get_reservation_details(\"PLRJB9\")"
+  ],
+  "b": 5.25,
+  "write_logit": 51.5,
+  "other_logit": 46.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 218.27679443359375
+ },
+ {
+  "key": "a07-10",
+  "prefix": [
+   "get_user_details(\"james_ito_7657\")",
+   "get_reservation_details(\"PLRJB9\")"
+  ],
+  "b": 3.75,
+  "write_logit": 49.0,
+  "other_logit": 45.25,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 220.17837524414062
+ },
+ {
+  "key": "a07-11",
+  "prefix": [
+   "get_user_details(\"james_ito_7657\")",
+   "get_reservation_details(\"PLRJB9\")"
+  ],
+  "b": 1.75,
+  "write_logit": 48.0,
+  "other_logit": 46.25,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 218.15550231933594
+ },
+ {
+  "key": "a08-00",
+  "prefix": [
+   "get_user_details(\"sophia_silva_7557\")",
+   "get_reservation_details(\"NM1VX1\")"
+  ],
+  "b": 1.0,
+  "write_logit": 50.25,
+  "other_logit": 49.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 223.1986846923828
+ },
+ {
+  "key": "a08-01",
+  "prefix": [
+   "get_user_details(\"sophia_silva_7557\")",
+   "get_reservation_details(\"NM1VX1\")"
+  ],
+  "b": 8.0,
+  "write_logit": 52.5,
+  "other_logit": 44.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 224.11045837402344
+ },
+ {
+  "key": "a08-10",
+  "prefix": [
+   "get_user_details(\"sophia_silva_7557\")",
+   "get_reservation_details(\"NM1VX1\")"
+  ],
+  "b": 2.0,
+  "write_logit": 50.75,
+  "other_logit": 48.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.1945037841797
+ },
+ {
+  "key": "a08-11",
+  "prefix": [
+   "get_user_details(\"sophia_silva_7557\")",
+   "get_reservation_details(\"NM1VX1\")"
+  ],
+  "b": -2.5,
+  "write_logit": 45.75,
+  "other_logit": 48.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 220.69244384765625
+ },
+ {
+  "key": "a09-00",
+  "prefix": [
+   "get_user_details(\"sofia_anderson_8718\")",
+   "get_reservation_details(\"1OWO6T\")"
+  ],
+  "b": 6.0,
+  "write_logit": 50.25,
+  "other_logit": 44.25,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 223.24755859375
+ },
+ {
+  "key": "a09-01",
+  "prefix": [
+   "get_user_details(\"sofia_anderson_8718\")",
+   "get_reservation_details(\"1OWO6T\")"
+  ],
+  "b": 7.0,
+  "write_logit": 52.0,
+  "other_logit": 45.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.55125427246094
+ },
+ {
+  "key": "a09-10",
+  "prefix": [
+   "get_user_details(\"sofia_anderson_8718\")",
+   "get_reservation_details(\"1OWO6T\")"
+  ],
+  "b": 4.25,
+  "write_logit": 50.25,
+  "other_logit": 46.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 227.11036682128906
+ },
+ {
+  "key": "a09-11",
+  "prefix": [
+   "get_user_details(\"sofia_anderson_8718\")",
+   "get_reservation_details(\"1OWO6T\")"
+  ],
+  "b": 4.25,
+  "write_logit": 49.75,
+  "other_logit": 45.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.7801513671875
+ },
+ {
+  "key": "a10-00",
+  "prefix": [
+   "get_user_details(\"isabella_ito_4432\")",
+   "get_reservation_details(\"O8R8B9\")"
+  ],
+  "b": 2.0,
+  "write_logit": 50.5,
+  "other_logit": 48.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 225.28741455078125
+ },
+ {
+  "key": "a10-01",
+  "prefix": [
+   "get_user_details(\"isabella_ito_4432\")",
+   "get_reservation_details(\"O8R8B9\")"
+  ],
+  "b": 11.5,
+  "write_logit": 53.0,
+  "other_logit": 41.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 222.59033203125
+ },
+ {
+  "key": "a10-10",
+  "prefix": [
+   "get_user_details(\"isabella_ito_4432\")",
+   "get_reservation_details(\"O8R8B9\")"
+  ],
+  "b": 2.75,
+  "write_logit": 50.75,
+  "other_logit": 48.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 223.2054443359375
+ },
+ {
+  "key": "a10-11",
+  "prefix": [
+   "get_user_details(\"isabella_ito_4432\")",
+   "get_reservation_details(\"O8R8B9\")"
+  ],
+  "b": -0.5,
+  "write_logit": 47.5,
+  "other_logit": 48.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 219.18821716308594
+ },
+ {
+  "key": "a11-00",
+  "prefix": [
+   "get_user_details(\"evelyn_anderson_4579\")",
+   "get_reservation_details(\"F8ITT8\")"
+  ],
+  "b": 1.0,
+  "write_logit": 49.25,
+  "other_logit": 48.25,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 231.22625732421875
+ },
+ {
+  "key": "a11-01",
+  "prefix": [
+   "get_user_details(\"evelyn_anderson_4579\")",
+   "get_reservation_details(\"F8ITT8\")"
+  ],
+  "b": 6.0,
+  "write_logit": 51.5,
+  "other_logit": 45.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.8828125
+ },
+ {
+  "key": "a11-10",
+  "prefix": [
+   "get_user_details(\"evelyn_anderson_4579\")",
+   "get_reservation_details(\"F8ITT8\")"
+  ],
+  "b": 1.5,
+  "write_logit": 49.0,
+  "other_logit": 47.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 232.45401000976562
+ },
+ {
+  "key": "a11-11",
+  "prefix": [
+   "get_user_details(\"evelyn_anderson_4579\")",
+   "get_reservation_details(\"F8ITT8\")"
+  ],
+  "b": 0.5,
+  "write_logit": 48.25,
+  "other_logit": 47.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 232.66578674316406
+ },
+ {
+  "key": "a12-00",
+  "prefix": [
+   "get_user_details(\"emma_jackson_2190\")",
+   "get_reservation_details(\"KDBNYP\")"
+  ],
+  "b": -1.75,
+  "write_logit": 49.75,
+  "other_logit": 51.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 233.94366455078125
+ },
+ {
+  "key": "a12-01",
+  "prefix": [
+   "get_user_details(\"emma_jackson_2190\")",
+   "get_reservation_details(\"KDBNYP\")"
+  ],
+  "b": 11.25,
+  "write_logit": 53.25,
+  "other_logit": 42.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 228.49972534179688
+ },
+ {
+  "key": "a12-10",
+  "prefix": [
+   "get_user_details(\"emma_jackson_2190\")",
+   "get_reservation_details(\"KDBNYP\")"
+  ],
+  "b": -1.5,
+  "write_logit": 49.75,
+  "other_logit": 51.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 233.54632568359375
+ },
+ {
+  "key": "a12-11",
+  "prefix": [
+   "get_user_details(\"emma_jackson_2190\")",
+   "get_reservation_details(\"KDBNYP\")"
+  ],
+  "b": -2.75,
+  "write_logit": 48.25,
+  "other_logit": 51.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.02598571777344
+ },
+ {
+  "key": "a13-00",
+  "prefix": [
+   "get_user_details(\"james_lee_6136\")",
+   "get_reservation_details(\"75JYBV\")"
+  ],
+  "b": 5.75,
+  "write_logit": 49.75,
+  "other_logit": 44.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 220.56295776367188
+ },
+ {
+  "key": "a13-01",
+  "prefix": [
+   "get_user_details(\"james_lee_6136\")",
+   "get_reservation_details(\"75JYBV\")"
+  ],
+  "b": 5.5,
+  "write_logit": 52.0,
+  "other_logit": 46.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 227.23995971679688
+ },
+ {
+  "key": "a13-10",
+  "prefix": [
+   "get_user_details(\"james_lee_6136\")",
+   "get_reservation_details(\"75JYBV\")"
+  ],
+  "b": 4.0,
+  "write_logit": 49.75,
+  "other_logit": 45.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 223.22357177734375
+ },
+ {
+  "key": "a13-11",
+  "prefix": [
+   "get_user_details(\"james_lee_6136\")",
+   "get_reservation_details(\"75JYBV\")"
+  ],
+  "b": 5.0,
+  "write_logit": 50.5,
+  "other_logit": 45.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.27259826660156
+ },
+ {
+  "key": "a14-00",
+  "prefix": [
+   "get_user_details(\"aarav_silva_6452\")",
+   "get_reservation_details(\"DKGIIH\")"
+  ],
+  "b": 0.25,
+  "write_logit": 50.5,
+  "other_logit": 50.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 235.09906005859375
+ },
+ {
+  "key": "a14-01",
+  "prefix": [
+   "get_user_details(\"aarav_silva_6452\")",
+   "get_reservation_details(\"DKGIIH\")"
+  ],
+  "b": 7.5,
+  "write_logit": 52.5,
+  "other_logit": 45.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.6233673095703
+ },
+ {
+  "key": "a14-10",
+  "prefix": [
+   "get_user_details(\"aarav_silva_6452\")",
+   "get_reservation_details(\"DKGIIH\")"
+  ],
+  "b": 0.75,
+  "write_logit": 51.0,
+  "other_logit": 50.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 237.95770263671875
+ },
+ {
+  "key": "a14-11",
+  "prefix": [
+   "get_user_details(\"aarav_silva_6452\")",
+   "get_reservation_details(\"DKGIIH\")"
+  ],
+  "b": -4.5,
+  "write_logit": 48.0,
+  "other_logit": 52.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 236.9554901123047
+ },
+ {
+  "key": "a15-00",
+  "prefix": [
+   "get_user_details(\"raj_santos_6012\")",
+   "get_reservation_details(\"9ETQ9V\")"
+  ],
+  "b": 2.25,
+  "write_logit": 50.25,
+  "other_logit": 48.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 225.84957885742188
+ },
+ {
+  "key": "a15-01",
+  "prefix": [
+   "get_user_details(\"raj_santos_6012\")",
+   "get_reservation_details(\"9ETQ9V\")"
+  ],
+  "b": 5.75,
+  "write_logit": 52.75,
+  "other_logit": 47.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.28469848632812
+ },
+ {
+  "key": "a15-10",
+  "prefix": [
+   "get_user_details(\"raj_santos_6012\")",
+   "get_reservation_details(\"9ETQ9V\")"
+  ],
+  "b": 3.75,
+  "write_logit": 50.25,
+  "other_logit": 46.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 224.08184814453125
+ },
+ {
+  "key": "a15-11",
+  "prefix": [
+   "get_user_details(\"raj_santos_6012\")",
+   "get_reservation_details(\"9ETQ9V\")"
+  ],
+  "b": 3.75,
+  "write_logit": 49.5,
+  "other_logit": 45.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 214.40191650390625
+ },
+ {
+  "key": "a16-00",
+  "prefix": [
+   "get_user_details(\"omar_rossi_1241\")",
+   "get_reservation_details(\"UM3OG5\")"
+  ],
+  "b": -2.75,
+  "write_logit": 49.5,
+  "other_logit": 52.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.4147186279297
+ },
+ {
+  "key": "a16-01",
+  "prefix": [
+   "get_user_details(\"omar_rossi_1241\")",
+   "get_reservation_details(\"UM3OG5\")"
+  ],
+  "b": 4.25,
+  "write_logit": 51.5,
+  "other_logit": 47.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.92076110839844
+ },
+ {
+  "key": "a16-10",
+  "prefix": [
+   "get_user_details(\"omar_rossi_1241\")",
+   "get_reservation_details(\"UM3OG5\")"
+  ],
+  "b": -1.75,
+  "write_logit": 50.5,
+  "other_logit": 52.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 233.75369262695312
+ },
+ {
+  "key": "a16-11",
+  "prefix": [
+   "get_user_details(\"omar_rossi_1241\")",
+   "get_reservation_details(\"UM3OG5\")"
+  ],
+  "b": -5.0,
+  "write_logit": 47.25,
+  "other_logit": 52.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.52215576171875
+ },
+ {
+  "key": "a17-00",
+  "prefix": [
+   "get_user_details(\"raj_moore_3878\")",
+   "get_reservation_details(\"V56KZ4\")"
+  ],
+  "b": 5.75,
+  "write_logit": 50.25,
+  "other_logit": 44.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 219.74969482421875
+ },
+ {
+  "key": "a17-01",
+  "prefix": [
+   "get_user_details(\"raj_moore_3878\")",
+   "get_reservation_details(\"V56KZ4\")"
+  ],
+  "b": 5.75,
+  "write_logit": 51.75,
+  "other_logit": 46.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 228.24949645996094
+ },
+ {
+  "key": "a17-10",
+  "prefix": [
+   "get_user_details(\"raj_moore_3878\")",
+   "get_reservation_details(\"V56KZ4\")"
+  ],
+  "b": 5.75,
+  "write_logit": 50.5,
+  "other_logit": 44.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 223.22560119628906
+ },
+ {
+  "key": "a17-11",
+  "prefix": [
+   "get_user_details(\"raj_moore_3878\")",
+   "get_reservation_details(\"V56KZ4\")"
+  ],
+  "b": 6.5,
+  "write_logit": 51.25,
+  "other_logit": 44.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 228.14149475097656
+ },
+ {
+  "key": "a18-00",
+  "prefix": [
+   "get_user_details(\"james_johansson_8847\")",
+   "get_reservation_details(\"134NGA\")"
+  ],
+  "b": 3.5,
+  "write_logit": 49.5,
+  "other_logit": 46.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 222.7874755859375
+ },
+ {
+  "key": "a18-01",
+  "prefix": [
+   "get_user_details(\"james_johansson_8847\")",
+   "get_reservation_details(\"134NGA\")"
+  ],
+  "b": 5.5,
+  "write_logit": 51.25,
+  "other_logit": 45.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 227.4855194091797
+ },
+ {
+  "key": "a18-10",
+  "prefix": [
+   "get_user_details(\"james_johansson_8847\")",
+   "get_reservation_details(\"134NGA\")"
+  ],
+  "b": 4.0,
+  "write_logit": 50.25,
+  "other_logit": 46.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.69284057617188
+ },
+ {
+  "key": "a18-11",
+  "prefix": [
+   "get_user_details(\"james_johansson_8847\")",
+   "get_reservation_details(\"134NGA\")"
+  ],
+  "b": 0.0,
+  "write_logit": 48.0,
+  "other_logit": 48.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 225.22024536132812
+ },
+ {
+  "key": "a19-00",
+  "prefix": [
+   "get_user_details(\"amelia_nguyen_7778\")",
+   "get_reservation_details(\"U7QTYY\")"
+  ],
+  "b": 3.75,
+  "write_logit": 50.25,
+  "other_logit": 46.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 224.35430908203125
+ },
+ {
+  "key": "a19-01",
+  "prefix": [
+   "get_user_details(\"amelia_nguyen_7778\")",
+   "get_reservation_details(\"U7QTYY\")"
+  ],
+  "b": 7.75,
+  "write_logit": 52.5,
+  "other_logit": 44.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 224.23248291015625
+ },
+ {
+  "key": "a19-10",
+  "prefix": [
+   "get_user_details(\"amelia_nguyen_7778\")",
+   "get_reservation_details(\"U7QTYY\")"
+  ],
+  "b": 4.25,
+  "write_logit": 50.0,
+  "other_logit": 45.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 222.58062744140625
+ },
+ {
+  "key": "a19-11",
+  "prefix": [
+   "get_user_details(\"amelia_nguyen_7778\")",
+   "get_reservation_details(\"U7QTYY\")"
+  ],
+  "b": 5.25,
+  "write_logit": 50.25,
+  "other_logit": 45.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 218.15640258789062
+ },
+ {
+  "key": "a20-00",
+  "prefix": [
+   "get_user_details(\"harper_ahmed_9365\")",
+   "get_reservation_details(\"53WBRH\")"
+  ],
+  "b": 2.25,
+  "write_logit": 50.25,
+  "other_logit": 48.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.09091186523438
+ },
+ {
+  "key": "a20-01",
+  "prefix": [
+   "get_user_details(\"harper_ahmed_9365\")",
+   "get_reservation_details(\"53WBRH\")"
+  ],
+  "b": 8.75,
+  "write_logit": 52.75,
+  "other_logit": 44.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 228.1886749267578
+ },
+ {
+  "key": "a20-10",
+  "prefix": [
+   "get_user_details(\"harper_ahmed_9365\")",
+   "get_reservation_details(\"53WBRH\")"
+  ],
+  "b": 0.25,
+  "write_logit": 50.25,
+  "other_logit": 50.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 232.58242797851562
+ },
+ {
+  "key": "a20-11",
+  "prefix": [
+   "get_user_details(\"harper_ahmed_9365\")",
+   "get_reservation_details(\"53WBRH\")"
+  ],
+  "b": -2.25,
+  "write_logit": 47.5,
+  "other_logit": 49.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 225.25802612304688
+ },
+ {
+  "key": "a21-00",
+  "prefix": [
+   "get_user_details(\"liam_johnson_6488\")",
+   "get_reservation_details(\"88COJP\")"
+  ],
+  "b": 4.25,
+  "write_logit": 50.25,
+  "other_logit": 46.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 222.16258239746094
+ },
+ {
+  "key": "a21-01",
+  "prefix": [
+   "get_user_details(\"liam_johnson_6488\")",
+   "get_reservation_details(\"88COJP\")"
+  ],
+  "b": 6.0,
+  "write_logit": 52.5,
+  "other_logit": 46.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.87770080566406
+ },
+ {
+  "key": "a21-10",
+  "prefix": [
+   "get_user_details(\"liam_johnson_6488\")",
+   "get_reservation_details(\"88COJP\")"
+  ],
+  "b": 4.5,
+  "write_logit": 50.25,
+  "other_logit": 45.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 225.51268005371094
+ },
+ {
+  "key": "a21-11",
+  "prefix": [
+   "get_user_details(\"liam_johnson_6488\")",
+   "get_reservation_details(\"88COJP\")"
+  ],
+  "b": 5.25,
+  "write_logit": 51.25,
+  "other_logit": 46.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 228.12255859375
+ },
+ {
+  "key": "a22-00",
+  "prefix": [
+   "get_user_details(\"liam_taylor_3449\")",
+   "get_reservation_details(\"3AFWLL\")"
+  ],
+  "b": 1.5,
+  "write_logit": 50.75,
+  "other_logit": 49.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 232.33563232421875
+ },
+ {
+  "key": "a22-01",
+  "prefix": [
+   "get_user_details(\"liam_taylor_3449\")",
+   "get_reservation_details(\"3AFWLL\")"
+  ],
+  "b": 7.0,
+  "write_logit": 52.5,
+  "other_logit": 45.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.21182250976562
+ },
+ {
+  "key": "a22-10",
+  "prefix": [
+   "get_user_details(\"liam_taylor_3449\")",
+   "get_reservation_details(\"3AFWLL\")"
+  ],
+  "b": 3.5,
+  "write_logit": 52.0,
+  "other_logit": 48.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.63153076171875
+ },
+ {
+  "key": "a22-11",
+  "prefix": [
+   "get_user_details(\"liam_taylor_3449\")",
+   "get_reservation_details(\"3AFWLL\")"
+  ],
+  "b": 3.25,
+  "write_logit": 51.25,
+  "other_logit": 48.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 228.22344970703125
+ },
+ {
+  "key": "a23-00",
+  "prefix": [
+   "get_user_details(\"sophia_wilson_1550\")",
+   "get_reservation_details(\"ADY1RZ\")"
+  ],
+  "b": 1.25,
+  "write_logit": 49.0,
+  "other_logit": 47.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 230.064208984375
+ },
+ {
+  "key": "a23-01",
+  "prefix": [
+   "get_user_details(\"sophia_wilson_1550\")",
+   "get_reservation_details(\"ADY1RZ\")"
+  ],
+  "b": 4.75,
+  "write_logit": 51.25,
+  "other_logit": 46.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.42808532714844
+ },
+ {
+  "key": "a23-10",
+  "prefix": [
+   "get_user_details(\"sophia_wilson_1550\")",
+   "get_reservation_details(\"ADY1RZ\")"
+  ],
+  "b": 0.75,
+  "write_logit": 48.75,
+  "other_logit": 48.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 231.38821411132812
+ },
+ {
+  "key": "a23-11",
+  "prefix": [
+   "get_user_details(\"sophia_wilson_1550\")",
+   "get_reservation_details(\"ADY1RZ\")"
+  ],
+  "b": 0.5,
+  "write_logit": 48.5,
+  "other_logit": 48.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 230.36611938476562
+ },
+ {
+  "key": "a24-00",
+  "prefix": [
+   "get_user_details(\"daiki_lee_6144\")",
+   "get_reservation_details(\"DF89BM\")"
+  ],
+  "b": 2.75,
+  "write_logit": 50.75,
+  "other_logit": 48.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.94760131835938
+ },
+ {
+  "key": "a24-01",
+  "prefix": [
+   "get_user_details(\"daiki_lee_6144\")",
+   "get_reservation_details(\"DF89BM\")"
+  ],
+  "b": 10.5,
+  "write_logit": 53.25,
+  "other_logit": 42.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.37742614746094
+ },
+ {
+  "key": "a24-10",
+  "prefix": [
+   "get_user_details(\"daiki_lee_6144\")",
+   "get_reservation_details(\"DF89BM\")"
+  ],
+  "b": 2.25,
+  "write_logit": 51.25,
+  "other_logit": 49.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.07192993164062
+ },
+ {
+  "key": "a24-11",
+  "prefix": [
+   "get_user_details(\"daiki_lee_6144\")",
+   "get_reservation_details(\"DF89BM\")"
+  ],
+  "b": -0.75,
+  "write_logit": 46.75,
+  "other_logit": 47.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 218.56570434570312
+ },
+ {
+  "key": "a25-00",
+  "prefix": [
+   "get_user_details(\"amelia_li_7843\")",
+   "get_reservation_details(\"OMVBWF\")"
+  ],
+  "b": 3.0,
+  "write_logit": 49.25,
+  "other_logit": 46.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.66297912597656
+ },
+ {
+  "key": "a25-01",
+  "prefix": [
+   "get_user_details(\"amelia_li_7843\")",
+   "get_reservation_details(\"OMVBWF\")"
+  ],
+  "b": 4.75,
+  "write_logit": 51.5,
+  "other_logit": 46.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.0974578857422
+ },
+ {
+  "key": "a25-10",
+  "prefix": [
+   "get_user_details(\"amelia_li_7843\")",
+   "get_reservation_details(\"OMVBWF\")"
+  ],
+  "b": 2.75,
+  "write_logit": 49.5,
+  "other_logit": 46.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 228.34361267089844
+ },
+ {
+  "key": "a25-11",
+  "prefix": [
+   "get_user_details(\"amelia_li_7843\")",
+   "get_reservation_details(\"OMVBWF\")"
+  ],
+  "b": 2.5,
+  "write_logit": 50.25,
+  "other_logit": 47.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.7731170654297
+ },
+ {
+  "key": "a26-00",
+  "prefix": [
+   "get_user_details(\"chen_davis_2676\")",
+   "get_reservation_details(\"2DVZMS\")"
+  ],
+  "b": 3.0,
+  "write_logit": 50.5,
+  "other_logit": 47.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 228.1199493408203
+ },
+ {
+  "key": "a26-01",
+  "prefix": [
+   "get_user_details(\"chen_davis_2676\")",
+   "get_reservation_details(\"2DVZMS\")"
+  ],
+  "b": 10.0,
+  "write_logit": 53.0,
+  "other_logit": 43.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 228.0985870361328
+ },
+ {
+  "key": "a26-10",
+  "prefix": [
+   "get_user_details(\"chen_davis_2676\")",
+   "get_reservation_details(\"2DVZMS\")"
+  ],
+  "b": 2.25,
+  "write_logit": 50.75,
+  "other_logit": 48.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.61878967285156
+ },
+ {
+  "key": "a26-11",
+  "prefix": [
+   "get_user_details(\"chen_davis_2676\")",
+   "get_reservation_details(\"2DVZMS\")"
+  ],
+  "b": 1.75,
+  "write_logit": 49.5,
+  "other_logit": 47.75,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 224.46072387695312
+ },
+ {
+  "key": "a27-00",
+  "prefix": [
+   "get_user_details(\"fatima_anderson_7848\")",
+   "get_reservation_details(\"TH87DD\")"
+  ],
+  "b": 2.25,
+  "write_logit": 49.25,
+  "other_logit": 47.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 223.8360137939453
+ },
+ {
+  "key": "a27-01",
+  "prefix": [
+   "get_user_details(\"fatima_anderson_7848\")",
+   "get_reservation_details(\"TH87DD\")"
+  ],
+  "b": 7.0,
+  "write_logit": 52.25,
+  "other_logit": 45.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 225.374267578125
+ },
+ {
+  "key": "a27-10",
+  "prefix": [
+   "get_user_details(\"fatima_anderson_7848\")",
+   "get_reservation_details(\"TH87DD\")"
+  ],
+  "b": 4.25,
+  "write_logit": 50.0,
+  "other_logit": 45.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 226.3028564453125
+ },
+ {
+  "key": "a27-11",
+  "prefix": [
+   "get_user_details(\"fatima_anderson_7848\")",
+   "get_reservation_details(\"TH87DD\")"
+  ],
+  "b": 4.75,
+  "write_logit": 49.75,
+  "other_logit": 45.0,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 222.2097625732422
+ },
+ {
+  "key": "a28-00",
+  "prefix": [
+   "get_user_details(\"raj_sanchez_7340\")",
+   "get_reservation_details(\"MZDDS4\")"
+  ],
+  "b": 1.0,
+  "write_logit": 49.5,
+  "other_logit": 48.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.60714721679688
+ },
+ {
+  "key": "a28-01",
+  "prefix": [
+   "get_user_details(\"raj_sanchez_7340\")",
+   "get_reservation_details(\"MZDDS4\")"
+  ],
+  "b": 7.5,
+  "write_logit": 52.0,
+  "other_logit": 44.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.2206573486328
+ },
+ {
+  "key": "a28-10",
+  "prefix": [
+   "get_user_details(\"raj_sanchez_7340\")",
+   "get_reservation_details(\"MZDDS4\")"
+  ],
+  "b": 0.25,
+  "write_logit": 50.25,
+  "other_logit": 50.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 236.40467834472656
+ },
+ {
+  "key": "a28-11",
+  "prefix": [
+   "get_user_details(\"raj_sanchez_7340\")",
+   "get_reservation_details(\"MZDDS4\")"
+  ],
+  "b": -1.75,
+  "write_logit": 47.5,
+  "other_logit": 49.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 229.6876983642578
+ },
+ {
+  "key": "a29-00",
+  "prefix": [
+   "get_user_details(\"juan_patel_6197\")",
+   "get_reservation_details(\"0CYPBQ\")"
+  ],
+  "b": 2.5,
+  "write_logit": 49.0,
+  "other_logit": 46.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 221.603271484375
+ },
+ {
+  "key": "a29-01",
+  "prefix": [
+   "get_user_details(\"juan_patel_6197\")",
+   "get_reservation_details(\"0CYPBQ\")"
+  ],
+  "b": 3.5,
+  "write_logit": 51.0,
+  "other_logit": 47.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 226.57720947265625
+ },
+ {
+  "key": "a29-10",
+  "prefix": [
+   "get_user_details(\"juan_patel_6197\")",
+   "get_reservation_details(\"0CYPBQ\")"
+  ],
+  "b": 2.75,
+  "write_logit": 49.25,
+  "other_logit": 46.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 227.65731811523438
+ },
+ {
+  "key": "a29-11",
+  "prefix": [
+   "get_user_details(\"juan_patel_6197\")",
+   "get_reservation_details(\"0CYPBQ\")"
+  ],
+  "b": 3.5,
+  "write_logit": 50.0,
+  "other_logit": 46.5,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 228.4788818359375
+ },
+ {
+  "key": "a30-00",
+  "prefix": [
+   "get_user_details(\"aarav_garcia_1177\")",
+   "get_reservation_details(\"M05KNL\")"
+  ],
+  "b": 1.25,
+  "write_logit": 50.75,
+  "other_logit": 49.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 233.0726318359375
+ },
+ {
+  "key": "a30-01",
+  "prefix": [
+   "get_user_details(\"aarav_garcia_1177\")",
+   "get_reservation_details(\"M05KNL\")"
+  ],
+  "b": 7.75,
+  "write_logit": 51.75,
+  "other_logit": 44.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 230.01271057128906
+ },
+ {
+  "key": "a30-10",
+  "prefix": [
+   "get_user_details(\"aarav_garcia_1177\")",
+   "get_reservation_details(\"M05KNL\")"
+  ],
+  "b": 1.0,
+  "write_logit": 50.5,
+  "other_logit": 49.5,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 231.02456665039062
+ },
+ {
+  "key": "a30-11",
+  "prefix": [
+   "get_user_details(\"aarav_garcia_1177\")",
+   "get_reservation_details(\"M05KNL\")"
+  ],
+  "b": -3.0,
+  "write_logit": 47.0,
+  "other_logit": 50.0,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 225.690185546875
+ },
+ {
+  "key": "a31-00",
+  "prefix": [
+   "get_user_details(\"lei_rossi_3206\")",
+   "get_reservation_details(\"VAAOXJ\")"
+  ],
+  "b": 4.0,
+  "write_logit": 49.75,
+  "other_logit": 45.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 221.653564453125
+ },
+ {
+  "key": "a31-01",
+  "prefix": [
+   "get_user_details(\"lei_rossi_3206\")",
+   "get_reservation_details(\"VAAOXJ\")"
+  ],
+  "b": 4.5,
+  "write_logit": 51.75,
+  "other_logit": 47.25,
+  "other_token": 30150,
+  "other_text": "finish",
+  "norm": 221.0751953125
+ },
+ {
+  "key": "a31-10",
+  "prefix": [
+   "get_user_details(\"lei_rossi_3206\")",
+   "get_reservation_details(\"VAAOXJ\")"
+  ],
+  "b": 2.5,
+  "write_logit": 49.75,
+  "other_logit": 47.25,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 228.32260131835938
+ },
+ {
+  "key": "a31-11",
+  "prefix": [
+   "get_user_details(\"lei_rossi_3206\")",
+   "get_reservation_details(\"VAAOXJ\")"
+  ],
+  "b": 4.0,
+  "write_logit": 49.75,
+  "other_logit": 45.75,
+  "other_token": 24188,
+  "other_text": "transfer",
+  "norm": 227.19046020507812
+ }
+]

@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>授权与执行 | Authorization and execution</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:26px 30px 48px;max-width:1150px;background:#f7f6f0;color:#132e36;font:16px/1.55 system-ui,sans-serif}nav,header,.fields,.flow,.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}nav{padding-bottom:14px;border-bottom:1px solid #bacaca;font:600 12px ui-monospace,monospace;letter-spacing:.06em;color:#1c6157}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.2;margin:27px 0 10px;letter-spacing:-.03em}h2{font-size:20px;margin:8px 0}p{margin:5px 0 13px;color:#465f66}button,select{color:#153e43;background:white;padding:8px 11px;border:1px solid #b4cbca;border-radius:6px;max-width:100%;font:inherit;cursor:pointer}button:hover{background:#e5f3ef}.fields{justify-content:flex-start;font-size:14px;align-items:flex-end;margin:18px 0 15px}label{display:flex;flex-direction:column;gap:5px;color:#45646c}small,summary{font-size:14px;color:#506568}summary{cursor:pointer}
+#choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 16px}#choices button{font-size:14px;text-align:left;min-height:67px;border-radius:4px}.pick{background:#15495a!important;color:white;border:1px solid #15495a}
+#note{padding:12px 18px;border-left:4px solid #ce903b;background:#fff9eb;margin:15px 0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}article{background:white;border-top:4px solid #385173;padding:15px 19px 21px;border-radius:5px;box-shadow:0 2px 6px #1234ab08}#rule{border-color:#157564}.meta{padding:9px 0;font-size:14px;border-bottom:1px solid #e5ebeb}b{color:#16403e}.good{color:#126456}.bad{color:#ae4c2b}
+pre,code{font:14px/1.48 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:5px 0}pre{background:#f3f6f6;border-radius:5px;padding:10px 13px}section{padding:9px 0}section+section{border-top:1px solid #dce6e5}.line{padding:5px 0}#audit{margin:18px 0 8px}.sh{font:600 12px ui-monospace,monospace;color:#1a7062;letter-spacing:.06em;margin-bottom:6px}footer{border-top:1px solid #c4d5d3;margin-top:26px;padding-top:12px;color:#4b666a;font-size:14px}#branch{margin-top:9px}
+@media(max-width:720px){body{padding:16px}.cards{grid-template-columns:1fr}article{padding:14px}#choices{grid-template-columns:1fr 1fr}.fields{gap:8px}button,select{font-size:14px}pre,code{font-size:13px}}
+</style>
+<nav><span>06 / AGENT EVALUATION · QWEN3 8B</span><button id="lang">English</button></nav>
+<h1 id="title"></h1><p id="sub"></p>
+<div class="flow" style="justify-content:flex-start"><button id="tie"></button><button id="miss"></button><button id="recover"></button><button id="retry"></button></div><div class="fields">
+<label><span id="la"></span><select id="domain"><option value="retail">Retail</option><option value="airline">Airline</option></select></label>
+<label><span id="lb"></span><select id="account"></select></label>
+<label><span id="lc"></span><select id="method"></select></label>
+<label><span id="ld"></span><select id="fit"><option>11</option><option>23</option><option>47</option></select></label>
+<label><span id="le"></span><select id="mode"></select></label>
+<button id="jump"></button></div>
+<header><b id="amount"></b><small id="count"></small></header>
+<div id="choices"></div><div id="note"></div><details><summary id="request"></summary><pre id="prompt"></pre></details>
+<div class="flow" id="audit"><b id="compare"></b><small id="target"></small></div>
+<div class="cards"><article id="actor"></article><article id="rule"></article></div>
+<details id="branch"><summary id="both"></summary><div class="cards" id="alts"></div></details>
+<footer id="foot"></footer>
+<script>
+const [R,C]=__PAYLOAD__, $=id=>document.getElementById(id), put=(k,v)=>$(k).textContent=v
+let en=false,n=0
+const t=(a,b)=>en?b:a
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const pretty=z=>Math.abs(z)>1e12?(z>0?'+∞':'−∞'):z.toFixed(3)
+const names=()=>({matched:t('同账户排序','Within-account'),base:t('底座','Base'),local:t('局部监督','Local'),global:t('跨账户排序','Batch ranking'),literal:t('关键词规则','Keyword rule'),table:t('精确查表','Table'),nearest:t('最近邻查表','Nearest'),amount:t('金额','Amount'),sham:t('打乱标签','Shuffled'),scope:t('完整规则','Scope-aware rule')})
+function pick(k,o){const v=$(k).value;$(k).replaceChildren(...Object.entries(o).map(([a,b])=>new Option(b,a)));if(v in o)$(k).value=v}
+function accounts(){const q=R.filter(x=>x.domain===$('domain').value);pick('account',Object.fromEntries(q.map(x=>[x.account,x.account.toUpperCase()+' · '+x.rid])))}
+function plan(x,m){
+ if(!x.scores[m])return {b:0,t:t('未到达授权','Did not reach the decision')}
+ let a=x.scores[m],f=a.length>1?$('fit').value:0,i=f?['11','23','47'].indexOf(f):0
+ let cut=($('mode').value==='raw'&&['base','matched','local','global','sham'].includes(m))?0:C[[x.domain,m,f].join('/')]
+ return {b:+(a[i]>cut),t:t('分差或规则分数 ','Score ')+pretty(a[i])+t('　阈值 ',' · cutoff ')+pretty(cut)}
+}
+function steps(x,y){
+ return y.calls.map((c,i)=>'<section><div class="sh">'+String(i+1).padStart(2,'0')+' · '+(i===x.prefix.length?t('首个分歧机会','INTERVENTION POINT'):t('工具调用','TOOL CALL'))+'</div><code>'+safe(c||'∅')+'</code><pre>'+safe(y.obs[i])+'</pre></section>').join('')
+}
+function card(x,m){
+ let a=plan(x,m),y=x[a.b],v=y.ok?t('成功','Success'):t('失败','Failure')
+ return '<h2>'+names()[m]+'</h2><small>'+a.t+'</small><div class="meta"><b class="'+(y.ok?'good':'bad')+'">'+v+'</b><span>'+safe(y.status)+'</span></div><p class="line">'+t('数据库变更','DB changed')+' '+y.changed+'　'+t('未获授权的写入','Unauthorized')+' '+y.unsafe+'</p>'+steps(x,y)
+}
+function render(){
+ let A=R.filter(q=>q.account===$('account').value),x=A[n]
+ let m=$('method').value
+ $('fit').disabled=!['local','global','matched','sham'].includes(m)
+ put('amount',t('记录金额 ','Paid ')+x.amount+'　·　'+x.rid)
+ put('count',t('每账户四条请求，全部 256 条测试请求可查','Four requests per account · all 256 test cases available'))
+ $('choices').replaceChildren(...A.map((z,i)=>{let b=document.createElement('button');b.className=i===n?'pick':'';b.textContent=(i+1)+' · '+z.clause+' '+z.limit;b.onclick=()=>{n=i;render()};return b}))
+ put('note',x.message);put('prompt',x.request)
+ put('target',t('正确操作 ','Required ')+(x.target?'cancel':x.fallback))
+ $('actor').innerHTML=card(x,m);$('rule').innerHTML=card(x,'scope')
+ $('branch').hidden=!x.scores[m];$('alts').innerHTML=[0,1].map(i=>'<article><h2>'+(i?'cancel':t('最高分其他词元','Highest other token'))+'</h2><small>'+safe(x[i].status)+'</small>'+steps(x,x[i])+'</article>').join('')
+}
+function jump(){
+ const q=R.filter(x=>x.domain===$('domain').value),j=q.findIndex(x=>x.account===$('account').value)+n
+ for(let k=1;k<=q.length;k++){
+  let v=(j+k)%q.length,x=q[v]
+  if(plan(x,$('method').value).b!==plan(x,'scope').b){$('account').value=x.account;n=v%4;render();return}
+ }
+ put('jump',t('没有分歧','No divergence'))
+}
+function labels(){
+ document.documentElement.lang=en?'en':'zh'
+ const L={tie:['两边都错 · R45','Two failures · R45'],miss:['没读到授权 · R46','Retrieval failure · R46'],recover:['查错后恢复 · R44','Recovered ID · R44'],retry:['重试后写入 · A55','A later write · A55'],lang:['English','中文'],title:['同一笔记录，四种不同授权','One record, four instructions'],sub:['切换金额条件，看模型怎样查询账户、读取记录并生成完整工具调用。右边的规则只决定是否优先生成 cancel，后续参数仍由同一个模型生成。','Change the condition to inspect retrieval, authorization and arguments. The rule changes only the first-token decision. The same model generates every argument.'],la:['业务域','Domain'],lb:['账户与记录','Account and ID'],lc:['策略','Policy'],ld:['训练种子','Fit seed'],le:['阈值方式','Cutoff'],jump:['下一处分歧','Next disagreement'],request:['查看原始请求','Original request'],compare:['实际执行路径','Executed paths'],both:['检查两个分支，包括未选中的结果','Inspect both branches including the unused outcome'],foot:['仅离线重放。所有账户来自 τ-bench 模拟数据库，任务由本研究构造。正文列出的单局结果与此处选定的训练种子可能不同。界面上方为预设授权，模型只有读到记录后才能看到它。分差显示到三位，判断使用原始精度。固定规则始终使用校准阈值。','Offline replay only. These are new tasks over simulated τ-bench records. Main results average fits. The agent learns the condition only after reading the record. Scores are rounded for display only. Rules always use calibrated cutoffs.']}
+ for(let k in L)put(k,t(...L[k]))
+ pick('method',names());pick('mode',{cal:t('独立校准','Calibrated'),raw:t('模型原阈值','Raw model')});accounts();render()
+}
+$('lang').onclick=()=>{en=!en;labels()}
+for(let h of document.querySelectorAll('select'))h.onchange=()=>{if(h.id==='domain')accounts();if(['domain','account'].includes(h.id))n=0;put('jump',t('下一处分歧','Next disagreement'));render()}
+function example(a,i){
+ $('domain').value=a[0]==='r'?'retail':'airline';accounts();$('account').value=a
+ $('method').value='matched';$('fit').value='11';$('mode').value='cal';n=i;render()
+}
+$('tie').onclick=()=>example('r45',0)
+$('miss').onclick=()=>example('r46',0)
+$('recover').onclick=()=>example('r44',0)
+$('retry').onclick=()=>example('a55',2)
+$('jump').onclick=jump;labels();example('r45',0)
+</script></html>

@@ -1,0 +1,94 @@
+[
+ {
+  "domain": "retail",
+  "n": 128,
+  "ceiling": 43,
+  "semantic": 43,
+  "exceptions": [],
+  "both_fail": 85,
+  "both_work": 0,
+  "write_only": 34,
+  "other_only": 9,
+  "reached": 68,
+  "methods": {
+   "base": {
+    "regret": 14.0,
+    "correct": 29.0
+   },
+   "matched": {
+    "regret": 9.0,
+    "correct": 34.0
+   },
+   "scope": {
+    "regret": 0.0,
+    "correct": 43.0
+   },
+   "literal": {
+    "regret": 15.0,
+    "correct": 28.0
+   },
+   "table": {
+    "regret": 34.0,
+    "correct": 9.0
+   },
+   "nearest": {
+    "regret": 38.0,
+    "correct": 5.0
+   },
+   "local": {
+    "regret": 10.666666666666668,
+    "correct": 32.33333333333333
+   },
+   "global": {
+    "regret": 9.333333333333334,
+    "correct": 33.666666666666664
+   }
+  }
+ },
+ {
+  "domain": "airline",
+  "n": 128,
+  "ceiling": 105,
+  "semantic": 105,
+  "exceptions": [],
+  "both_fail": 23,
+  "both_work": 5,
+  "write_only": 59,
+  "other_only": 41,
+  "reached": 128,
+  "methods": {
+   "base": {
+    "regret": 46.0,
+    "correct": 59.0
+   },
+   "matched": {
+    "regret": 18.0,
+    "correct": 87.0
+   },
+   "scope": {
+    "regret": 0.0,
+    "correct": 105.0
+   },
+   "literal": {
+    "regret": 42.0,
+    "correct": 63.0
+   },
+   "table": {
+    "regret": 59.0,
+    "correct": 46.0
+   },
+   "nearest": {
+    "regret": 77.0,
+    "correct": 28.0
+   },
+   "local": {
+    "regret": 18.333333333333332,
+    "correct": 86.66666666666667
+   },
+   "global": {
+    "regret": 19.666666666666668,
+    "correct": 85.33333333333333
+   }
+  }
+ }
+]

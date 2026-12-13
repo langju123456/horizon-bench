@@ -13,6 +13,11 @@ on it.
 Full results, method notes and every experiment: **[docs/findings.md](docs/findings.md)**. Chinese notes:
 [docs/zh](docs/zh).
 
+**[When task failure hides unauthorized writes](reports/unauthorized-writes/)** · Qwen3-8B post-training on
+simulated retail and airline tools. In each of three fits, 16 of 19 unauthorized writes occurred on requests
+where both available branches scored zero. [English](reports/unauthorized-writes/Paper.en.md) ·
+[中文](reports/unauthorized-writes/Paper.zh.md) · [Reproduce](reports/unauthorized-writes/REPRODUCE.md)
+
 ```mermaid
 flowchart LR
     POL["Policies<br/>scripted experts · shortcut probes · LLM agent"]
