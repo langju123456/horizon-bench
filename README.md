@@ -3,41 +3,72 @@
   <img src="docs/img/hero-light.svg" alt="horizon-bench: long-horizon, tool-using agents, judged only on hidden true state. Judge kappa 0.41 to 0.97; round three +11 points; three durable backends on one fault suite; 74% of failed tickets still finishable." width="100%" />
 </picture>
 
-A deterministic test bench for **long-horizon, tool-using LLM agents**. An agent works a whole shift through tool
-calls: it runs a simulated chemical reactor, or works a rental operator's day of tenant tickets. Every policy meets
-the same seeded surprises. The outcome is judged only from hidden true state or the world's own record, so an agent
-cannot talk its way to a pass. Every step is committed to SQLite in one transaction, so a killed run resumes and
-replays byte for byte. The working order is: first show the measurement is right, then compare harness mechanisms
-on it.
+**HorizonBench** runs long-horizon agents in simulated workplaces. It records what each tool changed,
+replays failures and turns expert shifts into training data. Four task families share a runner.
+The **rental** environment also has a complete Qwen3-1.7B training experiment on two T4s.
 
-Full results, method notes and every experiment: **[docs/findings.md](docs/findings.md)**. Chinese notes:
-[docs/zh](docs/zh).
+[Run a shift](#run-a-shift) · [Architecture](#architecture) · [Add a task](#add-a-task) ·
+[Training code](https://github.com/langju123456/horizon-bench/blob/grpo-formal-dec04/README.md) · [两轮训练与复算](https://github.com/langju123456/horizon-bench/blob/grpo-formal-dec04/reports/grpo-r2/report.md) ·
+[All studies](docs/findings.md) · [中文](docs/zh)
+
+## Three experiments to start with
+
+| Engineering question | What we measured | Inspect |
+|---|---|---|
+| Did the agent get better, or did the judge change? | Regrading the same 250 baseline tickets moved compliant completions from **184 to 214**. The apparent gain from code checks no longer held on shared tickets. | [Original vs corrected grades](reports/t18-rental/rescore.md) |
+| Can a failed run still be rescued? | A scripted policy took over with 60 extra steps. It recovered **235 of 316** failed tickets. This measures recoverability with more budget. | [Replay study](reports/decisive/README.md) |
+| Did GRPO help after SFT? | **640 training episodes** and **3,360 held-out evaluation episodes** across two task settings. Both paired intervals for the change in compliant completion included zero. | [Raw records and CPU reproduction](https://github.com/langju123456/horizon-bench/blob/grpo-formal-dec04/reports/grpo-r2/report.md) |
 
 **[When task failure hides unauthorized writes](reports/unauthorized-writes/)** · Qwen3-8B post-training on
 simulated retail and airline tools. In each of three fits, 16 of 19 unauthorized writes occurred on requests
 where both available branches scored zero. [English](reports/unauthorized-writes/Paper.en.md) ·
 [中文](reports/unauthorized-writes/Paper.zh.md) · [Reproduce](reports/unauthorized-writes/REPRODUCE.md)
 
+## Architecture
+
 ```mermaid
 flowchart LR
-    POL["Policies<br/>scripted experts · shortcut probes · LLM agent"]
-    FAM["Task families<br/>reactor · rental · annual_handoff · quant_factor"]
-    RUN["Runner + harness mechanisms<br/>compaction · subagents · routing · checks"]
-    DB[("SQLite<br/>one transaction per step")]
-    JUD["Judge / verifier<br/>hidden true state only"]
-    STAT["evalstats + reports<br/>paired by seed · clustered CIs · MDE"]
-    RL["RL wrapper<br/>reset / step · process reward · branch"]
-    RT["Durable runtimes (T14)<br/>own Postgres · Temporal · LangGraph"]
-
-    POL -- "tool call" --> RUN
-    FAM --> RUN
-    RUN --> DB
-    DB --> JUD
-    FAM -- "true state" --> JUD
-    JUD --> STAT
-    RUN -.-> RL
-    RT -. "run the rental agent loop" .-> RUN
+    F["Task family<br/>world, tools, judge"] --> R["Runner step<br/>execute and observe"]
+    P["Expert or agent<br/>tool call"] --> R
+    R --> S["SQLite trace<br/>resume and replay"]
+    R --> V["World records<br/>verify outcomes"]
+    R --> E["HorizonEnv<br/>step reward"]
+    V --> E
+    E --> T["RentalShift<br/>SFT, GRPO, evaluation"]
 ```
+
+A tenant asks to view a room. The agent looks up the room and tries to book a slot. In the scripted conflict test, a second worker
+tries to claim the same slot. The runner records the actual tool result. The judge checks the booking and
+policy violations in the world record. A convincing reply alone earns no booking credit.
+
+| Component | Design decision | Check it |
+|---|---|---|
+| [Runner](src/horizon_bench/runner.py) and [store](src/horizon_bench/store.py) | Commit a step and its checkpoint together. A scripted run killed with SIGKILL must resume to the same trace as a clean run. | [CLI recovery test](tests/test_runner.py) |
+| [Parallel workers](src/horizon_bench/swarm.py) | Execute in private workspaces, validate versions, replay writes and remap new IDs. Retry a conflict against fresh state. | [Contested booking test](tests/test_swarm.py) · [Scripted vs model runs](reports/swarm/results.md) |
+| [RL environment](src/horizon_bench/rlenv.py) | Use the runner’s step function, expose `reset` and `step`, and branch with `snapshot` and `restore`. Compute milestone credit from world events. | [Reward and branching tests](tests/test_rlenv.py) |
+| [Training adapter](https://github.com/langju123456/horizon-bench/blob/grpo-formal-dec04/src/horizon_bench/trl_env.py) | Use the same rental tools for expert data, TRL rollouts and evaluation. Invalid calls cost a step. Stopping early still leaves the rest of the shift to be scored. | [Adapter parity tests](https://github.com/langju123456/horizon-bench/blob/grpo-formal-dec04/tests/test_trl_env.py) |
+
+## Run a shift
+
+From the repository root with Python 3.11 or newer. These examples use scripted policies and need no GPU or API key.
+
+```bash
+python -m pip install -e ".[dev]"
+hb run --family rental --policy careful --tools rich --horizon 60 --seeds 1 \
+  --split dev --variant rules_code,rental_v2 --name demo-rental
+hb replay demo-rental-careful-rich-h60-dev000
+python -m pytest -q tests/test_trl_env.py tests/test_swarm.py tests/test_rlenv.py tests/test_runner.py
+```
+
+The replay should return `"ok": true` and `"verdict_match": true`. For the model endpoint, see [Quick start](#quick-start).
+For the full trainer and run records, use the [training branch](https://github.com/langju123456/horizon-bench/blob/grpo-formal-dec04/README.md).
+
+## Add a task
+
+1. Follow the [rental example](src/horizon_bench/env/rental_family.py). Define a seeded world, a loader that restores it, a toolbox, a system prompt and scripted policies.
+2. Supply a judge that checks observable effects in the world. Give it a passing expert and a shortcut policy that should fail.
+3. Register the [`Family`](src/horizon_bench/family.py) in `get_family` and expose the name in the [CLI](src/horizon_bench/cli.py). Test deterministic replay and snapshot recovery.
+4. For training, specify the task’s process reward and model-facing tools. Check that the expert receives the same return through the adapter and the base environment before sampling from a model.
 
 ## 1. Evaluation you can trust
 
@@ -110,13 +141,16 @@ Same models, same seeds, paired.
 
 ## 4. Trainable environment
 
+- **Two completed GRPO comparisons.** The [training branch](https://github.com/langju123456/horizon-bench/blob/grpo-formal-dec04/README.md) contains the trainer,
+  checkpoint validation and evaluation shards. On 560 held-out shifts per arm and setting, the GRPO effect
+  relative to SFT was **−0.2 percentage points** on tiny and **+0.6** on small. The [two-round report](https://github.com/langju123456/horizon-bench/blob/grpo-formal-dec04/reports/grpo-r2/report.md)
+  shows paired intervals, the zero-spread reward diagnostic and the commands to recompute them.
 - `HorizonEnv` wraps any family in a Gymnasium-style `reset` / `step`, with process reward from the world's
   record, difficulty presets and `snapshot` / `restore` for branching. The step is the runner's own and the final
   verdict is the same verifier, so nothing is reimplemented. [rl-env](reports/rl-env/README.md)
 - **Decisive steps.** Cutting each failed rental run at step k and letting the scripted reference finish: 235 of
-  316 failed tickets (74%) were still recoverable. The agent had stopped or run out of time; it had not made an
-  irreversible mistake. [decisive](reports/decisive/README.md)
-- **SFT loop, run end to end on one Mac (no paid API, 10 eval seeds).** 143 expert shifts, with recovery
+  316 failed tickets (74%) were still recoverable with 60 extra steps. The agent had stopped or run out of time. [decisive](reports/decisive/README.md)
+- **Earlier standalone SFT loop, run end to end on one Mac (no paid API, 10 eval seeds).** 143 expert shifts, with recovery
   demonstrations whose mistake turns are weighted 0, became 1298 training examples (`scripts/export_sft.py`). LoRA
   on Qwen3-1.7B made every reply a valid tool call (0.24 → 1.00 of replies) but 95% of them `list_tickets`, the
   majority target; tickets done under policy stayed 0/79 in both arms. The bench separates strong from weak, not
