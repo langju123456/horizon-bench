@@ -1,13 +1,58 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/hero-dark.svg" />
-  <img src="docs/img/hero-light.svg" alt="horizon-bench: long-horizon, tool-using agents, judged only on hidden true state. Judge kappa 0.41 to 0.97; round three +11 points; three durable backends on one fault suite; 74% of failed tickets still finishable." width="100%" />
-</picture>
+# HorizonBench · Multi-turn agent training
 
-A deterministic test bench for **long-horizon, tool-using LLM agents**. An agent works a whole shift through tool
+**Can GRPO improve a rental agent that already learned the tools from demonstrations?**
+We trained Qwen3-1.7B on two T4s, then evaluated Base, SFT and SFT+GRPO on the same 560 held-out shifts per setting.
+The change from SFT was **−0.2 percentage points** on tiny and **+0.6** on small. Both paired 95% intervals include zero.
+
+[Recompute both results on CPU · 中文报告](reports/grpo-r2/report.md) · [Round 1](reports/grpo/report.md) ·
+[Round 2 registration](reports/grpo-r2/REGISTRATION.md) · [Run-to-commit map](reports/grpo-commit-map.md) ·
+[Framework overview](https://github.com/langju123456/horizon-bench/tree/main)
+
+## Follow a single training step
+
+```mermaid
+flowchart LR
+    D["200 expert shifts"] --> S["LoRA SFT<br/>100 steps"]
+    S --> G["Tool accuracy gate"]
+    G --> M["vLLM on GPU 0"]
+    M --> E["2 shifts × 8 samples<br/>isolated tool sessions"]
+    E --> R["World events<br/>and final ticket grades"]
+    R --> U["TRL GRPO on GPU 1"]
+    U -->|sync weights| M
+    U --> C["Checkpoint every 5 steps"]
+```
+
+| Stage | What happens | Code and evidence |
+|---|---|---|
+| Build demonstrations | Keep assistant targets. Supervise the first ticket listing and sample later polls with probability 1/3. Compute the output projection only at supervised positions. | [Data and loss](scripts/rl/hbrl.py) · [SFT gate](reports/grpo/raw/hb-formal-sft-dec04/sft.json) |
+| Collect trajectories | Create a fresh `RentalShift` per completion. A tool call advances the world. When an agent stops early, later arrivals still count. | [Tool adapter](src/horizon_bench/trl_env.py) · [Expert parity and edge cases](tests/test_trl_env.py) |
+| Calculate reward | Add the change in milestone credit to the final fraction of tickets completed under policy. A repeated lookup cannot earn the same milestone again. | [Potential](src/horizon_bench/process_reward.py) · [Return tests](tests/test_rlenv.py) |
+| Update and resume | Run four five-step segments per setting. Check the SFT adapter hash, the parent boundary, target and trainer step before resuming. Verify the selected adapter hash before evaluation. | [Stage orchestration](scripts/rl/stage_main.py) · [Last segment](reports/grpo-r2/raw/hb-r2-grpo-20-dec05/formal-grpo.json) |
+| Evaluate | Pair all three arms by shift seed, validate each ticket and action, and resample whole shifts 10,000 times. | [Comparison code](scripts/rl/compare_grpo.py) · [Tiny](reports/grpo/comparison.json) · [Small](reports/grpo-r2/comparison.json) |
+
+## What the logs changed
+
+- **Task difficulty.** The first SFT model completed 94.6% of arriving tickets under policy, leaving just 5.4 points of headroom against a 15-point target. The second run used the same SFT checkpoint in a harder setting chosen on development seeds.
+- **Reward variation.** Of 40 training groups, 18 on tiny and 5 on small had effectively constant reward across all eight completions. This post-hoc observation helps diagnose the signal available within a group. The held-out comparison still found no clear gain.
+- **Time budget.** On small, generation, tool calls and scoring accounted for 5,204.8 of 9,263.0 seconds inside the four training segments (56.2%). [Batch ledger](reports/grpo-r2/raw/hb-r2-grpo-20-dec05/ledger.json) · [Earlier memory and weight-sync failures](reports/agentic-rl/README.md)
+
+## Reproduce without a GPU
+
+In a fresh checkout of this branch, use Python 3.11 or newer. The tests use scripted policies.
+The [CPU audit](reports/grpo-r2/report.md#复算两轮结果) reads the committed JSON files without a model download or API key.
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -q tests/test_trl_env.py tests/test_swarm.py tests/test_rlenv.py tests/test_runner.py
+```
+
+## Benchmark and runtime
+
+HorizonBench is a deterministic test bench for **long-horizon, tool-using LLM agents**. An agent works a whole shift through tool
 calls: it runs a simulated chemical reactor, or works a rental operator's day of tenant tickets. Every policy meets
 the same seeded surprises. The outcome is judged only from hidden true state or the world's own record, so an agent
-cannot talk its way to a pass. Every step is committed to SQLite in one transaction, so a killed run resumes and
-replays byte for byte. The working order is: first show the measurement is right, then compare harness mechanisms
+cannot talk its way to a pass. Every step is committed to SQLite in one transaction, so a killed scripted run can resume and
+replay byte for byte. The working order is: first show the measurement is right, then compare harness mechanisms
 on it.
 
 Full results, method notes and every experiment: **[docs/findings.md](docs/findings.md)**. Chinese notes:
@@ -111,7 +156,7 @@ Same models, same seeds, paired.
 - **Decisive steps.** Cutting each failed rental run at step k and letting the scripted reference finish: 235 of
   316 failed tickets (74%) were still recoverable. The agent had stopped or run out of time; it had not made an
   irreversible mistake. [decisive](reports/decisive/README.md)
-- **SFT loop, run end to end on one Mac (no paid API, 10 eval seeds).** 143 expert shifts, with recovery
+- **Earlier standalone SFT loop, run end to end on one Mac (no paid API, 10 eval seeds).** 143 expert shifts, with recovery
   demonstrations whose mistake turns are weighted 0, became 1298 training examples (`scripts/export_sft.py`). LoRA
   on Qwen3-1.7B made every reply a valid tool call (0.24 → 1.00 of replies) but 95% of them `list_tickets`, the
   majority target; tickets done under policy stayed 0/79 in both arms. The bench separates strong from weak, not
